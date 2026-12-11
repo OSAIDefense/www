@@ -742,6 +742,12 @@ tr:last-child td {
   background: var(--green-100);
   color: var(--green);
 }
+.form-done__next {
+  margin-top: 1rem;
+}
+.form-done__next p {
+  margin: 0 0 0.8rem;
+}
 .form-done--dark {
   background: rgb(29 122 78 / 0.2);
   color: #bfe3cf;

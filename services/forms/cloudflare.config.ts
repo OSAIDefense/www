@@ -22,6 +22,8 @@ export default defineConfig({
 			]),
 			// Cloudflare Turnstile secret. Kept out of the repo; uploaded with `npm run deploy`.
 			TURNSTILE_SECRET: bindings.secret(),
+			// Shared with the forum's server so only it can add forum members who asked for updates.
+			FORUM_KEY: bindings.secret(),
 		},
 	},
 });

@@ -8,6 +8,11 @@ import { env } from "cloudflare:workers";
  * Checks the honeypot, a per-visitor rate limit and Cloudflare Turnstile, validates the
  * fields for that form, and stores the submission in D1. Sign-ups also go on the mailing
  * list (supporters), one row per email. No IP address or user agent is ever stored.
+ *
+ * POST /forum-signup  (called by the forum's server, never a browser)
+ *
+ * Adds someone who asked for updates when they created a forum account, after they've
+ * confirmed their email there. Needs the shared FORUM_KEY.
  */
 
 const KINDS = ["signup", "coalition", "story", "contact", "partner"] as const;
@@ -61,6 +66,8 @@ export default {
 
 		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 		if (request.method === "GET" && url.pathname === "/") return json({ ok: true, service: "osaidefense-forms" }, 200, cors);
+
+		if (url.pathname === "/forum-signup") return forumSignup(request);
 
 		const match = url.pathname.match(/^\/submit\/([a-z]+)\/?$/);
 		if (!match) return json({ message: "Not found." }, 404, cors);
@@ -136,6 +143,51 @@ export default {
 		return json({ ok: true, message: THANKS[kind] }, 200, cors);
 	},
 } satisfies ExportedHandler;
+
+async function forumSignup(request: Request): Promise<Response> {
+	if (request.method !== "POST") return json({ message: "Use POST." }, 405, {});
+	const key = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
+	if (!env.FORUM_KEY || !(await sameSecret(key, env.FORUM_KEY))) return json({ message: "Not authorized." }, 401, {});
+
+	const raw = await request.text();
+	if (raw.length > 2048) return json({ message: "That request is too long." }, 413, {});
+	let email = "";
+	try {
+		email = str((JSON.parse(raw) as { email?: unknown } | null)?.email).toLowerCase();
+	} catch {
+		return json({ message: "We could not read that request." }, 400, {});
+	}
+	if (email.length > 254 || !EMAIL.test(email)) return json({ message: "Please enter a valid email address." }, 400, {});
+
+	try {
+		await env.DB.batch([
+			env.DB.prepare("INSERT INTO submissions (kind, email, consent, source) VALUES ('signup', ?1, 1, 'forum')").bind(email),
+			// Keeps any ZIP code and roles they already gave us on the website.
+			env.DB.prepare(
+				`INSERT INTO supporters (email, consent, consented_at, first_source, last_source)
+				 VALUES (?1, 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'forum', 'forum')
+				 ON CONFLICT (email) DO UPDATE SET
+				   consent = 1,
+				   consented_at = excluded.consented_at,
+				   unsubscribed_at = NULL,
+				   last_source = 'forum',
+				   signups = supporters.signups + 1,
+				   updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
+			).bind(email),
+		]);
+	} catch (err) {
+		console.error("store failed", "forum-signup", err);
+		return json({ message: "Could not save that sign-up." }, 500, {});
+	}
+	return json({ ok: true }, 200, {});
+}
+
+/** Compare without revealing, through timing, how much of the key was right. */
+async function sameSecret(a: string, b: string) {
+	const hash = (s: string) => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+	const [x, y] = await Promise.all([hash(a), hash(b)]);
+	return crypto.subtle.timingSafeEqual(x, y);
+}
 
 /** Keep only this form's fields, trim and bound them, and check required ones. */
 function clean(kind: Kind, body: Record<string, unknown>): { fields: Record<string, string | string[]> } | { error: string } {

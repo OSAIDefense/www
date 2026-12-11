@@ -29,6 +29,8 @@ const feed = data as unknown as {
 export const forumUrl = site.forumUrl;
 /** The forum exists but is still behind a login, so don't send the public there yet. */
 export const forumSoon = Boolean(forumUrl) && feed.gated === true;
+/** Where to invite people to join, only once the forum is open to the public. */
+export const forumJoinUrl = forumUrl && !forumSoon ? forumUrl : undefined;
 export const wikiUrl = site.forumUrl && `${site.forumUrl}/tags/all`;
 export const threads = forumUrl ? (feed.items ?? []) : [];
 export const wikiFeatured = forumUrl ? (feed.wiki?.featured ?? []) : [];

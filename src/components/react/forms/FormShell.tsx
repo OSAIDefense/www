@@ -29,6 +29,8 @@ interface Props {
   source?: string;
   tone?: 'light' | 'dark';
   className?: string;
+  /** Shown under the thank-you message, e.g. a suggested next step. */
+  next?: ReactNode;
   children: ReactNode;
 }
 
@@ -45,6 +47,7 @@ export default function FormShell({
   source,
   tone = 'light',
   className,
+  next,
   children,
 }: Props) {
   const [state, setState] = useState<'idle' | 'waiting' | 'sending' | 'done' | 'error'>('idle');
@@ -124,6 +127,7 @@ export default function FormShell({
     return (
       <div className={`form-done form-done--${tone}`} role="status">
         <strong>Thank you.</strong> {message}
+        {next}
       </div>
     );
   }

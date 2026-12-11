@@ -6,6 +6,10 @@ A Cloudflare Worker at `https://forms.osaidefense.org` that receives the site's 
 - **Privacy:** no IP addresses or browser details are stored. Each submission keeps the page, form, time and country.
 - **Mailing list:** every sign-up goes into `supporters`, one row per email. Every form submission is also kept in `submissions`.
 
+## Forum sign-ups
+
+The forum's server can add people who tick the updates box when they create an account, once they've confirmed their email: `POST /forum-signup` with `{ "email": "..." }` and `Authorization: Bearer <FORUM_KEY>`. They go on the same mailing list, marked with the source `forum`.
+
 ## Commands
 
 Run these in this folder after `npm install`. They use your `cf` sign-in.
@@ -22,4 +26,4 @@ Schema changes go in `migrations/` and are applied with `npx cf d1 migrations ap
 
 ## Secrets
 
-`TURNSTILE_SECRET` is never committed. It lives in `~/osaidefense/.secrets/forms.env` on the maintainer's machine, or can be reissued from the Turnstile widget "OSAI Defense forms" in the Cloudflare dashboard.
+`TURNSTILE_SECRET` and `FORUM_KEY` are never committed. They live in `~/osaidefense/.secrets/forms.env` on the maintainer's machine. The Turnstile one can be reissued from the Turnstile widget "OSAI Defense forms" in the Cloudflare dashboard. `FORUM_KEY` is any long random value; the forum's hosting needs the same one, as `OSAI_FORMS_KEY`.

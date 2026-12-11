@@ -1,4 +1,5 @@
 import FormShell from './FormShell';
+import { track } from '../../../lib/forms';
 
 interface Common {
   endpoint?: string;
@@ -6,9 +7,22 @@ interface Common {
   source?: string;
 }
 
-export function SignupForm({ compact = false, tone = 'light', ...p }: Common & { compact?: boolean; tone?: 'light' | 'dark' }) {
+export function SignupForm({
+  compact = false,
+  tone = 'light',
+  forumUrl,
+  ...p
+}: Common & { compact?: boolean; tone?: 'light' | 'dark'; /** Set once the forum is open, to suggest joining it next. */ forumUrl?: string }) {
+  const next = forumUrl && (
+    <div className="form-done__next">
+      <p>Want to talk it through with others? Our community forum is open. It has its own accounts, so click “Sign Up” on the next page.</p>
+      <a className={`btn ${tone === 'dark' ? 'btn--light' : ''}`} href={`${forumUrl}/login`} onClick={() => track('forum_join', { source: p.source ?? 'signup' })}>
+        Join the forum <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  );
   return (
-    <FormShell kind="signup" submitLabel="Get policy updates" tone={tone} className={compact ? 'osai-form--compact' : ''} {...p}>
+    <FormShell kind="signup" submitLabel="Get policy updates" tone={tone} className={compact ? 'osai-form--compact' : ''} next={next} {...p}>
       <div className="osai-form__row">
         <div className="field">
           <label htmlFor={`su-email-${p.source}`}>Email address</label>

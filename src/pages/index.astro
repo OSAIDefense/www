@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ForumPanel from '../components/ForumPanel.astro';
-import { threads, forumSoon } from '../lib/forum';
+import { threads, forumSoon, forumJoinUrl } from '../lib/forum';
 import OpennessSpectrum from '../components/OpennessSpectrum.astro';
 import EcosystemVisual from '../components/react/EcosystemVisual';
 import StoryExplorer from '../components/react/StoryExplorer';
@@ -363,7 +363,7 @@ const hot = threads.slice(0, 3);
       <div class="card join__form">
         <h3>{t.join.formTitle}</h3>
         <p class="muted small">{t.join.formNote}</p>
-        <SignupForm client:visible source="home" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+        <SignupForm client:visible source="home" forumUrl={forumJoinUrl} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
       </div>
     </div>
   </section>

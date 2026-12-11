@@ -80,6 +80,36 @@ describe("forms service", () => {
 		expect(await rows("SELECT id FROM submissions WHERE email = ?", "bot@example.org")).toHaveLength(0);
 	});
 
+	describe("forum sign-ups", () => {
+		const forum = (body: unknown, key: string | null = "test-forum-key") =>
+			exports.default.fetch("https://forms.osaidefense.org/forum-signup", {
+				method: "POST",
+				headers: { "content-type": "application/json", ...(key === null ? {} : { authorization: `Bearer ${key}` }) },
+				body: JSON.stringify(body),
+			});
+
+		it("adds someone who asked for updates", async () => {
+			expect((await forum({ email: "Member@Example.org" })).status).toBe(200);
+			expect((await rows("SELECT * FROM supporters WHERE email = ?", "member@example.org"))[0]).toMatchObject({ first_source: "forum", consent: 1, signups: 1 });
+		});
+
+		it("keeps what a supporter already told us on the website", async () => {
+			await submit("signup", { email: "both@example.org", zip: "43215", roles: ["Developer"], consent: "yes", source: "join" });
+			await forum({ email: "both@example.org" });
+			const list = await rows("SELECT * FROM supporters WHERE email = ?", "both@example.org");
+			expect(list).toHaveLength(1);
+			expect(list[0]).toMatchObject({ zip: "43215", roles: '["Developer"]', first_source: "join", last_source: "forum", signups: 2 });
+		});
+
+		it("refuses a missing or wrong key, and bad emails", async () => {
+			expect((await forum({ email: "no@example.org" }, null)).status).toBe(401);
+			expect((await forum({ email: "no@example.org" }, "wrong")).status).toBe(401);
+			expect((await forum({ email: "nope" })).status).toBe(400);
+			expect((await forum(null)).status).toBe(400);
+			expect(await rows("SELECT email FROM supporters WHERE email = ?", "no@example.org")).toHaveLength(0);
+		});
+	});
+
 	it("refuses other websites", async () => {
 		const res = await submit("signup", { email: "x@example.org", consent: "yes" }, { origin: "https://evil.example" });
 		expect(res.status).toBe(403);

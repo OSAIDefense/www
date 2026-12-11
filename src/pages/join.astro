@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ForumPanel from '../components/ForumPanel.astro';
+import { forumJoinUrl } from '../lib/forum';
 import { SignupForm, CoalitionForm, StoryForm } from '../components/react/forms/Forms';
 import { site } from '../site.config';
 const f = { endpoint: site.formsEndpoint, turnstileSiteKey: site.turnstileSiteKey };
@@ -31,7 +32,7 @@ const f = { endpoint: site.formsEndpoint, turnstileSiteKey: site.turnstileSiteKe
           <h2>Become a supporter</h2>
           <p>Get plain-English policy updates and a heads-up when your voice can make a difference. Tell us a little about yourself so we send what’s relevant.</p>
         </div>
-        <div class="card"><SignupForm client:visible source="join" {...f} /></div>
+        <div class="card"><SignupForm client:visible source="join" forumUrl={forumJoinUrl} {...f} /></div>
       </section>
 
       <section class="jcard" id="coalition">
