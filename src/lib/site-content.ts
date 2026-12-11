@@ -43,13 +43,9 @@ export const home = z
     }),
     community: section,
     why: heading,
-    affects: section,
-    understand: section,
     washington: section,
-    action: section.extend({ steps: z.array(z.object({ title: text, text })).length(3) }),
-    principles: section,
-    research: section,
-    join: section.extend({ formTitle: text, formNote: text }),
+    action: section,
+    join: section.extend({ formTitle: text }),
   })
   .parse(homeJson);
 

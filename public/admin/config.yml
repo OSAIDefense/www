@@ -87,27 +87,8 @@ collections:
             fields:
               - { label: Small line above the heading, name: eyebrow, widget: string }
               - { label: Heading, name: title, widget: string }
-          - { label: Who this affects, name: affects, widget: object, fields: *section }
-          - { label: Understand open AI, name: understand, widget: object, fields: *section }
-          - { label: Washington and the states, name: washington, widget: object, fields: *section }
-          - label: Take action
-            name: action
-            widget: object
-            fields:
-              - { label: Small line above the heading, name: eyebrow, widget: string }
-              - { label: Heading, name: title, widget: string }
-              - { label: Introduction, name: lede, widget: text }
-              - label: Steps
-                name: steps
-                widget: list
-                min: 3
-                max: 3
-                summary: '{{fields.title}}'
-                fields:
-                  - { label: Title, name: title, widget: string }
-                  - { label: Text, name: text, widget: text }
-          - { label: Our principles, name: principles, widget: object, fields: *section }
-          - { label: Research, name: research, widget: object, fields: *section }
+          - { label: Policy tracker, name: washington, widget: object, fields: *section }
+          - { label: Take action, name: action, widget: object, fields: *section }
           - label: Join
             name: join
             widget: object
@@ -116,7 +97,6 @@ collections:
               - { label: Heading, name: title, widget: string }
               - { label: Introduction, name: lede, widget: text }
               - { label: Sign-up box heading, name: formTitle, widget: string }
-              - { label: Sign-up box note, name: formNote, widget: text }
 
       - name: principles
         label: Principles and four ideas

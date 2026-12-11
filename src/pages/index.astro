@@ -1,18 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import CtaBand from '../components/CtaBand.astro';
 import ForumPanel from '../components/ForumPanel.astro';
 import { threads, forumSoon, forumJoinUrl } from '../lib/forum';
-import OpennessSpectrum from '../components/OpennessSpectrum.astro';
 import EcosystemVisual from '../components/react/EcosystemVisual';
-import StoryExplorer from '../components/react/StoryExplorer';
 import PolicyTracker from '../components/react/PolicyTracker';
 import Icon from '../components/react/Icon';
 import { SignupForm } from '../components/react/forms/Forms';
-import { fourPillars, policyPrinciples } from '../data/principles';
-import { stories } from '../data/stories';
-import { explainers } from '../data/explainers';
+import { fourPillars } from '../data/principles';
 import { getTrackerItems, latestVerified } from '../lib/tracker-data';
 import { formatDate, isPublishable } from '../lib/legislation';
 import { site } from '../site.config';
@@ -20,13 +15,14 @@ import { home as t } from '../lib/site-content';
 
 const tracker = await getTrackerItems();
 const verified = latestVerified(tracker);
-const research = (await getCollection('research'))
-  .filter((r) => isPublishable(r.data.review))
-  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
-  .slice(0, 3);
 const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
-const quickQs = explainers.slice(0, 6);
 const hot = threads.slice(0, 3);
+const more = [
+  { label: 'Who this affects', href: '/who-this-affects/' },
+  { label: 'Open AI explained', href: '/open-ai-explained/' },
+  { label: 'What we stand for', href: '/principles/' },
+  { label: 'Research', href: '/research/' },
+];
 ---
 
 <Base>
@@ -150,57 +146,11 @@ const hot = threads.slice(0, 3);
                 <Icon name={p.icon} size={26} />
               </div>
               <h3>{p.title}</h3>
-              <p>{p.body}</p>
             </article>
           ))
         }
       </div>
       <p class="sec-more"><a class="link-arrow" href="/why-open-ai/">Read the full case for open AI</a></p>
-    </div>
-  </section>
-
-  <!-- ============ MORE THAN SILICON VALLEY ============ -->
-  <section class="section affects" aria-labelledby="affects-h">
-    <div class="container">
-      <div class="sec-head sec-head--split">
-        <div>
-          <p class="eyebrow">{t.affects.eyebrow}</p>
-          <h2 id="affects-h">{t.affects.title}</h2>
-        </div>
-        <p class="lede">{t.affects.lede}</p>
-      </div>
-      <StoryExplorer client:visible stories={stories} limit={3} />
-      <div class="sec-more sec-more--row">
-        <a class="btn btn--ghost" href="/who-this-affects/">Meet more people this affects <span class="arrow" aria-hidden="true">→</span></a>
-        <p class="small muted">These are illustrative composite scenarios, not real individuals.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ UNDERSTAND OPEN AI ============ -->
-  <section class="section section--ivory2" aria-labelledby="understand-h">
-    <div class="container">
-      <div class="sec-head sec-head--split">
-        <div>
-          <p class="eyebrow">{t.understand.eyebrow}</p>
-          <h2 id="understand-h">{t.understand.title}</h2>
-        </div>
-        <p class="lede">{t.understand.lede}</p>
-      </div>
-      <OpennessSpectrum />
-      <ul class="qgrid" role="list">
-        {
-          quickQs.map((x) => (
-            <li>
-              <a class="qcard" href={`/open-ai-explained/#${x.id}`}>
-                <span class="qcard__q">{x.q}</span>
-                <span class="qcard__a">{x.short}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="sec-more"><a class="link-arrow" href="/open-ai-explained/">All {explainers.length} questions, answered</a></p>
     </div>
   </section>
 
@@ -226,7 +176,7 @@ const hot = threads.slice(0, 3);
       <div class="dc__tracker">
         {
           tracker.length > 0 ? (
-            <PolicyTracker client:visible items={tracker} compact limit={6} />
+            <PolicyTracker client:visible items={tracker} compact limit={3} />
           ) : (
             <div class="notice notice--blue">
               <p>
@@ -239,8 +189,6 @@ const hot = threads.slice(0, 3);
       </div>
       <div class="sec-more sec-more--row">
         <a class="btn btn--light" href="/policy-tracker/">Open the full policy tracker <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn--outline-light" href="/policy-tracker/federal/">Federal</a>
-        <a class="btn btn--outline-light" href="/policy-tracker/state/">State</a>
       </div>
     </div>
   </section>
@@ -250,100 +198,36 @@ const hot = threads.slice(0, 3);
     <div class="container act">
       <div>
         <p class="eyebrow">{t.action.eyebrow}</p>
-          <h2 id="act-h">{t.action.title}</h2>
+        <h2 id="act-h">{t.action.title}</h2>
         <p class="lede">{t.action.lede}</p>
         <a class="btn" href="/take-action/find-your-representatives/" data-track="home_find_reps">
           <Icon name="pin" size={18} /> Find your representatives
         </a>
       </div>
-      <ol class="steps" role="list">
-        {
-          t.action.steps.map((x, i) => (
-            <li class="reveal">
-              <span class="steps__n">{i + 1}</span>
-              <div>
-                <h3>{x.title}</h3>
-                <p>{x.text}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-    {
-      campaigns.length > 0 && (
-        <div class="container">
+      {
+        campaigns.length > 0 && (
           <div class="camp-strip">
             {campaigns.slice(0, 2).map((c) => (
               <a class="camp" href={`/campaigns/${c.id}/`}>
                 {c.data.urgency === 'urgent' && <span class="badge badge--red">Urgent</span>}
                 <span class="camp__t">{c.data.title}</span>
-                <span class="camp__s">{c.data.short}</span>
                 <span class="link-arrow">Take this action</span>
               </a>
             ))}
           </div>
-        </div>
-      )
-    }
-  </section>
-
-  <!-- ============ PRINCIPLES ============ -->
-  <section class="section principles" aria-labelledby="pr-h">
-    <div class="container principles__grid">
-      <div class="principles__intro">
-        <p class="eyebrow">{t.principles.eyebrow}</p>
-          <h2 id="pr-h">{t.principles.title}</h2>
-        <p class="lede">{t.principles.lede}</p>
-        <a class="link-arrow" href="/principles/">Read our full policy framework</a>
-      </div>
-      <ol class="plist" role="list">
-        {
-          policyPrinciples.map((p) => (
-            <li>
-              <span class="plist__n">{String(p.n).padStart(2, '0')}</span>
-              <span class="plist__t">{p.title}</span>
-            </li>
-          ))
-        }
-      </ol>
+        )
+      }
     </div>
   </section>
 
-  <!-- ============ RESEARCH ============ -->
-  {
-    research.length > 0 && (
-      <section class="section section--paper" aria-labelledby="rs-h">
-        <div class="container">
-          <div class="sec-head sec-head--split">
-            <div>
-              <p class="eyebrow">{t.research.eyebrow}</p>
-          <h2 id="rs-h">{t.research.title}</h2>
-            </div>
-            <p class="lede">{t.research.lede}</p>
-          </div>
-          <div class="grid grid--3">
-            {research.map((r) => (
-              <a class="card card--link article-card" href={`/research/${r.id}/`}>
-                <span class="article-card__badges">
-                  <span class="badge">{r.data.kind}</span>
-                  {r.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
-                </span>
-                <h3>{r.data.title}</h3>
-                <p class="muted">{r.data.dek}</p>
-                <p class="small muted">
-                  {r.data.author} · {formatDate(r.data.published.toISOString())}
-                </p>
-              </a>
-            ))}
-          </div>
-          <p class="sec-more">
-            <a class="link-arrow" href="/research/">All research &amp; insights</a>
-          </p>
-        </div>
-      </section>
-    )
-  }
+  <!-- ============ LEARN MORE ============ -->
+  <nav class="more" aria-label="Learn more">
+    <div class="container">
+      <ul class="more__list" role="list">
+        {more.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+      </ul>
+    </div>
+  </nav>
 
   <!-- ============ JOIN ============ -->
   <section class="section join" aria-labelledby="join-h">
@@ -352,23 +236,14 @@ const hot = threads.slice(0, 3);
         <p class="eyebrow">{t.join.eyebrow}</p>
           <h2 id="join-h">{t.join.title}</h2>
         <p class="lede">{t.join.lede}</p>
-        <ul class="join__links" role="list">
-          <li><a href="/join/#supporter">Become a supporter</a></li>
-          <li><a href="/join/#coalition">Join the coalition</a></li>
-          <li><a href="/join/#story">Submit your story</a></li>
-          <li><a href="/join/#partner">Partner with OSAI Defense</a></li>
-          <li><a href="/join/#support">Support our work</a></li>
-        </ul>
       </div>
       <div class="card join__form">
         <h3>{t.join.formTitle}</h3>
-        <p class="muted small">{t.join.formNote}</p>
-        <SignupForm client:visible source="home" forumUrl={forumJoinUrl} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+        <SignupForm client:visible compact source="home" forumUrl={forumJoinUrl} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
       </div>
     </div>
   </section>
 
-  <CtaBand />
 </Base>
 
 <style>
@@ -628,10 +503,6 @@ const hot = threads.slice(0, 3);
   .pillar h3 {
     font-size: var(--step-1);
   }
-  .pillar p {
-    color: var(--ink-2);
-    font-size: 0.98rem;
-  }
   @media (max-width: 1000px) {
     .pillars {
       grid-template-columns: 1fr 1fr;
@@ -657,42 +528,6 @@ const hot = threads.slice(0, 3);
     }
   }
 
-  /* ---- Explainer quick grid ---- */
-  .qgrid {
-    list-style: none;
-    padding: 0;
-    margin: 2.5rem 0 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 1rem;
-  }
-  .qcard {
-    display: grid;
-    align-content: start;
-    gap: 0.5rem;
-    height: 100%;
-    padding: 1.3rem 1.4rem;
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.15s, transform 0.15s;
-  }
-  .qcard:hover {
-    border-color: var(--blue);
-    transform: translateY(-2px);
-    color: inherit;
-  }
-  .qcard__q {
-    font: 700 1.1rem/1.3 var(--font-serif);
-    color: var(--navy-900);
-  }
-  .qcard__a {
-    font-size: 0.93rem;
-    color: var(--ink-3);
-  }
-
   /* ---- DC ---- */
   .dc {
     background:
@@ -716,40 +551,10 @@ const hot = threads.slice(0, 3);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: start;
+    align-items: center;
   }
   .act .lede {
     margin-bottom: 2rem;
-  }
-  .steps {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 1rem;
-  }
-  .steps li {
-    display: flex;
-    gap: 1.25rem;
-    padding: 1.5rem;
-    background: var(--ivory);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-  }
-  .steps__n {
-    flex: none;
-    font: 800 2.4rem/1 var(--font-serif);
-    color: var(--blue);
-    width: 2.2rem;
-  }
-  .steps h3 {
-    font-size: var(--step-1);
-    margin-bottom: 0.35rem;
-  }
-  .steps p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.96rem;
   }
   @media (max-width: 860px) {
     .act {
@@ -760,7 +565,6 @@ const hot = threads.slice(0, 3);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: 1rem;
-    margin-top: 2.5rem;
   }
   .camp {
     display: grid;
@@ -781,71 +585,45 @@ const hot = threads.slice(0, 3);
     font: 700 var(--step-1) / 1.25 var(--font-serif);
     color: var(--navy-900);
   }
-  .camp__s {
-    color: var(--ink-2);
-    font-size: 0.95rem;
+  /* ---- Learn more ---- */
+  .more {
+    background: var(--ivory-2);
+    padding-block: 1rem;
   }
-
-  /* ---- Principles ---- */
-  .principles__grid {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-  }
-  .principles__intro {
-    position: sticky;
-    top: 7rem;
-    align-self: start;
-  }
-  .principles__intro .lede {
-    margin-bottom: 1.5rem;
-  }
-  .plist {
+  .more__list {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 2px solid var(--navy-900);
-  }
-  .plist li {
     display: grid;
-    grid-template-columns: 3rem 1fr;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 2rem;
+  }
+  .more__list a {
+    display: flex;
+    justify-content: space-between;
     gap: 1rem;
-    padding: 1.2rem 0;
-    border-bottom: 1px solid var(--rule-strong);
-  }
-  .plist__n {
-    font: 600 0.95rem/1.6 var(--font-sans);
-    color: var(--blue-600);
-    font-variant-numeric: tabular-nums;
-  }
-  .plist__t {
-    font: 600 var(--step-1) / 1.35 var(--font-serif);
+    padding: 1.1rem 0;
+    font: 600 var(--step-1) / 1.3 var(--font-serif);
     color: var(--navy-900);
+    text-decoration: none;
   }
-  @media (max-width: 860px) {
-    .principles__grid {
+  .more__list a::after {
+    content: '→';
+    color: var(--blue);
+    transition: transform 0.15s;
+  }
+  .more__list a:hover::after {
+    transform: translateX(4px);
+  }
+  @media (max-width: 1000px) {
+    .more__list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .more__list {
       grid-template-columns: 1fr;
     }
-    .principles__intro {
-      position: static;
-    }
-  }
-
-  .article-card {
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-  }
-  .article-card__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .article-card h3 {
-    margin: 0.3rem 0 0;
-  }
-  .article-card p {
-    margin: 0;
   }
 
   /* ---- Join ---- */
@@ -859,31 +637,6 @@ const hot = threads.slice(0, 3);
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 1rem + 4vw, 5rem);
     align-items: center;
-  }
-  .join__links {
-    list-style: none;
-    padding: 0;
-    margin: 2rem 0 0;
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--rule-strong);
-  }
-  .join__links a {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.95rem 0;
-    border-bottom: 1px solid var(--rule-strong);
-    font: 600 var(--step-1) / 1.3 var(--font-serif);
-    color: var(--navy-900);
-    text-decoration: none;
-  }
-  .join__links a::after {
-    content: '→';
-    color: var(--blue);
-    transition: transform 0.15s;
-  }
-  .join__links a:hover::after {
-    transform: translateX(4px);
   }
   .join__form h3 {
     margin-bottom: 0.4rem;

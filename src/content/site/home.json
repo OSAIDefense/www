@@ -3,20 +3,20 @@
     "eyebrow": "Open AI. Open markets. Open future.",
     "headline": "AI Shouldn’t Belong to",
     "headlineAccent": "Just a Few.",
-    "lede": "Artificial intelligence is becoming one of the most important technologies in human history. Who controls it will shape the economy, opportunity, innovation, and everyday life for generations. OSAI Defense works to keep AI open, affordable, competitive, and accessible to everyone."
+    "lede": "AI will touch every job and business. We work to keep it open, affordable and competitive, so it belongs to everyone."
   },
   "thirtySeconds": [
     {
       "lead": "AI is becoming basic infrastructure,",
-      "text": "like electricity or the internet, for nearly every job and business."
+      "text": "like electricity or the internet."
     },
     {
       "lead": "If a few companies control it,",
-      "text": "they set the prices, the rules and who gets to compete."
+      "text": "they set the prices and the rules."
     },
     {
       "lead": "Open AI models keep the door open",
-      "text": "for small businesses, developers, schools and everyone else."
+      "text": "for everyone else."
     }
   ],
   "messages": {
@@ -24,62 +24,27 @@
   },
   "community": {
     "eyebrow": "The community",
-    "title": "The debate over open AI is happening here.",
-    "lede": "Thousands of builders, researchers, small business owners and citizens are working through AI policy together on the OSAI Defense forum. Read what they’re arguing about, then add your voice."
+    "title": "Join the debate over open AI.",
+    "lede": "Talk through AI policy with builders, small business owners and neighbors."
   },
   "why": {
-    "eyebrow": "Why open AI matters",
-    "title": "Four ideas at the heart of a free AI economy."
-  },
-  "affects": {
-    "eyebrow": "This affects more than Silicon Valley",
-    "title": "The future of AI is the future of Main Street.",
-    "lede": "Policy fights over “model weights” sound abstract. Their consequences are not. Here is how the same choice plays out for people who will never read a line of code."
-  },
-  "understand": {
-    "eyebrow": "Understand open AI",
-    "title": "No jargon required.",
-    "lede": "“Open weights,” “open source,” “inference.” Here is what the words mean, why the differences matter, and where the real debates are."
+    "eyebrow": "Why it matters",
+    "title": "Four reasons to keep AI open."
   },
   "washington": {
-    "eyebrow": "What’s happening in Washington and the states",
-    "title": "The decisions being made today will shape who controls AI tomorrow.",
-    "lede": "We track federal and state legislation and executive action on open models, licensing, liability, preemption, compute and competition, sourced to the official record."
+    "eyebrow": "Policy tracker",
+    "title": "See who’s writing the rules.",
+    "lede": "AI bills in Congress and the states, straight from official records."
   },
   "action": {
     "eyebrow": "Take action",
     "title": "Your voice matters. Make it heard.",
-    "lede": "Congressional offices count calls and emails from constituents. A short, specific message from someone who lives in their district is one of the most effective things you can do.",
-    "steps": [
-      {
-        "title": "Find your lawmakers",
-        "text": "Enter your ZIP code to see your U.S. representative, both senators and your state legislative districts, from official directories."
-      },
-      {
-        "title": "Learn what is at stake",
-        "text": "Every campaign explains the legislation in plain English, what it would do, and where OSAI Defense stands and why."
-      },
-      {
-        "title": "Call, write, share",
-        "text": "Use our phone scripts and email language, then share the campaign with friends and colleagues."
-      }
-    ]
-  },
-  "principles": {
-    "eyebrow": "Our principles",
-    "title": "What we stand for.",
-    "lede": "We are not anti-AI, anti-business, or against every regulation. We are pro-innovation, pro-competition, pro-access, pro-transparency, and pro-American technological leadership."
-  },
-  "research": {
-    "eyebrow": "Research & policy",
-    "title": "Serious analysis for a serious debate.",
-    "lede": "Policy briefs, legislative analysis and commentary, with citations you can check."
+    "lede": "Enter your ZIP code, find your lawmakers and tell them to keep AI open."
   },
   "join": {
-    "eyebrow": "Join the movement",
+    "eyebrow": "Join us",
     "title": "AI is too important to be controlled by too few.",
-    "lede": "Keep AI open. Keep innovation competitive. Keep the future accessible.",
-    "formTitle": "Sign up for policy updates",
-    "formNote": "Plain-English alerts when legislation affecting open AI moves, and what you can do about it."
+    "lede": "Get plain-English alerts when a bill moves.",
+    "formTitle": "Sign up for updates"
   }
 }

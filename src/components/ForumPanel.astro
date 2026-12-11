@@ -90,7 +90,7 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
             <p class="lede">
               {started
                 ? lede
-                : 'A place for builders, researchers, small business owners and citizens to work through AI policy together. Be one of the first to post.'}
+                : 'Talk through AI policy with others. Be one of the first to post.'}
             </p>
           </div>
           <a class="btn" href={base} data-track="forum_join">
@@ -98,7 +98,7 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
           </a>
         </div>
 
-        {items.length > 0 ? (
+        {items.length > 0 && (
           <ul class="fp__grid" role="list">
             {items.map((p) => (
               <li>
@@ -136,12 +136,6 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
               </li>
             ))}
           </ul>
-        ) : (
-          !started && (
-            <p class="fp__empty">
-              The forum is just getting started. <a href={base}>Start the first discussion</a>.
-            </p>
-          )
         )}
 
         {wiki && (
@@ -152,7 +146,7 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
                 Browse the wiki
               </a>
             </div>
-            {wikiFeatured.length > 0 ? (
+            {wikiFeatured.length > 0 && (
               <ul class="fp__wiki-list" role="list">
                 {wikiFeatured.slice(0, 6).map((w) => (
                   <li>
@@ -163,8 +157,6 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p class="muted">Plain-English reference pages, written and kept current by the community.</p>
             )}
           </div>
         )}
@@ -358,12 +350,6 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
     color: var(--ink-2);
     font-size: 0.92rem;
     line-height: 1.5;
-  }
-  .fp__empty {
-    padding: 1.5rem;
-    border: 1px dashed var(--rule-strong);
-    border-radius: var(--radius);
-    text-align: center;
   }
   @media (prefers-reduced-motion: reduce) {
     .fp__card,
