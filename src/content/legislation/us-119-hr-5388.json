@@ -1,0 +1,63 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "House",
+  "number": "H.R. 5388",
+  "session": "119th Congress",
+  "title": "American Artificial Intelligence Leadership and Uniformity Act",
+  "officialTitle": "To provide a national framework to sustain American leadership in artificial intelligence, to require an actionable Federal plan aligned to that policy, and to establish a temporary moratorium preempting certain State laws that restrict artificial intelligence models and systems engaged in interstate commerce.",
+  "sponsors": [
+    {
+      "name": "Rep. Michael Baumgartner",
+      "party": "R",
+      "state": "WA",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 0,
+  "introducedDate": "2025-09-16",
+  "committees": [
+    "House Science, Space, and Technology",
+    "House Foreign Affairs",
+    "House Armed Services",
+    "House Homeland Security",
+    "House Oversight and Government Reform",
+    "House Judiciary",
+    "House Energy and Commerce",
+    "House Small Business",
+    "House Education and Workforce",
+    "House Financial Services",
+    "House Transportation and Infrastructure",
+    "House Veterans' Affairs"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Referred to 12 House committees on 2025-09-16; later referred to subcommittees (Cybersecurity and Infrastructure Protection 2025-09-17; Oversight and Investigations 2025-12-19). No markup recorded.",
+  "latestAction": {
+    "date": "2025-12-19",
+    "text": "Referred to the Subcommittee on Oversight and Investigations."
+  },
+  "topics": [
+    "preemption",
+    "state-regulation"
+  ],
+  "factualSummary": "Sets a national AI policy framework and requires a federal action plan. Section 6 bars states and localities, for 5 years after enactment, from enforcing laws or regulations that limit, restrict or otherwise regulate AI models, AI systems or automated decision systems in interstate commerce. Exceptions cover laws that facilitate AI deployment without imposing substantive requirements, laws carrying criminal penalties, generally applicable criminal law, and states' own procurement.",
+  "openAIRelevance": "The moratorium covers state rules on 'artificial intelligence models' generally and would therefore reach state frontier-model laws regardless of how models are distributed; the text does not mention open-source or open-weight models.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/house-bill/5388"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr5388.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5388ih/html/BILLS-119hr5388ih.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Subcommittee names are from action text; the parent committees of those subcommittee referrals are not stated in the action text.",
+  "analysis": null,
+  "recommendedAction": null
+}

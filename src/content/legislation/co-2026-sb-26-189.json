@@ -1,0 +1,66 @@
+{
+  "jurisdiction": "CO",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB26-189",
+  "session": "2026 Regular Session",
+  "title": "Automated Decision-Making Technology",
+  "officialTitle": "Concerning the use of automated decision-making technology in consequential decisions, and, in connection therewith, making an appropriation.",
+  "sponsors": [
+    {
+      "name": "Robert Rodriguez",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "James Coleman",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Monica Duran",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Jennifer Bacon",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2026-05-01",
+  "committees": [
+    "Senate Business, Labor, & Technology",
+    "Senate Appropriations",
+    "House Judiciary",
+    "House Appropriations"
+  ],
+  "status": "enacted",
+  "statusDetail": "Signed 2026-05-14 (Session Laws chapter 131). Repeals and reenacts the SB24-205 provisions.",
+  "latestAction": {
+    "date": "2026-05-14",
+    "text": "Governor Signed"
+  },
+  "topics": [
+    "state-regulation",
+    "disclosure",
+    "liability"
+  ],
+  "factualSummary": "Repeals and reenacts the SB24-205 provisions with new rules for 'automated decision-making technology' (ADMT) used to materially influence consequential decisions in education, employment, housing, lending, insurance, health care and government services. From January 1, 2027, developers must give deployers technical documentation; deployers must give consumers notice, a plain-language explanation after adverse outcomes, and rights to correct data and request human review. The Attorney General enforces under the Colorado Consumer Protection Act with a 60-day cure period before 2030, and the act creates no new private right of action.",
+  "openAIRelevance": "Not determined from the text; the official summary frames duties around developers and deployers of ADMT used in consequential decisions, not general-purpose model release.",
+  "sources": [
+    {
+      "label": "Colorado General Assembly bill page",
+      "url": "https://leg.colorado.gov/bills/sb26-189"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Effective date of the act as a whole was not shown in the extracted page text. Party from each legislator's official page. Per a secondary source (not used for any field), enforcement of the Colorado law is subject to pending federal litigation; not verified.",
+  "analysis": null,
+  "recommendedAction": null
+}

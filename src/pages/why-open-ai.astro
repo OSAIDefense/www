@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/react/Icon';
+import { fourPillars } from '../data/principles';
+---
+
+<Base title="Why Open AI" description="Why open-weight AI and open-source software matter for prices, innovation, access and a free economy.">
+  <PageHero
+    eyebrow="Why open AI"
+    title="The future of AI should not belong to two or three companies."
+    lede="AI is becoming foundational infrastructure for the global economy. If access to powerful AI is concentrated in a few closed platforms, the consequences reach far beyond Silicon Valley."
+    crumbs={[{ label: 'Why Open AI', href: '/why-open-ai/' }]}
+  />
+
+  <section class="section section--paper">
+    <div class="container narrow-split">
+      <div class="prose">
+        <p>
+          <span class="claim claim--position">Our view</span>
+          The future of artificial intelligence should not belong to two or three companies, a handful of executives, or government regulators
+          influenced by the very companies they oversee.
+        </p>
+        <p>
+          Concentrated control over AI would affect small businesses that cannot afford ever more expensive subscriptions and API access;
+          independent developers who need the freedom to build and sell applications; entrepreneurs who cannot compete if a few companies
+          control the underlying models; and workers whose livelihoods will increasingly depend on affordable AI tools.
+        </p>
+        <p>
+          It would affect doctors, teachers, tradespeople, farmers, restaurants, manufacturers and local businesses. It would affect
+          consumers, who deserve competition, choice, affordability and independence. And it would affect America’s ability to innovate
+          without depending on a handful of providers.
+        </p>
+      </div>
+      <aside class="card not-card">
+        <h2 class="h4">What we are not</h2>
+        <ul>
+          <li><strong>Not anti-AI.</strong> We want more people to benefit from it, not fewer.</li>
+          <li><strong>Not anti-business.</strong> Open technology creates businesses; it is how most of the software economy works.</li>
+          <li>
+            <strong>Not against all regulation.</strong> We support sensible, evidence-based safety policy and proportionate rules that small
+            developers can follow.
+          </li>
+        </ul>
+        <p class="small muted">We are pro-innovation, pro-competition, pro-access, pro-transparency and pro-American technological leadership.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Four principles</p>
+      <h2 class="max-h">Why openness is worth defending.</h2>
+      <div class="deep">
+        {
+          fourPillars.map((p, i) => (
+            <article class="deep__item reveal" id={p.key}>
+              <div class="deep__n">{String(i + 1).padStart(2, '0')}</div>
+              <div class="deep__icon">
+                <Icon name={p.icon} size={28} />
+              </div>
+              <div>
+                <h3>{p.title}</h3>
+                <p class="deep__lead">{p.body}</p>
+                <p>
+                  <span class="claim claim--argument">Argument</span>
+                  {p.detail}
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ivory2">
+    <div class="container grid grid--3">
+      <a class="card card--link" href="/open-ai-explained/">
+        <p class="eyebrow">Learn</p>
+        <h3>Open AI, explained in plain English</h3>
+        <p class="muted">What open weights are, how they differ from open source, and what the real safety debates are.</p>
+      </a>
+      <a class="card card--link" href="/who-this-affects/">
+        <p class="eyebrow">People</p>
+        <h3>Who this affects</h3>
+        <p class="muted">A plumber, a teacher, a farmer, a restaurant owner. Why AI policy is their policy too.</p>
+      </a>
+      <a class="card card--link" href="/principles/">
+        <p class="eyebrow">Policy</p>
+        <h3>Our policy framework</h3>
+        <p class="muted">Eight principles that guide every position OSAI Defense takes.</p>
+      </a>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .narrow-split {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .not-card ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 0.96rem;
+  }
+  @media (max-width: 860px) {
+    .narrow-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .max-h {
+    max-width: 18em;
+    margin-bottom: 3rem;
+  }
+  .deep {
+    border-top: 2px solid var(--navy-900);
+  }
+  .deep__item {
+    display: grid;
+    grid-template-columns: 4rem 4rem 1fr;
+    gap: 1.5rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .deep__n {
+    font: 800 var(--step-3) / 1 var(--font-serif);
+    color: var(--blue);
+  }
+  .deep__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--navy-900);
+  }
+  .deep h3 {
+    font-size: var(--step-3);
+  }
+  .deep__lead {
+    font: 500 var(--step-1) / 1.5 var(--font-serif);
+    color: var(--navy-800);
+  }
+  .deep p {
+    max-width: 44rem;
+  }
+  @media (max-width: 700px) {
+    .deep__item {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+</style>

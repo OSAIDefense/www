@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import StoryExplorer from '../components/react/StoryExplorer';
+import { stories } from '../data/stories';
+---
+
+<Base title="Who This Affects" description="AI policy is Main Street policy. Illustrative stories of grocery clerks, plumbers, teachers, farmers and developers.">
+  <PageHero
+    eyebrow="Who this affects"
+    title="This affects more than Silicon Valley."
+    lede="A grocery store employee, a plumber, a teacher, a restaurant owner and a software engineer all have a stake in who controls AI. Here is how."
+    crumbs={[{ label: 'Who This Affects', href: '/who-this-affects/' }]}
+  >
+    <div class="notice notice--amber disclaimer">
+      <p>
+        <strong>About these stories.</strong> The people below are illustrative composite scenarios written to show how AI policy can play
+        out in everyday work. They are not real individuals, and they make no claims about any specific business. Have a real story? <a
+          href="/join/#story">Tell us yours.</a
+        >
+      </p>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <StoryExplorer client:load stories={stories} showFilter />
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container submit">
+      <div>
+        <p class="eyebrow">Your story</p>
+        <h2>How does access to AI affect your work?</h2>
+        <p class="lede">
+          Lawmakers need to hear from the people affected by their decisions. Real stories, shared with permission, are some of the most
+          persuasive evidence there is.
+        </p>
+      </div>
+      <a class="btn" href="/join/#story">Submit your story <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .disclaimer {
+    margin-top: 2rem;
+    max-width: 48rem;
+  }
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .submit > div {
+    max-width: 44rem;
+  }
+</style>

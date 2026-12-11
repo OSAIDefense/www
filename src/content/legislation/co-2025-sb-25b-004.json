@@ -1,0 +1,51 @@
+{
+  "jurisdiction": "CO",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB25B-004",
+  "session": "2025 Extraordinary Session",
+  "title": "Increase Transparency for Algorithmic Systems",
+  "officialTitle": "Concerning measures effective no later than June 30, 2026, to increase transparency for algorithmic systems.",
+  "sponsors": [
+    {
+      "name": "Robert Rodriguez",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Jennifer Bacon",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2025-08-21",
+  "committees": [
+    "Senate Business, Labor, & Technology",
+    "Senate Appropriations",
+    "House Appropriations"
+  ],
+  "status": "enacted",
+  "statusDetail": "Signed 2025-08-28; effective 2025-11-25 (Session Laws chapter 3).",
+  "latestAction": {
+    "date": "2025-08-28",
+    "text": "Governor Signed"
+  },
+  "topics": [
+    "state-regulation"
+  ],
+  "factualSummary": "Extends the effective date of the requirements of SB24-205 (the Colorado AI Act) to June 30, 2026.",
+  "openAIRelevance": "Not applicable beyond timing; the bill only changes the effective date of SB24-205.",
+  "sources": [
+    {
+      "label": "Colorado General Assembly bill page",
+      "url": "https://leg.colorado.gov/bills/sb25b-004"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Party from each legislator's official page.",
+  "analysis": null,
+  "recommendedAction": null
+}

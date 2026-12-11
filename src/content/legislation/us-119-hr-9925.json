@@ -1,0 +1,62 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "House",
+  "number": "H.R. 9925",
+  "session": "119th Congress",
+  "title": "FRONTIER Act",
+  "officialTitle": "To provide for Federal oversight of the development and deployment of frontier artificial intelligence in interstate and foreign commerce, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Rep. Jay Obernolte",
+      "party": "R",
+      "state": "CA",
+      "role": "sponsor"
+    },
+    {
+      "name": "Rep. Lori Trahan",
+      "party": "D",
+      "state": "MA",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": 11,
+  "introducedDate": "2026-07-23",
+  "committees": [
+    "House Energy and Commerce Committee",
+    "House Science, Space, and Technology Committee"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Introduced 2026-07-23 and referred to Energy and Commerce and, in addition, Science, Space, and Technology; no further actions recorded.",
+  "latestAction": {
+    "date": "2026-07-23",
+    "text": "Referred to the Committee on Energy and Commerce, and in addition to the Committee on Science, Space, and Technology, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned."
+  },
+  "topics": [
+    "frontier-safety",
+    "disclosure",
+    "licensing",
+    "preemption",
+    "state-regulation"
+  ],
+  "factualSummary": "Establishes federal oversight of frontier AI under the Commerce Department, with an Under Secretary of Commerce for AI Security. Frontier models are foundation models trained with more than 10²⁶ operations; 'large' frontier developers (over $50 million revenue and at least $1 billion AI development spending over 36 months) and 'very large' developers ($5 billion / $10 billion) face tiered duties such as frontier AI frameworks, publication requirements, incident reporting and verification by licensed independent verification organizations (IVOs). Section 9 preempts state laws imposing new substantive obligations on AI developers in covered areas: frontier risk transparency, third-party auditing and verification, and incident reporting.",
+  "openAIRelevance": "Coverage turns on training compute and developer size, not on release method. 'Substantial modification' expressly includes 'releasing a model weight of' a frontier model, which triggers a new catastrophic-risk assessment, and framework duties include cybersecurity for 'nonpublic model weights'. The preemption section covers state requirements tied to the 'release of an AI model', including requirements to provide access to model weights.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/house-bill/9925"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr9925.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9925ih/html/BILLS-119hr9925ih.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Long short title: 'Frontier Risk Oversight, National Transparency, Independent Evaluation, and Reporting Act'. Per press coverage (not used as a source) it is one piece of the Obernolte-Trahan 'Great American AI Act' discussion draft, which I could not find as an introduced bill. I did not find a sunset in section 9 of the introduced text. Cosponsor count as of BILLSTATUS update 2026-10-02.",
+  "analysis": null,
+  "recommendedAction": null
+}

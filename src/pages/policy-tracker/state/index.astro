@@ -1,0 +1,46 @@
+---
+import Base from '../../../layouts/Base.astro';
+import TrackerPage from '../../../components/TrackerPage.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import StateMap from '../../../components/react/StateMap';
+import { getTrackerItems } from '../../../lib/tracker-data';
+import { stateCounts, mapStateNames } from '../../../lib/state-counts';
+
+const items = await getTrackerItems();
+const counts = stateCounts(items);
+const tracked = Object.keys(counts).length;
+---
+
+<Base title="State AI Legislation" description="State-by-state tracking of AI legislation affecting open-weight models, open-source software and AI competition.">
+  <TrackerPage scope="state">
+    <section class="section section--tight section--paper" slot="before">
+      <div class="container smap-wrap">
+        <div>
+          <p class="eyebrow">State by state</p>
+          <h2>Pick a state.</h2>
+          <p class="lede">
+            Every state has a page: the AI bills we track there, their status, and a link to the legislature’s official site. We currently track
+            legislation in {tracked} state{tracked === 1 ? '' : 's'}, and we add states as bills are verified.
+          </p>
+          <p class="small muted">Know of a bill we should be tracking? <a href="/contact/">Tell us</a>.</p>
+        </div>
+        <StateMap counts={counts} names={mapStateNames} />
+      </div>
+    </section>
+  </TrackerPage>
+  <CtaBand />
+</Base>
+
+<style>
+  .smap-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .smap-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

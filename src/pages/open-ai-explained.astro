@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import OpennessSpectrum from '../components/OpennessSpectrum.astro';
+import Explainers from '../components/react/Explainers';
+import { explainers } from '../data/explainers';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: explainers.map((x) => ({
+    '@type': 'Question',
+    name: x.q,
+    acceptedAnswer: { '@type': 'Answer', text: x.plain.map((p) => p.text).join(' ') },
+  })),
+};
+---
+
+<Base
+  title="Open AI Explained"
+  description="Plain-English answers: open-source software, open-weight AI models, how they differ, inference costs, competition and safety."
+  jsonLd={faqLd}
+>
+  <PageHero
+    eyebrow="Open AI explained"
+    title="Ten questions. Plain answers."
+    lede="You don’t need a computer-science degree to understand what is at stake. Start with the plain-English version; switch on technical detail when you want it."
+    crumbs={[{ label: 'Open AI Explained', href: '/open-ai-explained/' }]}
+  />
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="layer">
+        <div>
+          <p class="eyebrow">The big picture</p>
+          <h2>How an AI model reaches you.</h2>
+        </div>
+        <ol class="flow" role="list">
+          <li>
+            <span class="flow__k">Training</span>
+            <span class="flow__v">A developer trains a model on large amounts of data using a great deal of computing power.</span>
+          </li>
+          <li>
+            <span class="flow__k">Weights</span>
+            <span class="flow__v">The result is a file of learned numbers, the “weights.” This is the model.</span>
+          </li>
+          <li class="flow__fork">
+            <span class="flow__k">The fork in the road</span>
+            <span class="flow__v">
+              <strong class="closed">Closed:</strong> the weights stay private; you rent access through the maker’s service.<br />
+              <strong class="open">Open:</strong> the weights are published; anyone can download, run and adapt them.
+            </span>
+          </li>
+          <li>
+            <span class="flow__k">Inference</span>
+            <span class="flow__v">Every answer the model gives costs computing time. Who runs that computing, and at what price, depends on the fork above.</span>
+          </li>
+          <li>
+            <span class="flow__k">You</span>
+            <span class="flow__v">The app on your phone, the tool at your job, the assistant at your doctor’s office.</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Open weights vs. open source</p>
+      <h2 class="h-max">Not the same thing, and the difference matters.</h2>
+      <OpennessSpectrum />
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <p class="eyebrow">Questions &amp; answers</p>
+      <h2 class="h-max">Everything you wanted to ask.</h2>
+      <Explainers client:load items={explainers} />
+    </div>
+  </section>
+
+  <CtaBand title="Now you know. Now act." />
+</Base>
+
+<style>
+  .h-max {
+    max-width: 18em;
+    margin-bottom: 2.5rem;
+  }
+  .layer {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+  .flow {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+  }
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: linear-gradient(var(--navy-900), var(--blue));
+  }
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0 0 1.75rem 2.25rem;
+  }
+  .flow li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.3rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--navy-900);
+  }
+  .flow__fork::before {
+    border-color: var(--blue) !important;
+    background: var(--blue) !important;
+  }
+  .flow__k {
+    font: 700 0.78rem/1.3 var(--font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-600);
+  }
+  .flow__v {
+    font: 500 var(--step-1) / 1.45 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .flow__fork .flow__v {
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    font-size: 1.05rem;
+  }
+  .closed {
+    color: var(--red);
+  }
+  .open {
+    color: var(--blue-600);
+  }
+  @media (max-width: 860px) {
+    .layer {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S. 2938",
+  "session": "119th Congress",
+  "title": "Artificial Intelligence Risk Evaluation Act of 2025",
+  "officialTitle": "A bill to require the Secretary of Energy to establish the Advanced Artificial Intelligence Evaluation Program, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Sen. Josh Hawley",
+      "party": "R",
+      "state": "MO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Sen. Richard Blumenthal",
+      "party": "D",
+      "state": "CT",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": 2,
+  "introducedDate": "2025-09-29",
+  "committees": [
+    "Senate Commerce, Science, and Transportation Committee",
+    "Senate Homeland Security and Governmental Affairs Committee (hearings)"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Referred to Senate Commerce, Science, and Transportation on 2025-09-29. The Committee on Homeland Security and Governmental Affairs held hearings on 2026-09-30.",
+  "latestAction": {
+    "date": "2026-09-30",
+    "text": "Committee on Homeland Security and Governmental Affairs. Hearings held."
+  },
+  "topics": [
+    "frontier-safety",
+    "licensing",
+    "disclosure",
+    "open-weights"
+  ],
+  "factualSummary": "Requires the Secretary of Energy to establish an Advanced Artificial Intelligence Evaluation Program offering standardized and classified testing of advanced AI systems, defined as systems trained with more than 10²⁶ integer or floating-point operations. Covered developers must participate and provide, on request, materials such as code, training data and model weights. No person may deploy an advanced AI system in interstate or foreign commerce unless in compliance, with fines of not less than $1,000,000 per day of violation.",
+  "openAIRelevance": "'Deploy' is defined to include 'releasing an open-source advanced artificial intelligence system', so open release of a model above the 10²⁶ threshold would be barred unless the developer complies with the participation requirement. The threshold is compute-based; there is no open-source exemption in the text.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2938"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s2938.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2938is/html/BILLS-119s2938is.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Cosponsors: Blumenthal (2025-09-29), Blackburn (2026-03-19). The Secretary may propose a new definition of 'advanced artificial intelligence system' by rule, effective only if Congress enacts a joint resolution approving it.",
+  "analysis": null,
+  "recommendedAction": null
+}

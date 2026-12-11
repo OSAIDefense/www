@@ -1,0 +1,58 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "House",
+  "number": "H.R. 2385",
+  "session": "119th Congress",
+  "title": "CREATE AI Act of 2025",
+  "officialTitle": "To establish the National Artificial Intelligence Research Resource, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Rep. Jay Obernolte",
+      "party": "R",
+      "state": "CA",
+      "role": "sponsor"
+    },
+    {
+      "name": "Rep. Donald S. Beyer",
+      "party": "D",
+      "state": "VA",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": 36,
+  "introducedDate": "2025-03-26",
+  "committees": [
+    "House Science, Space, and Technology Committee"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Committee consideration and markup held 2026-06-25; ordered to be reported in the nature of a substitute (amended) by a 29-0 vote. No floor action recorded.",
+  "latestAction": {
+    "date": "2026-06-25",
+    "text": "Ordered to be Reported in the Nature of a Substitute (Amended) by the Yeas and Nays: 29 - 0."
+  },
+  "topics": [
+    "compute",
+    "open-source"
+  ],
+  "factualSummary": "Directs the National Science Foundation to establish the National Artificial Intelligence Research Resource (NAIRR), giving eligible U.S. researchers, educators and students access to AI computing resources, data, educational tools and testbeds. NSF selects a nongovernmental operating entity through a competitive process, and NAIRR may accept donated resources from the private sector and federal agencies.",
+  "openAIRelevance": "As introduced, the listed NAIRR resources include 'an open source software environment for the NAIRR' and an 'artificial intelligence open data commons to facilitate community sharing and curation of data, code, and models', plus a catalog of open AI testbeds. It imposes no obligations on model developers. The amended committee substitute text was not reviewed.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/house-bill/2385"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2385.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2385ih/html/BILLS-119hr2385ih.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Senate companion S. 4441 (CREATE AI Act; Sen. Young [R-IN], introduced 2026-04-29, 7 cosponsors, referred to Senate Commerce; latest action 2026-04-29) was verified at https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4441.xml; its introduced text directs the NAIRR office to set policies encouraging NAIRR-developed software to be open-source. Summary based on CRS summary of the introduced version. Cosponsor count is as of BILLSTATUS update 2026-12-10.",
+  "analysis": null,
+  "recommendedAction": null
+}

@@ -1,0 +1,115 @@
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { submitForm, track, type FormKind } from '../../../lib/forms';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (el: HTMLElement, opts: { sitekey: string; callback: (t: string) => void }) => string;
+      reset: (id?: string) => void;
+    };
+  }
+}
+
+interface Props {
+  kind: FormKind;
+  endpoint?: string;
+  turnstileSiteKey?: string;
+  submitLabel: string;
+  source?: string;
+  tone?: 'light' | 'dark';
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * Shared wrapper for every public form: honeypot, optional Turnstile,
+ * honest disabled state when no backend is configured, and an
+ * aria-live status line.
+ */
+export default function FormShell({
+  kind,
+  endpoint,
+  turnstileSiteKey,
+  submitLabel,
+  source,
+  tone = 'light',
+  className,
+  children,
+}: Props) {
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+  const [token, setToken] = useState('');
+  const tsRef = useRef<HTMLDivElement>(null);
+  const statusId = useId();
+  const live = Boolean(endpoint);
+
+  useEffect(() => {
+    if (!live || !turnstileSiteKey || !tsRef.current) return;
+    const mount = () => {
+      if (window.turnstile && tsRef.current && !tsRef.current.dataset.mounted) {
+        tsRef.current.dataset.mounted = '1';
+        window.turnstile.render(tsRef.current, { sitekey: turnstileSiteKey, callback: setToken });
+      }
+    };
+    if (window.turnstile) return mount();
+    const id = 'cf-turnstile-script';
+    if (!document.getElementById(id)) {
+      const s = document.createElement('script');
+      s.id = id;
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    const t = setInterval(() => window.turnstile && (mount(), clearInterval(t)), 200);
+    return () => clearInterval(t);
+  }, [live, turnstileSiteKey]);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.reportValidity()) return;
+    const data: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
+    data.source = source ?? kind;
+    if (token) data.turnstileToken = token;
+    setState('sending');
+    const res = await submitForm(endpoint, kind, data);
+    setMessage(res.message);
+    setState(res.ok ? 'done' : 'error');
+    if (res.ok) {
+      track('form_submit', { kind, source: source ?? kind });
+      form.reset();
+    }
+  }
+
+  if (state === 'done') {
+    return (
+      <div className={`form-done form-done--${tone}`} role="status">
+        <strong>Thank you.</strong> {message}
+      </div>
+    );
+  }
+
+  return (
+    <form className={`osai-form osai-form--${tone} ${className ?? ''}`} onSubmit={onSubmit} noValidate={false} aria-describedby={statusId}>
+      <fieldset disabled={!live || state === 'sending'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+        {children}
+        {/* Honeypot: real people never see or fill this. */}
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+          <label>
+            Leave this empty
+            <input type="text" name="website_url" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        {live && turnstileSiteKey && <div ref={tsRef} className="osai-form__turnstile" />}
+        <div className="osai-form__actions">
+          <button className={`btn ${tone === 'dark' ? 'btn--light' : ''}`} type="submit">
+            {state === 'sending' ? 'Sending…' : submitLabel}
+          </button>
+        </div>
+      </fieldset>
+      <p id={statusId} className={`osai-form__status ${state === 'error' ? 'is-error' : ''}`} aria-live="polite">
+        {!live ? 'Online forms are being connected and are not accepting submissions yet.' : state === 'error' ? message : ''}
+      </p>
+    </form>
+  );
+}

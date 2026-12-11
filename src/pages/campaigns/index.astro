@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { isPublishable, formatDate } from '../../lib/legislation';
+
+const campaigns = (await getCollection('campaigns'))
+  .filter((c) => isPublishable(c.data.review))
+  .sort((a, b) => (a.data.status === 'active' ? -1 : 1) - (b.data.status === 'active' ? -1 : 1) || b.data.updated.valueOf() - a.data.updated.valueOf());
+---
+
+<Base title="Campaigns" description="Active OSAI Defense campaigns: what is happening, why it matters, and exactly what to say to your lawmakers.">
+  <PageHero
+    eyebrow="Campaigns"
+    title="Pick a campaign. Make a call. Change the outcome."
+    lede="Each campaign explains what is happening in plain English, where we stand and why, and gives you scripts, talking points and your lawmakers’ official contact information."
+    crumbs={[{ label: 'Take Action', href: '/take-action/' }, { label: 'Campaigns', href: '/campaigns/' }]}
+  />
+  <section class="section">
+    <div class="container">
+      <ul class="clist" role="list">
+        {
+          campaigns.map((c) => (
+            <li>
+              <a class="ccard" href={`/campaigns/${c.id}/`}>
+                <img src={`/campaigns/${c.id}/card.png`} alt="" width="1200" height="630" loading="lazy" />
+                <div class="ccard__body">
+                  <div class="ccard__meta">
+                    <span class={`badge ${c.data.status === 'active' ? 'badge--green' : ''}`}>{c.data.status}</span>
+                    <span class="badge">{c.data.audience === 'federal' ? 'Congress' : c.data.audience === 'state' ? 'State legislature' : 'Federal & state'}</span>
+                    {c.data.urgency === 'urgent' && <span class="badge badge--red">Urgent</span>}
+                    {c.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
+                  </div>
+                  <h2>{c.data.title}</h2>
+                  <p>{c.data.short}</p>
+                  <span class="link-arrow">Take action</span>
+                  <span class="small muted">Updated {formatDate(c.data.updated.toISOString())}</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .clist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: 1.5rem;
+  }
+  .ccard {
+    display: grid;
+    height: 100%;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .ccard:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    color: inherit;
+  }
+  .ccard__body {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    align-content: start;
+  }
+  .ccard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .ccard h2 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .ccard p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+</style>

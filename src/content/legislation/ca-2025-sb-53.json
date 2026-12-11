@@ -1,0 +1,48 @@
+{
+  "jurisdiction": "CA",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB 53",
+  "session": "2025–2026 Regular Session",
+  "title": "Transparency in Frontier Artificial Intelligence Act",
+  "officialTitle": null,
+  "sponsors": [
+    {
+      "name": "Scott Wiener",
+      "party": "D",
+      "state": "CA",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": null,
+  "committees": [],
+  "status": "enacted",
+  "statusDetail": "Signed by Governor Newsom on 2025-09-29; Statutes of 2025, Chapter 138; took effect January 1, 2026 (per Assembly committee background paper). CalCompute provisions require an appropriation to become operative.",
+  "latestAction": null,
+  "topics": [
+    "frontier-safety",
+    "disclosure",
+    "compute"
+  ],
+  "factualSummary": "Requires large frontier developers (those training models with more than 10²⁶ operations and with annual gross revenue over $500 million) to publish frontier AI frameworks and periodically send summaries of catastrophic-risk assessments to the California Office of Emergency Services. All frontier developers must publish transparency reports when deploying new frontier models and report critical safety incidents to CalOES, generally within 15 days. It adds whistleblower protections for covered employees, civil penalties of up to $1 million per violation enforced by the Attorney General, and a consortium to develop a framework for a public computing cluster ('CalCompute').",
+  "openAIRelevance": "Coverage is set by training compute (and revenue for the 'large' tier), not by release method. Official sources read do not address open-weight release specifically; whether the statute contains open-source-specific provisions was not determined from the text.",
+  "sources": [
+    {
+      "label": "Office of the Governor signing release",
+      "url": "https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53-advancing-californias-world-leading-artificial-intelligence-industry/"
+    },
+    {
+      "label": "Sen. Wiener official release on signing",
+      "url": "https://sd11.senate.ca.gov/news/governor-newsom-signs-senator-wieners-landmark-ai-law-set-commonsense-guardrails-boost"
+    },
+    {
+      "label": "Assembly Privacy and Consumer Protection Committee background paper (Oct. 27, 2026)",
+      "url": "https://apcp.assembly.ca.gov/system/files/2026-10/sb-53-or-background-paper.pdf"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "leginfo.legislature.ca.gov blocked automated access, so the bill text, introduction date, committee referrals, coauthors and verbatim history could not be fetched; those fields are null/empty. Chapter number, thresholds, effective date and duties are taken from the Assembly committee's official background paper; title, signing date and author from the Governor's release. A Governor's Executive Order N-9-26 (2026-09-18) on follow-up recommendations is described in that paper but was not fetched.",
+  "analysis": null,
+  "recommendedAction": null
+}

@@ -1,0 +1,62 @@
+{
+  "jurisdiction": "CO",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB24-205",
+  "session": "2024 Regular Session",
+  "title": "Consumer Protections for Artificial Intelligence",
+  "officialTitle": "Concerning consumer protections in interactions with artificial intelligence systems.",
+  "sponsors": [
+    {
+      "name": "Robert Rodriguez",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Brianna Titone",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    },
+    {
+      "name": "Manny Rutinel",
+      "party": "D",
+      "state": "CO",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2024-04-10",
+  "committees": [
+    "Senate Judiciary",
+    "House State, Civic, Military, & Veterans Affairs"
+  ],
+  "status": "enacted",
+  "statusDetail": "Signed 2024-05-17 (Session Laws chapter 198). Its effective date was extended to June 30, 2026 by SB25B-004, and its provisions were later repealed and reenacted by SB26-189 (signed 2026-05-14).",
+  "latestAction": {
+    "date": "2024-05-17",
+    "text": "Governor Signed"
+  },
+  "topics": [
+    "state-regulation",
+    "disclosure",
+    "liability"
+  ],
+  "factualSummary": "As enacted, required developers and deployers of 'high-risk' AI systems, from February 1, 2026, to use reasonable care to protect consumers from algorithmic discrimination, with a rebuttable presumption of reasonable care for those who follow specified documentation, impact-assessment, notice and disclosure steps. It also required disclosure to consumers that they are interacting with an AI system, and provided an affirmative defense tied to recognized risk-management frameworks. The Attorney General enforces.",
+  "openAIRelevance": "Not determined from the text; I read only the official bill summary, which frames duties around developers and deployers of high-risk systems used in consequential decisions rather than around model release.",
+  "sources": [
+    {
+      "label": "Colorado General Assembly bill page",
+      "url": "https://leg.colorado.gov/bills/sb24-205"
+    },
+    {
+      "label": "Colorado General Assembly bill page, SB26-189 (repeal and reenactment)",
+      "url": "https://leg.colorado.gov/bills/sb26-189"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Prime sponsors listed by the legislature (Senate: Rodriguez; House: Titone, Rutinel); party from each legislator's official page. The bill page lists 'EFFECTIVE May 17, 2024' for the act itself; the substantive duties had the later start dates above. cosponsorCount not tallied.",
+  "analysis": null,
+  "recommendedAction": null
+}

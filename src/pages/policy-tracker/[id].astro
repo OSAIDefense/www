@@ -1,0 +1,453 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import {
+  STATUS_LABEL,
+  STATUS_STEPS,
+  TOPIC_LABEL,
+  POSITION_LABEL,
+  formatDate,
+  jurisdictionLabel,
+  legalForce,
+  statusGroup,
+  isPublishable,
+} from '../../lib/legislation';
+
+export async function getStaticPaths() {
+  const items = await getCollection('legislation');
+  return items.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const force = legalForce(d.status);
+const group = statusGroup(d.status);
+const juris = jurisdictionLabel(d.jurisdiction);
+const analysis = d.analysis && isPublishable(d.analysis.review) ? d.analysis : null;
+const action = d.recommendedAction && isPublishable(d.recommendedAction.review) ? d.recommendedAction : null;
+const isBill = d.type === 'bill';
+const stepIndex = STATUS_STEPS.indexOf(d.status);
+const reachedIdx =
+  stepIndex >= 0 ? stepIndex : d.status === 'vetoed' ? 3 : d.status === 'failed' ? Math.max(0, STATUS_STEPS.length - 3) : 0;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Legislation',
+  name: d.title,
+  alternateName: d.officialTitle ?? undefined,
+  legislationIdentifier: d.number,
+  legislationJurisdiction: juris,
+  legislationDate: d.introducedDate ?? undefined,
+  sameAs: d.sources.map((s) => s.url),
+};
+---
+
+<Base title={`${d.number}: ${d.title}`} description={d.factualSummary.slice(0, 160)} type="article" jsonLd={ld}>
+  <PageHero
+    eyebrow={`${juris} · ${d.session}`}
+    title={d.title}
+    tone="navy"
+    crumbs={[
+      { label: 'Policy Tracker', href: '/policy-tracker/' },
+      d.jurisdiction === 'federal' ? { label: 'Federal', href: '/policy-tracker/federal/' } : { label: 'State', href: '/policy-tracker/state/' },
+    ]}
+  >
+    <div class="bh-meta">
+      <span class="bh-num">{d.number}</span>
+      <span class={`bh-force bh-force--${force}`}>{force === 'law' ? 'Law' : force === 'proposed' ? 'Proposed: not law' : 'Not law'}</span>
+      <span class="bh-status">{STATUS_LABEL[d.status]}</span>
+    </div>
+    {d.officialTitle && d.officialTitle !== d.title && <p class="bh-official">{d.officialTitle}</p>}
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container bill">
+      <div class="bill__main">
+        {
+          isBill && (
+            <div class="progress" aria-label={`Progress: ${STATUS_LABEL[d.status]}`}>
+              <ol role="list">
+                {STATUS_STEPS.map((s, i) => (
+                  <li
+                    class:list={[
+                      { done: i < reachedIdx || (i === reachedIdx && group !== 'defeated') },
+                      { current: i === reachedIdx },
+                      { stopped: i === reachedIdx && group === 'defeated' },
+                    ]}
+                  >
+                    <span class="dot" aria-hidden="true" />
+                    <span class="lbl">{STATUS_LABEL[s]}</span>
+                  </li>
+                ))}
+              </ol>
+              {group === 'defeated' && <p class="progress__end">{STATUS_LABEL[d.status]}: {d.statusDetail}</p>}
+            </div>
+          )
+        }
+
+        <article class="block">
+          <h2>In plain English</h2>
+          <p><span class="claim claim--fact">Fact</span>{d.factualSummary}</p>
+        </article>
+
+        <article class="block">
+          <h2>What it could mean for open-source and open-weight AI</h2>
+          <p><span class="claim claim--fact">From the text</span>{d.openAIRelevance}</p>
+        </article>
+
+        <article class="block block--analysis">
+          <h2>OSAI Defense analysis</h2>
+          {
+            analysis ? (
+              <>
+                <p>
+                  <span class="claim claim--position">Position: {POSITION_LABEL[analysis.position]}</span>
+                  {analysis.review.status === 'draft' && <span class="badge badge--amber">Draft, pending review</span>}
+                </p>
+                <p>{analysis.summary}</p>
+              </>
+            ) : (
+              <p class="muted">
+                Our analysis of this {isBill ? 'bill' : 'action'} is in preparation. OSAI Defense publishes positions only after editorial review of
+                the full text.
+              </p>
+            )
+          }
+        </article>
+
+        {
+          action && (
+            <article class="block block--action">
+              <h2>What you can do</h2>
+              <p>{action.text}</p>
+              {action.campaign && (
+                <a class="btn" href={`/campaigns/${action.campaign}/`}>
+                  Take action <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              )}
+            </article>
+          )
+        }
+      </div>
+
+      <aside class="bill__side">
+        <div class="facts card">
+          <h2 class="h4">Key facts</h2>
+          <dl>
+            <div>
+              <dt>Jurisdiction</dt>
+              <dd>{juris}</dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd>{d.type === 'bill' ? 'Bill' : d.type === 'executive-order' ? 'Executive order' : 'Regulation'}</dd>
+            </div>
+            {
+              d.chamberOrigin && (
+                <div>
+                  <dt>Originating chamber</dt>
+                  <dd>{d.chamberOrigin}</dd>
+                </div>
+              )
+            }
+            <div>
+              <dt>{d.type === 'executive-order' ? 'Issued by' : 'Sponsor(s)'}</dt>
+              <dd>
+                {
+                  d.sponsors.length
+                    ? d.sponsors.map((s) => (
+                        <span class="sp">
+                          {s.name}
+                          {(s.party || s.state) && ` (${[s.party, s.state].filter(Boolean).join('-')})`}
+                        </span>
+                      ))
+                    : '—'
+                }
+                {d.cosponsorCount != null && d.cosponsorCount > 0 && <span class="sp muted">+ {d.cosponsorCount} cosponsors</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>{d.type === 'bill' ? 'Introduced' : d.type === 'executive-order' ? 'Signed' : 'Date'}</dt>
+              <dd>{formatDate(d.introducedDate)}</dd>
+            </div>
+            {
+              d.committees.length > 0 && (
+                <div>
+                  <dt>Committees</dt>
+                  <dd>
+                    {d.committees.map((c) => (
+                      <span class="sp">{c}</span>
+                    ))}
+                  </dd>
+                </div>
+              )
+            }
+            <div>
+              <dt>Status</dt>
+              <dd>{d.statusDetail}</dd>
+            </div>
+            {
+              d.latestAction && (
+                <div>
+                  <dt>Latest action</dt>
+                  <dd>
+                    <strong>{formatDate(d.latestAction.date)}</strong>: {d.latestAction.text}
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+          {
+            d.topics.length > 0 && (
+              <ul class="topics" role="list" aria-label="Topics">
+                {d.topics.map((t) => (
+                  <li>{TOPIC_LABEL[t] ?? t}</li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+
+        <div class="card sources">
+          <h2 class="h4">Official record</h2>
+          <ul role="list">
+            {
+              d.sources.map((s) => (
+                <li>
+                  <a href={s.url} rel="noopener" target="_blank">
+                    {s.label} <span aria-hidden="true">↗</span>
+                    <span class="visually-hidden">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="verified">Last verified against the official record: <strong>{formatDate(d.verifiedAt)}</strong></p>
+        </div>
+
+        <a class="btn btn--ghost side-btn" href="/take-action/find-your-representatives/">Contact your lawmakers</a>
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .bh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .bh-num {
+    font: 750 1rem/1 var(--font-sans);
+    color: #fff;
+    padding: 0.5em 0.8em;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 6px;
+  }
+  .bh-force {
+    font: 750 0.75rem/1 var(--font-sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.6em 0.8em;
+    border-radius: 6px;
+  }
+  .bh-force--law {
+    background: #fff;
+    color: var(--navy-900);
+  }
+  .bh-force--proposed {
+    background: var(--blue);
+    color: #fff;
+  }
+  .bh-force--not-law {
+    background: rgb(255 255 255 / 0.12);
+    color: #c4cfe3;
+  }
+  .bh-status {
+    color: #c4cfe3;
+    font-weight: 600;
+  }
+  .bh-official {
+    margin-top: 1.25rem;
+    max-width: 50rem;
+    font-size: 0.92rem;
+    color: #9aa8c2;
+  }
+  .bill {
+    display: grid;
+    grid-template-columns: 1fr 22rem;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .bill {
+      grid-template-columns: 1fr;
+    }
+  }
+  .progress {
+    margin-bottom: 2.5rem;
+  }
+  .progress ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: relative;
+  }
+  .progress li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+  }
+  .progress li::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--rule-strong);
+    z-index: 0;
+  }
+  .progress li:first-child::before {
+    display: none;
+  }
+  .progress li.done::before,
+  .progress li.current::before {
+    background: var(--blue);
+  }
+  .progress .dot {
+    position: relative;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--rule-strong);
+  }
+  .progress li.done .dot {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .progress li.current .dot {
+    box-shadow: 0 0 0 5px var(--blue-100);
+  }
+  .progress li.current {
+    color: var(--navy-900);
+    font-weight: 700;
+  }
+  .progress li.stopped .dot {
+    background: var(--ink-3);
+    border-color: var(--ink-3);
+    box-shadow: 0 0 0 5px var(--ivory-2);
+  }
+  .progress__end {
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 560px) {
+    .progress .lbl {
+      font-size: 0.68rem;
+    }
+  }
+  .block {
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .block h2 {
+    font-size: var(--step-2);
+  }
+  .block p {
+    font: 400 1.08rem/1.7 var(--font-serif);
+    max-width: 44rem;
+  }
+  .block--analysis {
+    border-top: 2px solid var(--navy-900);
+  }
+  .block--action {
+    padding: 1.75rem;
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--blue-100);
+    margin-top: 1rem;
+  }
+  .bill__side {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: 6rem;
+  }
+  @media (max-width: 960px) {
+    .bill__side {
+      position: static;
+    }
+  }
+  .facts h2,
+  .sources h2 {
+    font-size: 1.1rem;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+    font-size: 0.9rem;
+  }
+  dt {
+    font: 700 0.7rem/1.3 var(--font-sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 0.2rem;
+  }
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+  .sp {
+    display: block;
+  }
+  .topics {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .topics li {
+    font-size: 0.74rem;
+    padding: 0.2em 0.6em;
+    border-radius: 999px;
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    color: var(--ink-3);
+  }
+  .sources ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .verified {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--green);
+  }
+  .side-btn {
+    width: 100%;
+  }
+</style>

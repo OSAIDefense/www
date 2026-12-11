@@ -1,0 +1,291 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import RepLookup from '../../components/react/RepLookup';
+import { CopyBox, EmailDraft, ShareBar } from '../../components/react/ActionKit';
+import { STATES, STATUS_LABEL, jurisdictionLabel, legalForce, isPublishable, formatDate } from '../../lib/legislation';
+import { legislatures } from '../../data/legislatures';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const all = await getCollection('campaigns');
+  return all.filter((c) => isPublishable(c.data.review)).map((c) => ({ params: { slug: c.id }, props: { c } }));
+}
+
+const { c } = Astro.props;
+const d = c.data;
+const legs = (await getCollection('legislation')).filter((l) => d.relatedLegislation.includes(l.id));
+const url = new URL(`/campaigns/${c.id}/`, site.url).toString();
+---
+
+<Base title={d.title} description={d.short} image={`/campaigns/${c.id}/card.png`} type="article">
+  <PageHero
+    eyebrow={d.audience === 'federal' ? 'Federal campaign' : d.audience === 'state' ? 'State campaign' : 'Campaign'}
+    title={d.title}
+    lede={d.short}
+    tone="navy"
+    crumbs={[{ label: 'Take Action', href: '/take-action/' }, { label: 'Campaigns', href: '/campaigns/' }]}
+  >
+    <div class="ch-meta">
+      {d.urgency === 'urgent' && <span class="badge badge--red">Urgent</span>}
+      {d.review.status === 'draft' && <span class="badge badge--amber">Draft, pending editorial review</span>}
+      <span class="ch-upd">Updated {formatDate(d.updated.toISOString())}</span>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container camp">
+      <div class="camp__main">
+        <ol class="camp__steps" role="list">
+          <li>
+            <span class="n">1</span>
+            <div>
+              <h2>What is happening</h2>
+              <p><span class="claim claim--fact">Fact</span>{d.whatIsHappening}</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div>
+              <h2>Why it matters</h2>
+              <p><span class="claim claim--argument">Argument</span>{d.whyItMatters}</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div>
+              <h2>What OSAI Defense believes</h2>
+              <p><span class="claim claim--position">Position</span>{d.whatWeBelieve}</p>
+            </div>
+          </li>
+          <li class="ask">
+            <span class="n">4</span>
+            <div>
+              <h2>What we’re asking you to do</h2>
+              <p class="ask__text">{d.theAsk}</p>
+            </div>
+          </li>
+        </ol>
+
+        <section class="camp__block" id="contact">
+          <h2>Contact your lawmakers</h2>
+          <p class="muted">Enter your ZIP code. Each lawmaker’s card shows their official phone number and contact page, plus what to say.</p>
+          <RepLookup
+            client:visible
+            stateNames={STATES}
+            legislatures={legislatures}
+            campaign={{ title: d.title, phoneScript: d.phoneScript, emailSubject: d.emailSubject, emailBody: d.emailBody }}
+          />
+        </section>
+
+        <section class="camp__block">
+          <h2>Talking points</h2>
+          <ul class="tps">
+            {d.talkingPoints.map((t) => <li>{t}</li>)}
+          </ul>
+        </section>
+
+        <section class="camp__block">
+          <h2>Phone script</h2>
+          <p class="muted">Calls usually take under two minutes. A staff member will note your view; you don’t need to be an expert.</p>
+          <CopyBox client:visible label="Read this when they answer" text={d.phoneScript} id={`${c.id}-phone`} />
+        </section>
+
+        <section class="camp__block">
+          <h2>Email language</h2>
+          <EmailDraft client:visible subject={d.emailSubject} body={d.emailBody} id={`${c.id}-email`} />
+        </section>
+      </div>
+
+      <aside class="camp__side">
+        <div class="card share">
+          <h2 class="h4">Share this campaign</h2>
+          <a href={`/campaigns/${c.id}/card.png`} download class="share__img">
+            <img src={`/campaigns/${c.id}/card.png`} alt={`Shareable graphic: ${d.title}`} width="1200" height="630" loading="lazy" />
+          </a>
+          <ShareBar client:visible url={url} text={d.shareText} id={c.id} />
+          <p class="small muted">
+            <a href={`/campaigns/${c.id}/card.png`} download>Download the graphic</a> (PNG)
+          </p>
+        </div>
+
+        {
+          legs.length > 0 && (
+            <div class="card related">
+              <h2 class="h4">Related legislation</h2>
+              <p class="small muted">Listed for context. Inclusion here does not by itself mean OSAI Defense supports or opposes a bill.</p>
+              <ul role="list">
+                {legs.map((l) => (
+                  <li>
+                    <a href={`/policy-tracker/${l.id}/`}>
+                      <span class="rl-num">
+                        {jurisdictionLabel(l.data.jurisdiction)} · {l.data.number}
+                      </span>
+                      <span class="rl-t">{l.data.title}</span>
+                      <span class={`rl-s rl-s--${legalForce(l.data.status)}`}>{STATUS_LABEL[l.data.status]}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .ch-upd {
+    color: #9aa8c2;
+    font-size: 0.88rem;
+  }
+  .camp {
+    display: grid;
+    grid-template-columns: 1fr 22rem;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  @media (max-width: 1000px) {
+    .camp {
+      grid-template-columns: 1fr;
+    }
+  }
+  .camp__steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 2px solid var(--navy-900);
+  }
+  .camp__steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .camp__steps .n {
+    font: 800 2rem/1 var(--font-serif);
+    color: var(--blue);
+  }
+  .camp__steps h2 {
+    font-size: var(--step-2);
+  }
+  .camp__steps p {
+    font: 400 1.08rem/1.7 var(--font-serif);
+    margin: 0;
+    max-width: 44rem;
+  }
+  .ask {
+    background: var(--blue-100);
+    border-radius: var(--radius);
+    padding: 1.6rem 1.4rem !important;
+    border-bottom: 0 !important;
+    margin-top: 1.5rem;
+  }
+  .ask__text {
+    font-weight: 600 !important;
+    color: var(--navy-900);
+  }
+  .camp__block {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .camp__block h2 {
+    font-size: var(--step-3);
+  }
+  .tps {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: tp;
+  }
+  .tps li {
+    position: relative;
+    padding: 0.9rem 1rem 0.9rem 3rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-serif);
+    counter-increment: tp;
+  }
+  .tps li::before {
+    content: counter(tp);
+    position: absolute;
+    left: 1rem;
+    top: 0.95rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: #fff;
+    font: 700 0.75rem/1.4rem var(--font-sans);
+    text-align: center;
+  }
+  .camp__side {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: 6rem;
+  }
+  @media (max-width: 1000px) {
+    .camp__side {
+      position: static;
+    }
+  }
+  .share__img img {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule);
+    margin-bottom: 1rem;
+  }
+  .related ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .related a {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    color: inherit;
+  }
+  .related a:hover {
+    border-color: var(--blue);
+    color: inherit;
+  }
+  .rl-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+  .rl-t {
+    font: 650 0.95rem/1.3 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .rl-s {
+    font-size: 0.78rem;
+    color: var(--blue-600);
+    font-weight: 600;
+  }
+  .rl-s--law {
+    color: var(--green);
+  }
+  .rl-s--not-law {
+    color: var(--ink-3);
+  }
+</style>

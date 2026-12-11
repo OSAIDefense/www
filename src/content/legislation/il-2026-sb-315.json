@@ -1,0 +1,50 @@
+{
+  "jurisdiction": "IL",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB 315",
+  "session": "104th General Assembly (2025–2026)",
+  "title": "Artificial Intelligence Safety Measures Act",
+  "officialTitle": null,
+  "sponsors": [
+    {
+      "name": "Sen. Mary Edly-Allen",
+      "party": null,
+      "state": "IL",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 31,
+  "introducedDate": "2025-01-24",
+  "committees": [
+    "Senate Executive",
+    "House Executive"
+  ],
+  "status": "enacted",
+  "statusDetail": "Senate passed as amended 2026-05-21 (52-5-0); House passed 2026-05-27 (110-0-0); Governor approved 2026-07-06; Public Act 104-0538; effective January 1, 2027.",
+  "latestAction": {
+    "date": "2026-07-06",
+    "text": "Public Act . . . . . . . . . 104-0538"
+  },
+  "topics": [
+    "frontier-safety",
+    "disclosure",
+    "licensing"
+  ],
+  "factualSummary": "Creates the Artificial Intelligence Safety Measures Act. Large frontier developers must create, publish and annually update frontier AI frameworks, publish transparency reports before deploying new or substantially modified frontier models, undergo annual independent third-party audits, file disclosure statements and pay fees. Frontier developers must report critical safety incidents to the Illinois Emergency Management Agency and Office of Homeland Security; the Act adds whistleblower protections and civil penalties up to $1,000,000 for a first violation, with no private right of action.",
+  "openAIRelevance": "The enrolled text does not mention open-source or open-weight models. Coverage turns on compute (frontier model: trained with more than 10²⁶ operations, including fine-tuning and other material modifications) and revenue (large frontier developer: over $500,000,000 annual gross revenue with affiliates).",
+  "sources": [
+    {
+      "label": "Illinois General Assembly bill status",
+      "url": "https://www.ilga.gov/Legislation/BillStatus?DocNum=315&GAID=18&DocTypeID=SB&SessionID=114"
+    },
+    {
+      "label": "Enrolled bill text",
+      "url": "https://www.ilga.gov/Legislation/BillStatus/FullText?LegDocId=197587&DocName=10400SB0315enr&DocNum=315&DocTypeID=SB&LegID=157797&GAID=18&SessionID=114&SpecSess=&Session="
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Originally filed 2025-01-24 as a shell (technical change to the Predatory Loan Prevention Act); Senate Floor Amendments 1-4 (adopted 2026-05-21) replaced it with the AI Act. cosponsorCount counts the 31 Senate co-sponsors listed besides the chief sponsor; 61 House sponsors are also listed (action record names Rep. Emanuel 'Chris' Welch as Chief House Sponsor). Party affiliations are not shown on the ILGA page and were left null. Committees are from 'Assigned to Executive' actions in each chamber.",
+  "analysis": null,
+  "recommendedAction": null
+}

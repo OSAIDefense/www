@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { policyPrinciples } from '../data/principles';
+---
+
+<Base title="Our Principles" description="The OSAI Defense policy framework: eight principles for an open, competitive, decentralized AI ecosystem.">
+  <PageHero
+    eyebrow="Our principles"
+    title="A policy framework for an open AI future."
+    lede="These eight principles guide every position OSAI Defense takes on legislation, regulation and public policy."
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'Our Principles', href: '/principles/' }]}
+  />
+
+  <section class="section section--paper">
+    <div class="container">
+      <ol class="pp" role="list">
+        {
+          policyPrinciples.map((p) => (
+            <li class="pp__item reveal" id={`principle-${p.n}`}>
+              <span class="pp__n">{p.n}</span>
+              <div>
+                <h2>{p.title}</h2>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow prose">
+      <h2>How we apply these principles</h2>
+      <p>
+        We read the text. Our positions on legislation are based on what a bill actually says, linked to the official record, not on its title
+        or on who supports it.
+      </p>
+      <p>
+        We take safety seriously. Many AI safety proposals respond to real concerns, and we say so. When we oppose a provision, we explain
+        what we would support instead, so that a proportionate, technically informed alternative is always on the table.
+      </p>
+      <p>
+        We label what we publish. Facts, research findings, our arguments, predictions, hypothetical examples and our official positions are
+        marked so readers can weigh each one for what it is. Read our <a href="/about/#standards">editorial standards</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .pp {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: pp;
+    border-top: 2px solid var(--navy-900);
+  }
+  .pp__item {
+    display: grid;
+    grid-template-columns: clamp(3.5rem, 2rem + 6vw, 8rem) 1fr;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 1rem + 2vw, 3rem) 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .pp__n {
+    font: 800 clamp(2.5rem, 1.5rem + 4vw, 5rem) / 0.9 var(--font-serif);
+    color: var(--blue);
+  }
+  .pp h2 {
+    font-size: var(--step-3);
+    max-width: 22em;
+  }
+  .pp p {
+    font: 400 var(--step-1) / 1.55 var(--font-serif);
+    color: var(--ink-2);
+    max-width: 40em;
+    margin: 0;
+  }
+</style>

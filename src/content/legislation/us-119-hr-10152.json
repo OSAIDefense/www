@@ -1,0 +1,53 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "House",
+  "number": "H.R. 10152",
+  "session": "119th Congress",
+  "title": "Open-Source AI Leadership Act",
+  "officialTitle": "To direct the Secretary of Commerce to support the adoption and use of American open artificial intelligence models, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Rep. Gabe Evans",
+      "party": "R",
+      "state": "CO",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 0,
+  "introducedDate": "2026-08-27",
+  "committees": [
+    "House Energy and Commerce Committee (Subcommittee on Commerce, Manufacturing, and Trade)"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Subcommittee forwarded to full committee by voice vote on 2026-09-01; full committee ordered the bill reported by 26-21 on 2026-09-16. No floor action recorded.",
+  "latestAction": {
+    "date": "2026-09-16",
+    "text": "Ordered to be Reported by the Yeas and Nays: 26 - 21."
+  },
+  "topics": [
+    "open-weights",
+    "open-source",
+    "competition"
+  ],
+  "factualSummary": "Directs the Secretary of Commerce to support the adoption and use of 'qualified open models' (open models made available by U.S. persons and not by a 'covered nation' under 10 U.S.C. 4872(f), which the CRS summary identifies as China, Iran, North Korea and Russia, or entities they control), including by naming a single point of contact, addressing barriers and entering agreements with companies, agencies, states and foreign partners. It also requires Commerce to assess and publish risks of open models from covered nations, with an annual public report for 10 years.",
+  "openAIRelevance": "Directly about open-weight distribution: an 'open artificial intelligence model' is one whose weights are publicly released for download or distribution, or that is distributed under an open license permitting use, modification and redistribution of source code and weights. A rule of construction states the Act does not authorize the Secretary to ban, restrict or otherwise make unavailable an open model.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/house-bill/10152"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr10152.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr10152ih/html/BILLS-119hr10152ih.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Text reviewed is the introduced version; the committee-reported version, if any, was not reviewed. BILLSTATUS last updated 2026-12-01.",
+  "analysis": null,
+  "recommendedAction": null
+}

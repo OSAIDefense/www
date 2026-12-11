@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<Base title="Privacy" description="How OSAI Defense handles the information you share with us.">
+  <PageHero eyebrow="Privacy" title="Your information, handled with care." crumbs={[{ label: 'Privacy', href: '/privacy/' }]} />
+  <section class="section section--tight">
+    <div class="container container--narrow prose">
+      <div class="notice notice--amber"><p><strong>Draft.</strong> This policy is pending review by OSAI Defense before launch.</p></div>
+      <h2>What we collect</h2>
+      <p>We collect only what you choose to give us through our forms: for example your email address, ZIP code, name, organization, or story.</p>
+      <h2>The representative lookup</h2>
+      <p>
+        When you look up your lawmakers, your ZIP code is matched in your browser against public data files. We don’t send your ZIP code to our servers or
+        store it.
+      </p>
+      <h2>How we use it</h2>
+      <p>
+        We use your information to send the updates you asked for, respond to your inquiry, and, with your explicit approval of the final text, share
+        stories you submit. We never sell your information.
+      </p>
+      <h2>Analytics</h2>
+      <p>If enabled, we use privacy-friendly analytics that do not use cookies to track you across sites. We measure page visits and actions taken, in aggregate.</p>
+      <h2>Your choices</h2>
+      <p>You can unsubscribe from any email at any time, and you can ask us to delete information you’ve given us through our <a href="/contact/">contact form</a>.</p>
+    </div>
+  </section>
+</Base>

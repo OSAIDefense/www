@@ -1,0 +1,43 @@
+{
+  "jurisdiction": "federal",
+  "type": "executive-order",
+  "chamberOrigin": null,
+  "number": "Executive Order 14409",
+  "session": "2026",
+  "title": "Promoting Advanced Artificial Intelligence Innovation and Security",
+  "officialTitle": null,
+  "sponsors": [
+    {
+      "name": "President Donald J. Trump",
+      "party": null,
+      "state": null,
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2026-06-02",
+  "committees": [],
+  "status": "signed-order",
+  "statusDetail": "Signed 2026-06-02; published in the Federal Register 2026-06-05 at 91 FR 34565 (FR Doc. 2026-11415).",
+  "latestAction": {
+    "date": "2026-06-05",
+    "text": "Published in the Federal Register, 91 FR 34565 (FR Doc. 2026-11415)."
+  },
+  "topics": [
+    "frontier-safety",
+    "licensing",
+    "open-weights"
+  ],
+  "factualSummary": "Orders cyber-defense steps for National Security Systems, Department of War information systems and civilian federal systems, an AI cybersecurity clearinghouse led by Treasury, and expanded federal cyber hiring. Section 3 directs Treasury, NSA and CISA to build a classified benchmarking process to decide when a model is a 'covered frontier model' and to design a voluntary framework under which developers may give the government access to such models for up to 30 days before releasing them to other trusted partners. It also directs the Attorney General to prioritize prosecution of AI-enabled computer crime.",
+  "openAIRelevance": "Section 3(c) states that nothing in that section authorizes 'a mandatory governmental licensing, preclearance, or permitting requirement for the development, publication, release, or distribution of new AI models, including frontier models.' The pre-release access framework is voluntary; the order does not otherwise mention open-weight models.",
+  "sources": [
+    {
+      "label": "Federal Register document page",
+      "url": "https://www.federalregister.gov/documents/2026/06/05/2026-11415/promoting-advanced-artificial-intelligence-innovation-and-security"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Executive action, not legislation. The 'open-weights' tag reflects the release/distribution language in sec. 3(c). Implementation status not checked.",
+  "analysis": null,
+  "recommendedAction": null
+}

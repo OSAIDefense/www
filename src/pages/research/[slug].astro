@@ -1,0 +1,156 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { isPublishable, formatDate } from '../../lib/legislation';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const all = await getCollection('research');
+  return all.filter((r) => isPublishable(r.data.review)).map((r) => ({ params: { slug: r.id }, props: { r } }));
+}
+
+const { r } = Astro.props;
+const d = r.data;
+const { Content } = await render(r);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.dek,
+  datePublished: d.published.toISOString(),
+  dateModified: (d.updated ?? d.published).toISOString(),
+  author: { '@type': 'Organization', name: d.author },
+  publisher: { '@type': 'Organization', name: site.name, url: site.url },
+  citation: d.citations.map((c) => c.url),
+};
+---
+
+<Base title={d.title} description={d.dek} type="article" jsonLd={ld}>
+  <article>
+    <header class="ah">
+      <div class="container container--narrow">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/research/">Research &amp; Insights</a>
+        </nav>
+        <div class="ah__badges">
+          <span class="badge badge--blue">{d.kind}</span>
+          {d.review.status === 'draft' && <span class="badge badge--amber">Draft, pending editorial review</span>}
+        </div>
+        <h1>{d.title}</h1>
+        <p class="ah__dek">{d.dek}</p>
+        <p class="ah__by">
+          <strong>{d.author}</strong>{d.authorRole && <>, {d.authorRole}</>} · <time datetime={d.published.toISOString()}>{formatDate(d.published.toISOString())}</time>
+          {d.updated && <> · Updated {formatDate(d.updated.toISOString())}</>}
+        </p>
+      </div>
+    </header>
+
+    <div class="container container--narrow">
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      {
+        d.citations.length > 0 && (
+          <section class="cites" aria-labelledby="cites-h">
+            <h2 id="cites-h">Sources and citations</h2>
+            <ol>
+              {d.citations.map((c) => (
+                <li>
+                  <a href={c.url} rel="noopener" target="_blank">
+                    {c.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      <aside class="legend">
+        <p>
+          <strong>How we label claims.</strong>
+          <span class="claim claim--fact">Fact</span> verifiable from a cited source ·
+          <span class="claim claim--research">Research</span> a published finding ·
+          <span class="claim claim--argument">Argument</span> our reasoning ·
+          <span class="claim claim--prediction">Prediction</span> a forecast ·
+          <span class="claim claim--position">Position</span> OSAI Defense’s official stance.
+          <a href="/about/#standards">Editorial standards</a>
+        </p>
+      </aside>
+    </div>
+  </article>
+  <CtaBand />
+</Base>
+
+<style>
+  .ah {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) 2.5rem;
+    background: radial-gradient(50rem 26rem at 100% 0%, rgb(31 95 255 / 0.08), transparent 60%), var(--ivory);
+  }
+  .crumbs a {
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .crumbs a::before {
+    content: '← ';
+  }
+  .ah__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.5rem 0 1.25rem;
+  }
+  .ah h1 {
+    font-size: var(--step-4);
+    line-height: 1.06;
+  }
+  .ah__dek {
+    font: 400 var(--step-1) / 1.5 var(--font-serif);
+    color: var(--ink-2);
+  }
+  .ah__by {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule-strong);
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+  .ah__by strong {
+    color: var(--navy-900);
+  }
+  .article-body {
+    padding-block: 2.5rem 1rem;
+  }
+  .article-body :global(h2) {
+    font-size: var(--step-2);
+  }
+  .cites {
+    margin: 2rem 0;
+    padding: 1.5rem 1.75rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .cites h2 {
+    font-size: 1.15rem;
+  }
+  .cites ol {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .legend {
+    margin-bottom: 4rem;
+    font-size: 0.82rem;
+    color: var(--ink-3);
+    line-height: 2;
+  }
+  .legend .claim {
+    margin-right: 0.2rem;
+  }
+</style>

@@ -1,0 +1,54 @@
+{
+  "jurisdiction": "CA",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "SB 1047",
+  "session": "2023–2024 Regular Session",
+  "title": "SB 1047",
+  "officialTitle": null,
+  "sponsors": [
+    {
+      "name": "Scott Wiener",
+      "party": "D",
+      "state": "CA",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": null,
+  "committees": [],
+  "status": "vetoed",
+  "statusDetail": "Passed the Senate 32-1 (per Senator Wiener's official release of 2024-05-21); the Governor returned the bill to the Senate without his signature on 2024-09-29 (veto message).",
+  "latestAction": null,
+  "topics": [
+    "frontier-safety",
+    "compute",
+    "licensing",
+    "disclosure",
+    "liability"
+  ],
+  "factualSummary": "Would have required developers of frontier models trained with more than 10²⁶ operations at a cost of over $100 million to adopt safety and security protocols before training, maintain shutdown capability, perform risk assessments with safeguards subject to third-party auditing before release, and refrain from releasing or using models posing an unreasonable risk of catastrophic harm. It would have created a Board of Frontier Models, incident reporting, whistleblower protections and a public computing cluster ('CalCompute'), with civil enforcement by the Attorney General.",
+  "openAIRelevance": "Not determined from the text. Official sources read describe the shutdown duty as covering models 'under the developer's control', and Senator Wiener's release mentions an advisory council to support 'safe and secure open-source AI'; the bill text itself was not accessible.",
+  "sources": [
+    {
+      "label": "Governor's veto message (Office of the Governor)",
+      "url": "https://www.gov.ca.gov/wp-content/uploads/2024/09/SB-1047-Veto-Message.pdf"
+    },
+    {
+      "label": "Sen. Wiener official release on veto",
+      "url": "https://sd11.senate.ca.gov/news/senator-wiener-responds-governor-newsom-vetoing-landmark-ai-bill"
+    },
+    {
+      "label": "Sen. Wiener official release on Senate passage",
+      "url": "https://sd11.senate.ca.gov/news/bipartisan-vote-senate-passes-senator-wieners-landmark-ai-safety-and-innovation-bill"
+    },
+    {
+      "label": "Assembly Privacy and Consumer Protection Committee background paper (Oct. 27, 2026)",
+      "url": "https://apcp.assembly.ca.gov/system/files/2026-10/sb-53-or-background-paper.pdf"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "leginfo.legislature.ca.gov blocked automated access (Cloudflare challenge / HTTP 403), so the official short title, introduction date, committees, full history and verbatim last action could not be confirmed and are null/empty. The commonly cited name 'Safe and Secure Innovation for Frontier Artificial Intelligence Models Act' was NOT confirmed on any official page I fetched. Substantive summary is from the Assembly committee's 2026 background paper. Party 'D' is from Wiener's official release ('D-San Francisco').",
+  "analysis": null,
+  "recommendedAction": null
+}

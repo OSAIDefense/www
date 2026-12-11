@@ -1,0 +1,52 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S. 2750",
+  "session": "119th Congress",
+  "title": "SANDBOX Act",
+  "officialTitle": "A bill to require the Director of the Office of Science and Technology Policy to establish a Federal regulatory sandbox program for artificial intelligence, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Sen. Ted Cruz",
+      "party": "R",
+      "state": "TX",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 0,
+  "introducedDate": "2025-09-10",
+  "committees": [
+    "Senate Commerce, Science, and Transportation Committee"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Introduced 2025-09-10 and referred to the Senate Commerce, Science, and Transportation Committee; no further actions recorded.",
+  "latestAction": {
+    "date": "2025-09-10",
+    "text": "Read twice and referred to the Committee on Commerce, Science, and Transportation."
+  },
+  "topics": [
+    "licensing",
+    "state-regulation"
+  ],
+  "factualSummary": "Directs the OSTP Director to establish, within one year of enactment, an AI regulatory sandbox program under which applicants may seek a temporary waiver or modification of federal agency rules ('covered provisions') to test, experiment with, or temporarily offer AI products, services or development methods. Waivers or modifications run for 2-year terms and may be renewed. The bill also sets up a process for reporting to Congress on waived rules.",
+  "openAIRelevance": "The text does not mention open-source or open-weight models. Eligibility is framed around 'artificial intelligence products or services' and 'artificial intelligence development methods' generally, so it is not limited to any distribution model.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2750"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s2750.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2750is/html/BILLS-119s2750is.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Full long short title in the text: 'Strengthening Artificial intelligence Normalization and Diffusion By Oversight and eXperimentation Act'. Topic tags are my classification. BILLSTATUS last updated 2026-09-08.",
+  "analysis": null,
+  "recommendedAction": null
+}

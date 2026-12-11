@@ -1,0 +1,47 @@
+{
+  "jurisdiction": "federal",
+  "type": "executive-order",
+  "chamberOrigin": null,
+  "number": "Executive Order 14365",
+  "session": "2025",
+  "title": "Ensuring a National Policy Framework for Artificial Intelligence",
+  "officialTitle": null,
+  "sponsors": [
+    {
+      "name": "President Donald J. Trump",
+      "party": null,
+      "state": null,
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2025-12-11",
+  "committees": [],
+  "status": "signed-order",
+  "statusDetail": "Signed 2025-12-11; published in the Federal Register 2025-12-16 at 90 FR 58499 (FR Doc. 2025-23092).",
+  "latestAction": {
+    "date": "2025-12-16",
+    "text": "Published in the Federal Register, 90 FR 58499 (FR Doc. 2025-23092)."
+  },
+  "topics": [
+    "preemption",
+    "state-regulation",
+    "disclosure"
+  ],
+  "factualSummary": "Directs the Attorney General to create an AI Litigation Task Force to challenge state AI laws inconsistent with the order's policy of a 'minimally burdensome national policy framework', and directs Commerce to publish an evaluation of 'onerous' state AI laws. It conditions remaining BEAD non-deployment funds and possibly other discretionary grants on states' AI laws, asks the FCC to consider a preemptive federal reporting and disclosure standard, and asks the FTC to issue a policy statement on preemption of state laws requiring alterations to truthful AI outputs. It also calls for a legislative recommendation for a preemptive federal framework, excluding child safety, compute/data center infrastructure and state procurement.",
+  "openAIRelevance": "The order does not mention open-source or open-weight models. It targets state AI laws generally, including laws that 'compel AI developers or deployers to disclose or report information'.",
+  "sources": [
+    {
+      "label": "Federal Register document page",
+      "url": "https://www.federalregister.gov/documents/2025/12/16/2025-23092/ensuring-a-national-policy-framework-for-artificial-intelligence"
+    },
+    {
+      "label": "Federal Register full text (GPO)",
+      "url": "https://www.federalregister.gov/documents/full_text/text/2025/12/16/2025-23092.txt"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Executive action, not legislation. introducedDate is not applicable (signing date is in statusDetail). Implementation status of the task force, Commerce evaluation, FCC proceeding and FTC statement was not checked.",
+  "analysis": null,
+  "recommendedAction": null
+}

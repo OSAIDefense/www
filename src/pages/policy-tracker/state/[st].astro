@@ -1,0 +1,104 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import PolicyTracker from '../../../components/react/PolicyTracker';
+import StateMap from '../../../components/react/StateMap';
+import { TILE, legislatures } from '../../../data/legislatures';
+import { STATES, formatDate } from '../../../lib/legislation';
+import { getTrackerItems, latestVerified } from '../../../lib/tracker-data';
+import { stateCounts, mapStateNames } from '../../../lib/state-counts';
+
+export function getStaticPaths() {
+  return Object.keys(TILE).map((st) => ({ params: { st: st.toLowerCase() } }));
+}
+
+const st = Astro.params.st!.toUpperCase();
+const name = STATES[st];
+const leg = legislatures[st];
+const all = await getTrackerItems();
+const items = all.filter((i) => i.jurisdiction === st);
+const counts = stateCounts(all);
+const verified = latestVerified(items);
+const laws = items.filter((i) => i.force === 'law').length;
+const active = items.filter((i) => i.group === 'active').length;
+---
+
+<Base title={`${name} AI Legislation`} description={`AI legislation in ${name} affecting open-weight models, open-source software and AI competition.`}>
+  <PageHero
+    eyebrow="State tracker"
+    title={`${name}`}
+    lede={items.length
+      ? `${items.length} tracked item${items.length === 1 ? '' : 's'}: ${laws} enacted, ${active} active.`
+      : `We are not yet tracking any ${name} legislation that bears on open AI.`}
+    tone="navy"
+    crumbs={[
+      { label: 'Policy Tracker', href: '/policy-tracker/' },
+      { label: 'States', href: '/policy-tracker/state/' },
+      { label: name, href: `/policy-tracker/state/${st.toLowerCase()}/` },
+    ]}
+  >
+    <div class="st-links">
+      {leg && (
+        <a class="btn btn--light btn--sm" href={leg.url} rel="noopener" target="_blank">
+          {leg.name} official site <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      <a class="btn btn--outline-light btn--sm" href="/take-action/find-your-representatives/">Find your {name} legislators</a>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container st-grid">
+      <div>
+        {
+          items.length > 0 ? (
+            <>
+              <p class="small muted">
+                Records last verified against official sources on {formatDate(verified)}. Proposed bills are not law unless enacted.
+              </p>
+              <PolicyTracker client:load items={items} initialJurisdiction="state" lockJurisdiction />
+            </>
+          ) : (
+            <div class="notice">
+              <p>
+                <strong>Nothing tracked in {name} yet.</strong> That does not mean nothing is happening. We add a bill only after verifying it against the
+                official legislative record. You can search pending bills directly on the{' '}
+                {leg ? <a href={leg.url} rel="noopener" target="_blank">{leg.name} website</a> : 'legislature’s website'}, or{' '}
+                <a href="/contact/">tell us about a bill</a> we should review.
+              </p>
+            </div>
+          )
+        }
+      </div>
+      <aside class="st-side">
+        <h2 class="h4">Other states</h2>
+        <StateMap counts={counts} names={mapStateNames} current={st} />
+      </aside>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .st-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+  .st-grid {
+    display: grid;
+    grid-template-columns: 1fr 22rem;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .st-side h2 {
+    font-size: 1.1rem;
+  }
+  @media (max-width: 1000px) {
+    .st-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/react/Icon';
+import { resourceGroups } from '../../data/resources';
+---
+
+<Base title="Resources" description="Official legislative sources, guides to contacting lawmakers, key reports, open data and a plain-English glossary of AI policy.">
+  <PageHero
+    eyebrow="Resources"
+    title="Go to the source."
+    lede="The official records, primary documents, data feeds and tools we rely on, gathered in one place so you can check our work and do your own."
+    crumbs={[{ label: 'Resources', href: '/resources/' }]}
+  >
+    <nav class="jump" aria-label="Resource sections">
+      {resourceGroups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
+      <a href="/resources/glossary/">Glossary</a>
+      <a href="/resources/press/">Press kit</a>
+    </nav>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="feature">
+        <a class="feat" href="/resources/glossary/">
+          <span class="feat__k">Glossary</span>
+          <span class="feat__t">AI policy, in plain English</span>
+          <span class="feat__d">Weights, inference, preemption, frontier models: two dozen terms, defined simply.</span>
+        </a>
+        <a class="feat feat--light" href="/open-ai-explained/">
+          <span class="feat__k">Explainer</span>
+          <span class="feat__t">Open AI explained</span>
+          <span class="feat__d">Ten questions about open models, answered with labeled facts and arguments.</span>
+        </a>
+        <a class="feat feat--light" href="/resources/press/">
+          <span class="feat__k">Press kit</span>
+          <span class="feat__t">For journalists</span>
+          <span class="feat__d">Boilerplate, logos, our positions and how to reach us.</span>
+        </a>
+      </div>
+
+      {
+        resourceGroups.map((g) => (
+          <section class="rg" id={g.id} aria-labelledby={`${g.id}-h`}>
+            <div class="rg__head">
+              <h2 id={`${g.id}-h`}>{g.title}</h2>
+              <p class="muted">{g.intro}</p>
+            </div>
+            <ul class="rg__list" role="list">
+              {g.items.map((r) => (
+                <li>
+                  <a href={r.url} {...(r.internal ? {} : { target: '_blank', rel: 'noopener' })}>
+                    <span class="rg__org">{r.org}</span>
+                    <span class="rg__t">
+                      {r.title} {!r.internal && <Icon name="external" size={14} />}
+                    </span>
+                    <span class="rg__d">{r.desc}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .jump a {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--navy-900);
+  }
+  .jump a:hover {
+    border-color: var(--blue);
+    color: var(--blue-600);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  @media (max-width: 900px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+  }
+  .feat {
+    display: grid;
+    gap: 0.6rem;
+    align-content: end;
+    min-height: 13rem;
+    padding: 1.75rem;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #c4cfe3;
+    background:
+      radial-gradient(circle at 30% 30%, rgb(91 140 255 / 0.5) 0 2px, transparent 3px) 0 0 / 26px 26px,
+      radial-gradient(30rem 16rem at 100% 0%, rgb(31 95 255 / 0.5), transparent 60%),
+      var(--navy-900);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .feat:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    color: #c4cfe3;
+  }
+  .feat--light {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+  .feat--light:hover {
+    color: var(--ink-2);
+  }
+  .feat__k {
+    font: 700 0.72rem/1 var(--font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-300);
+  }
+  .feat--light .feat__k {
+    color: var(--blue-600);
+  }
+  .feat__t {
+    font: 700 var(--step-2) / 1.15 var(--font-serif);
+    color: #fff;
+  }
+  .feat--light .feat__t {
+    color: var(--navy-900);
+    font-size: var(--step-1);
+  }
+  .feat__d {
+    font-size: 0.93rem;
+  }
+  .rg {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+    gap: 2rem;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  @media (max-width: 860px) {
+    .rg {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+  .rg__head h2 {
+    font-size: var(--step-2);
+  }
+  .rg__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 0.75rem;
+  }
+  .rg__list a {
+    display: grid;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1.15rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s;
+  }
+  .rg__list a:hover {
+    border-color: var(--blue);
+    color: inherit;
+  }
+  .rg__org {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .rg__t {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    font: 700 1.05rem/1.3 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .rg__d {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+</style>

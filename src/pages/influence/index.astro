@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Influence from '../../components/react/Influence';
+import Icon from '../../components/react/Icon';
+import { STATES } from '../../lib/legislation';
+import { site } from '../../site.config';
+
+type Portal = { agency: string; name: string; url: string } | null;
+type Row = { lobbying: Portal; campaignFinance: Portal; notes?: string };
+const files = import.meta.glob<{ default: Record<string, Row> }>('../../data/state-disclosures.json', { eager: true });
+const portals: Record<string, Row> = Object.values(files)[0]?.default ?? {};
+const states = Object.keys(STATES)
+  .filter((s) => s.length === 2 && !['AS', 'GU', 'MP', 'PR', 'VI'].includes(s))
+  .sort((a, b) => STATES[a].localeCompare(STATES[b]));
+---
+
+<Base
+  title="Money & Influence"
+  description="Who is lobbying on AI and who is spending money in elections over it: federal lobbying disclosures, FEC campaign finance and every state's official disclosure portals."
+>
+  <PageHero
+    eyebrow="Money & influence"
+    title="Follow the money in AI policy."
+    lede="The companies with the most to gain from closing AI are also among the best funded voices in Washington and the statehouses. Here is who is lobbying, who is spending, and where to look it up yourself, straight from official disclosures."
+    tone="navy"
+    crumbs={[{ label: 'Money & Influence', href: '/influence/' }]}
+  >
+    <nav class="inf-jump" aria-label="Sections">
+      <a href="#lobbying">Federal lobbying</a>
+      <a href="#campaign-finance">Campaign finance (FEC)</a>
+      <a href="#states">State disclosures</a>
+    </nav>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="notice inf-note">
+        <p>
+          <strong>Facts, not accusations.</strong> Lobbying and political spending are legal and publicly disclosed. We show what the official records say
+          so that anyone can see who is shaping AI policy. A name on this page is not a claim that anyone acted improperly.
+        </p>
+      </div>
+      <Influence client:visible prelaunch={site.prelaunch} />
+
+      <section class="inf-states" id="states" aria-labelledby="states-h">
+        <p class="eyebrow">State disclosures</p>
+        <h2 id="states-h">Look it up in your state.</h2>
+        <p class="lede">
+          Every state runs its own lobbying and campaign-finance disclosure system. These are the official portals for each, so you can see who is lobbying
+          your legislature on AI.
+        </p>
+        {
+          Object.keys(portals).length === 0 ? (
+            <div class="notice notice--blue">
+              <p>The state directory is being verified link by link and will appear here shortly.</p>
+            </div>
+          ) : (
+            <div class="table-wrap">
+              <table class="sd">
+                <thead>
+                  <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">Lobbying disclosures</th>
+                    <th scope="col">Campaign finance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {states.map((s) => {
+                    const p = portals[s];
+                    return (
+                      <tr id={`state-${s.toLowerCase()}`}>
+                        <th scope="row">{STATES[s]}</th>
+                        <td>
+                          {p?.lobbying ? (
+                            <a href={p.lobbying.url} target="_blank" rel="noopener">
+                              {p.lobbying.name} <Icon name="external" size={12} />
+                              <span class="ag">{p.lobbying.agency}</span>
+                            </a>
+                          ) : (
+                            <span class="muted">Being verified</span>
+                          )}
+                        </td>
+                        <td>
+                          {p?.campaignFinance ? (
+                            <a href={p.campaignFinance.url} target="_blank" rel="noopener">
+                              {p.campaignFinance.name} <Icon name="external" size={12} />
+                              <span class="ag">{p.campaignFinance.agency}</span>
+                            </a>
+                          ) : (
+                            <span class="muted">Being verified</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+      </section>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .inf-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .inf-jump a {
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .inf-jump a:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+  .inf-note {
+    margin-bottom: 3rem;
+    max-width: 52rem;
+  }
+  .inf-states {
+    padding-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .inf-states h2 {
+    font-size: var(--step-4);
+  }
+  .inf-states .lede {
+    margin-bottom: 2rem;
+  }
+  .sd a {
+    display: inline-grid;
+    gap: 0.1rem;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .sd .ag {
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+  }
+  .sd th[scope='row'] {
+    background: var(--paper);
+    white-space: nowrap;
+  }
+</style>

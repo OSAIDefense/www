@@ -1,0 +1,751 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import OpennessSpectrum from '../components/OpennessSpectrum.astro';
+import EcosystemVisual from '../components/react/EcosystemVisual';
+import StoryExplorer from '../components/react/StoryExplorer';
+import PolicyTracker from '../components/react/PolicyTracker';
+import Icon from '../components/react/Icon';
+import { SignupForm } from '../components/react/forms/Forms';
+import { fourPillars, policyPrinciples } from '../data/principles';
+import { stories } from '../data/stories';
+import { explainers } from '../data/explainers';
+import { getTrackerItems, latestVerified } from '../lib/tracker-data';
+import { formatDate, isPublishable } from '../lib/legislation';
+import { site } from '../site.config';
+
+const tracker = await getTrackerItems();
+const verified = latestVerified(tracker);
+const research = (await getCollection('research'))
+  .filter((r) => isPublishable(r.data.review))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
+  .slice(0, 3);
+const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
+const quickQs = explainers.slice(0, 6);
+---
+
+<Base>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Open AI. Open markets. Open future.</p>
+        <h1>AI Shouldn’t Belong to <em>Just a Few.</em></h1>
+        <p class="hero__lede">
+          Artificial intelligence is becoming one of the most important technologies in human history. Who controls it will shape the
+          economy, opportunity, innovation, and everyday life for generations. OSAI Defense works to keep AI open, affordable,
+          competitive, and accessible to everyone.
+        </p>
+        <div class="hero__ctas">
+          <a class="btn" href="/why-open-ai/" data-track="hero_understand">Understand the Issue <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="/take-action/" data-track="hero_take_action">Take Action</a>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <EcosystemVisual client:visible />
+      </div>
+    </div>
+
+    <div class="container">
+      <ol class="thirty" aria-label="The issue in thirty seconds">
+        <li>
+          <span class="thirty__n">1</span>
+          <p><strong>AI is becoming basic infrastructure,</strong> like electricity or the internet, for nearly every job and business.</p>
+        </li>
+        <li>
+          <span class="thirty__n">2</span>
+          <p><strong>If a few companies control it,</strong> they set the prices, the rules and who gets to compete.</p>
+        </li>
+        <li>
+          <span class="thirty__n">3</span>
+          <p><strong>Open AI models keep the door open</strong> for small businesses, developers, schools and everyone else.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ WHY OPEN AI MATTERS ============ -->
+  <section class="section section--paper" aria-labelledby="why-h">
+    <div class="container">
+      <div class="sec-head">
+        <p class="eyebrow">Why open AI matters</p>
+        <h2 id="why-h">Four ideas at the heart of a free AI economy.</h2>
+      </div>
+      <div class="pillars">
+        {
+          fourPillars.map((p, i) => (
+            <article class="pillar reveal" style={`transition-delay:${i * 70}ms`}>
+              <div class="pillar__icon">
+                <Icon name={p.icon} size={26} />
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="sec-more"><a class="link-arrow" href="/why-open-ai/">Read the full case for open AI</a></p>
+    </div>
+  </section>
+
+  <!-- ============ MORE THAN SILICON VALLEY ============ -->
+  <section class="section affects" aria-labelledby="affects-h">
+    <div class="container">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="eyebrow">This affects more than Silicon Valley</p>
+          <h2 id="affects-h">The future of AI is the future of Main Street.</h2>
+        </div>
+        <p class="lede">
+          Policy fights over “model weights” sound abstract. Their consequences are not. Here is how the same choice plays out for people
+          who will never read a line of code.
+        </p>
+      </div>
+      <StoryExplorer client:visible stories={stories} limit={3} />
+      <div class="sec-more sec-more--row">
+        <a class="btn btn--ghost" href="/who-this-affects/">Meet more people this affects <span class="arrow" aria-hidden="true">→</span></a>
+        <p class="small muted">These are illustrative composite scenarios, not real individuals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UNDERSTAND OPEN AI ============ -->
+  <section class="section section--ivory2" aria-labelledby="understand-h">
+    <div class="container">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="eyebrow">Understand open AI</p>
+          <h2 id="understand-h">No jargon required.</h2>
+        </div>
+        <p class="lede">
+          “Open weights,” “open source,” “inference.” Here is what the words mean, why the differences matter, and where the real debates
+          are.
+        </p>
+      </div>
+      <OpennessSpectrum />
+      <ul class="qgrid" role="list">
+        {
+          quickQs.map((x) => (
+            <li>
+              <a class="qcard" href={`/open-ai-explained/#${x.id}`}>
+                <span class="qcard__q">{x.q}</span>
+                <span class="qcard__a">{x.short}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="sec-more"><a class="link-arrow" href="/open-ai-explained/">All ten questions, answered</a></p>
+    </div>
+  </section>
+
+  <!-- ============ WASHINGTON ============ -->
+  <section class="section section--navy dc" aria-labelledby="dc-h">
+    <div class="container">
+      <div class="sec-head sec-head--split">
+        <div>
+          <p class="eyebrow">What’s happening in Washington and the states</p>
+          <h2 id="dc-h">The decisions being made today will shape who controls AI tomorrow.</h2>
+        </div>
+        <div>
+          <p class="lede">
+            We track federal and state legislation and executive action on open models, licensing, liability, preemption, compute and
+            competition, sourced to the official record.
+          </p>
+          {
+            verified && (
+              <p class="dc__verified">
+                <Icon name="check" size={16} /> Records last verified against official sources on {formatDate(verified)}
+              </p>
+            )
+          }
+        </div>
+      </div>
+      <div class="dc__tracker">
+        {
+          tracker.length > 0 ? (
+            <PolicyTracker client:visible items={tracker} compact limit={6} />
+          ) : (
+            <div class="notice notice--blue">
+              <p>
+                <strong>The tracker is being verified.</strong> Entries appear here only after they have been checked against official
+                government records.
+              </p>
+            </div>
+          )
+        }
+      </div>
+      <div class="sec-more sec-more--row">
+        <a class="btn btn--light" href="/policy-tracker/">Open the full policy tracker <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--outline-light" href="/policy-tracker/federal/">Federal</a>
+        <a class="btn btn--outline-light" href="/policy-tracker/state/">State</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAKE ACTION ============ -->
+  <section class="section section--paper" aria-labelledby="act-h">
+    <div class="container act">
+      <div>
+        <p class="eyebrow">Take action</p>
+        <h2 id="act-h">Your voice matters. Make it heard.</h2>
+        <p class="lede">
+          Congressional offices count calls and emails from constituents. A short, specific message from someone who lives in their
+          district is one of the most effective things you can do.
+        </p>
+        <a class="btn" href="/take-action/find-your-representatives/" data-track="home_find_reps">
+          <Icon name="pin" size={18} /> Find your representatives
+        </a>
+      </div>
+      <ol class="steps" role="list">
+        <li class="reveal">
+          <span class="steps__n">1</span>
+          <div>
+            <h3>Find your lawmakers</h3>
+            <p>Enter your ZIP code to see your U.S. representative, both senators and your state legislative districts, from official directories.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="steps__n">2</span>
+          <div>
+            <h3>Learn what is at stake</h3>
+            <p>Every campaign explains the legislation in plain English, what it would do, and where OSAI Defense stands and why.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="steps__n">3</span>
+          <div>
+            <h3>Call, write, share</h3>
+            <p>Use our phone scripts and email language, then share the campaign with friends and colleagues.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+    {
+      campaigns.length > 0 && (
+        <div class="container">
+          <div class="camp-strip">
+            {campaigns.slice(0, 2).map((c) => (
+              <a class="camp" href={`/campaigns/${c.id}/`}>
+                {c.data.urgency === 'urgent' && <span class="badge badge--red">Urgent</span>}
+                <span class="camp__t">{c.data.title}</span>
+                <span class="camp__s">{c.data.short}</span>
+                <span class="link-arrow">Take this action</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- ============ PRINCIPLES ============ -->
+  <section class="section principles" aria-labelledby="pr-h">
+    <div class="container principles__grid">
+      <div class="principles__intro">
+        <p class="eyebrow">Our principles</p>
+        <h2 id="pr-h">What we stand for.</h2>
+        <p class="lede">
+          We are not anti-AI, anti-business, or against every regulation. We are pro-innovation, pro-competition, pro-access,
+          pro-transparency, and pro-American technological leadership.
+        </p>
+        <a class="link-arrow" href="/principles/">Read our full policy framework</a>
+      </div>
+      <ol class="plist" role="list">
+        {
+          policyPrinciples.map((p) => (
+            <li>
+              <span class="plist__n">{String(p.n).padStart(2, '0')}</span>
+              <span class="plist__t">{p.title}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ RESEARCH ============ -->
+  {
+    research.length > 0 && (
+      <section class="section section--paper" aria-labelledby="rs-h">
+        <div class="container">
+          <div class="sec-head sec-head--split">
+            <div>
+              <p class="eyebrow">Research &amp; policy</p>
+              <h2 id="rs-h">Serious analysis for a serious debate.</h2>
+            </div>
+            <p class="lede">Policy briefs, legislative analysis and commentary, with citations you can check.</p>
+          </div>
+          <div class="grid grid--3">
+            {research.map((r) => (
+              <a class="card card--link article-card" href={`/research/${r.id}/`}>
+                <span class="article-card__badges">
+                  <span class="badge">{r.data.kind}</span>
+                  {r.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
+                </span>
+                <h3>{r.data.title}</h3>
+                <p class="muted">{r.data.dek}</p>
+                <p class="small muted">
+                  {r.data.author} · {formatDate(r.data.published.toISOString())}
+                </p>
+              </a>
+            ))}
+          </div>
+          <p class="sec-more">
+            <a class="link-arrow" href="/research/">All research &amp; insights</a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ============ JOIN ============ -->
+  <section class="section join" aria-labelledby="join-h">
+    <div class="container join__grid">
+      <div>
+        <p class="eyebrow">Join the movement</p>
+        <h2 id="join-h">AI is too important to be controlled by too few.</h2>
+        <p class="lede">Keep AI open. Keep innovation competitive. Keep the future accessible.</p>
+        <ul class="join__links" role="list">
+          <li><a href="/join/#supporter">Become a supporter</a></li>
+          <li><a href="/join/#coalition">Join the coalition</a></li>
+          <li><a href="/join/#story">Submit your story</a></li>
+          <li><a href="/join/#partner">Partner with OSAI Defense</a></li>
+          <li><a href="/join/#support">Support our work</a></li>
+        </ul>
+      </div>
+      <div class="card join__form">
+        <h3>Sign up for policy updates</h3>
+        <p class="muted small">Plain-English alerts when legislation affecting open AI moves, and what you can do about it.</p>
+        <SignupForm client:visible source="home" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* ---- Hero ---- */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.5rem, 1.5rem + 5vw, 6rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    background:
+      radial-gradient(55rem 32rem at 85% 10%, rgb(31 95 255 / 0.1), transparent 60%),
+      radial-gradient(40rem 26rem at 0% 100%, rgb(196 54 43 / 0.05), transparent 60%),
+      var(--ivory);
+    overflow: hidden;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.9rem, 1.6rem + 5.6vw, 6.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .hero__lede {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 34em;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .thirty {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 2rem + 3vw, 4.5rem) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .thirty li {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 0 0;
+  }
+  .thirty li + li {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--rule);
+  }
+  .thirty__n {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--navy-900);
+    color: #fff;
+    font: 700 0.85rem/1 var(--font-sans);
+  }
+  .thirty p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+  .thirty strong {
+    color: var(--navy-900);
+  }
+  @media (max-width: 960px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .thirty {
+      grid-template-columns: 1fr;
+    }
+    .thirty li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-top: 1.25rem;
+    }
+    .thirty li {
+      padding-bottom: 1.25rem;
+    }
+  }
+
+  /* ---- Section heads ---- */
+  .sec-head {
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    max-width: 48rem;
+  }
+  .sec-head--split {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+  .sec-head h2 {
+    margin: 0;
+  }
+  .sec-head .lede {
+    margin: 0;
+  }
+  @media (max-width: 860px) {
+    .sec-head--split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .sec-more {
+    margin: 2.5rem 0 0;
+  }
+  .sec-more--row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+  .sec-more--row p {
+    margin: 0;
+  }
+
+  /* ---- Pillars ---- */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid var(--navy-900);
+  }
+  .pillar {
+    padding: 2rem 1.75rem 0 0;
+  }
+  .pillar + .pillar {
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--rule);
+  }
+  .pillar__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--blue-100);
+    color: var(--blue-600);
+    margin-bottom: 1.25rem;
+  }
+  .pillar h3 {
+    font-size: var(--step-1);
+  }
+  .pillar p {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+  @media (max-width: 1000px) {
+    .pillars {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pillar:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .pillar:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+      margin-top: 1.5rem;
+    }
+  }
+  @media (max-width: 600px) {
+    .pillars {
+      grid-template-columns: 1fr;
+    }
+    .pillar + .pillar {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* ---- Explainer quick grid ---- */
+  .qgrid {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+  .qcard {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.3rem 1.4rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .qcard:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+    color: inherit;
+  }
+  .qcard__q {
+    font: 700 1.1rem/1.3 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .qcard__a {
+    font-size: 0.93rem;
+    color: var(--ink-3);
+  }
+
+  /* ---- DC ---- */
+  .dc {
+    background:
+      radial-gradient(50rem 30rem at 100% 0%, rgb(31 95 255 / 0.22), transparent 60%),
+      var(--navy-900);
+  }
+  .dc__verified {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+    color: #9fd8bb;
+  }
+  .dc__tracker :global(.pt__result) {
+    color: #7f8da8;
+  }
+
+  /* ---- Act ---- */
+  .act {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .act .lede {
+    margin-bottom: 2rem;
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .steps li {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--ivory);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .steps__n {
+    flex: none;
+    font: 800 2.4rem/1 var(--font-serif);
+    color: var(--blue);
+    width: 2.2rem;
+  }
+  .steps h3 {
+    font-size: var(--step-1);
+    margin-bottom: 0.35rem;
+  }
+  .steps p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+  }
+  @media (max-width: 860px) {
+    .act {
+      grid-template-columns: 1fr;
+    }
+  }
+  .camp-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .camp {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--navy-900);
+    text-decoration: none;
+    color: inherit;
+    background: var(--paper);
+  }
+  .camp:hover {
+    background: var(--ivory);
+    color: inherit;
+  }
+  .camp__t {
+    font: 700 var(--step-1) / 1.25 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .camp__s {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  /* ---- Principles ---- */
+  .principles__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+  .principles__intro {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+  .principles__intro .lede {
+    margin-bottom: 1.5rem;
+  }
+  .plist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--navy-900);
+  }
+  .plist li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .plist__n {
+    font: 600 0.95rem/1.6 var(--font-sans);
+    color: var(--blue-600);
+    font-variant-numeric: tabular-nums;
+  }
+  .plist__t {
+    font: 600 var(--step-1) / 1.35 var(--font-serif);
+    color: var(--navy-900);
+  }
+  @media (max-width: 860px) {
+    .principles__grid {
+      grid-template-columns: 1fr;
+    }
+    .principles__intro {
+      position: static;
+    }
+  }
+
+  .article-card {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+  .article-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .article-card h3 {
+    margin: 0.3rem 0 0;
+  }
+  .article-card p {
+    margin: 0;
+  }
+
+  /* ---- Join ---- */
+  .join {
+    background:
+      radial-gradient(40rem 30rem at 0% 0%, rgb(31 95 255 / 0.08), transparent 60%),
+      var(--ivory);
+  }
+  .join__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .join__links {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .join__links a {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--rule-strong);
+    font: 600 var(--step-1) / 1.3 var(--font-serif);
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+  .join__links a::after {
+    content: '→';
+    color: var(--blue);
+    transition: transform 0.15s;
+  }
+  .join__links a:hover::after {
+    transform: translateX(4px);
+  }
+  .join__form h3 {
+    margin-bottom: 0.4rem;
+  }
+  @media (max-width: 860px) {
+    .join__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  tone?: 'ivory' | 'navy';
+  crumbs?: { label: string; href: string }[];
+}
+const { eyebrow, title, lede, tone = 'ivory', crumbs } = Astro.props;
+---
+
+<section class:list={['page-hero', `page-hero--${tone}`]}>
+  <div class="container">
+    {
+      crumbs && (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol role="list">
+            <li>
+              <a href="/">Home</a>
+            </li>
+            {crumbs.map((c) => (
+              <li>
+                <a href={c.href}>{c.label}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 set:html={title} />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: clamp(3rem, 2rem + 5vw, 6.5rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+  .page-hero--ivory {
+    background:
+      radial-gradient(60rem 30rem at 100% 0%, rgb(31 95 255 / 0.07), transparent 60%),
+      var(--ivory);
+  }
+  .page-hero--navy {
+    background:
+      radial-gradient(50rem 30rem at 90% 10%, rgb(31 95 255 / 0.3), transparent 60%),
+      var(--navy-900);
+    color: #c4cfe3;
+    border-bottom: 0;
+  }
+  .page-hero--navy h1 {
+    color: #fff;
+  }
+  .page-hero--navy .lede {
+    color: #c4cfe3;
+  }
+  .page-hero--navy .eyebrow {
+    color: var(--blue-300);
+  }
+  h1 {
+    max-width: 16em;
+    font-size: var(--step-5);
+  }
+  .lede {
+    margin-top: 1.25rem;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    font-size: 0.85rem;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    color: var(--ink-3);
+  }
+  .crumbs a {
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--blue-600);
+    text-decoration: underline;
+  }
+  .page-hero--navy .crumbs a,
+  .page-hero--navy .crumbs li::before {
+    color: #7f8da8;
+  }
+</style>

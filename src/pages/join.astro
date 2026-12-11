@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { SignupForm, CoalitionForm, StoryForm } from '../components/react/forms/Forms';
+import { site } from '../site.config';
+const f = { endpoint: site.formsEndpoint, turnstileSiteKey: site.turnstileSiteKey };
+---
+
+<Base title="Join the Movement" description="Become a supporter, join the coalition, share your story or partner with OSAI Defense to keep AI open.">
+  <PageHero
+    eyebrow="Join the movement"
+    title="AI is too important to be controlled by too few."
+    lede="Whether you run a business, write code, teach, research, or just care about who controls the future, there is a place for you here."
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'Join', href: '/join/' }]}
+  >
+    <nav class="jn" aria-label="Ways to join">
+      <a href="#supporter">Become a supporter</a>
+      <a href="#coalition">Join the coalition</a>
+      <a href="#story">Submit your story</a>
+      <a href="#partner">Partner with us</a>
+      <a href="#support">Support our work</a>
+    </nav>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container join">
+      <section class="jcard" id="supporter">
+        <div class="jcard__copy">
+          <p class="eyebrow">For individuals</p>
+          <h2>Become a supporter</h2>
+          <p>Get plain-English policy updates and a heads-up when your voice can make a difference. Tell us a little about yourself so we send what’s relevant.</p>
+        </div>
+        <div class="card"><SignupForm client:visible source="join" {...f} /></div>
+      </section>
+
+      <section class="jcard" id="coalition">
+        <div class="jcard__copy">
+          <p class="eyebrow">For organizations</p>
+          <h2>Join the coalition</h2>
+          <p>
+            Small businesses, startups, open-source projects, universities, trade associations and public-interest groups that depend on open AI are stronger
+            together. Coalition members help shape our positions and add their voice to letters and testimony.
+          </p>
+          <p class="small muted">We never list an organization publicly without its written permission.</p>
+        </div>
+        <div class="card" id="partner"><CoalitionForm client:visible source="join-coalition" {...f} /></div>
+      </section>
+
+      <section class="jcard" id="story">
+        <div class="jcard__copy">
+          <p class="eyebrow">Your story</p>
+          <h2>Submit your story</h2>
+          <p>
+            How does access to AI tools affect your work, your business or your community? Real experiences persuade lawmakers. Nothing is published
+            without your approval of the final text, and you can stay anonymous.
+          </p>
+        </div>
+        <div class="card"><StoryForm client:visible source="join-story" {...f} /></div>
+      </section>
+
+      <section class="jcard jcard--support" id="support">
+        <div class="jcard__copy">
+          <p class="eyebrow">Support our work</p>
+          <h2>Help keep AI open</h2>
+          <p>
+            OSAI Defense depends on people and organizations who believe the future of AI should be open and competitive. Online giving is being set up. To
+            discuss supporting our work now, please <a href="/contact/">contact us</a>.
+          </p>
+        </div>
+      </section>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .jn a {
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+    color: var(--navy-900);
+  }
+  .jn a:hover {
+    border-color: var(--blue);
+  }
+  .join {
+    display: grid;
+    gap: 0;
+  }
+  .jcard {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    border-bottom: 1px solid var(--rule-strong);
+    align-items: start;
+  }
+  .jcard h2 {
+    font-size: var(--step-3);
+  }
+  .jcard__copy p {
+    color: var(--ink-2);
+  }
+  .jcard--support {
+    grid-template-columns: 1fr;
+    border-bottom: 0;
+  }
+  .jcard--support .jcard__copy {
+    max-width: 42rem;
+  }
+  @media (max-width: 900px) {
+    .jcard {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

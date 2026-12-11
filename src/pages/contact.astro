@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { ContactForm } from '../components/react/forms/Forms';
+import { site } from '../site.config';
+---
+
+<Base title="Contact" description="Contact OSAI Defense: press, policymakers, coalition inquiries and corrections.">
+  <PageHero
+    eyebrow="Contact"
+    title="Get in touch."
+    lede="Press, congressional and legislative staff, potential partners, and anyone who has spotted an error: we want to hear from you."
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'Contact', href: '/contact/' }]}
+  />
+  <section class="section section--tight">
+    <div class="container ct">
+      <div class="card"><ContactForm client:visible source="contact" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} /></div>
+      <aside class="ct__side">
+        {
+          site.contactEmail && (
+            <div>
+              <h2 class="h4">Email</h2>
+              <p>
+                <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+              </p>
+            </div>
+          )
+        }
+        <div>
+          <h2 class="h4">Press</h2>
+          <p>Choose “Press and media” in the form. Our <a href="/resources/press/">press kit</a> has boilerplate, logos and our positions.</p>
+        </div>
+        <div>
+          <h2 class="h4">Policymakers and staff</h2>
+          <p>We’re glad to provide technical briefings on open models, and analysis of specific legislative text.</p>
+        </div>
+        <div>
+          <h2 class="h4">Corrections</h2>
+          <p>Choose “Correction request” and include a link to the official source. We review every request and note corrections publicly.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ct {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 4rem);
+    align-items: start;
+  }
+  .ct__side {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .ct__side h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.3rem;
+  }
+  .ct__side p {
+    color: var(--ink-2);
+    margin: 0;
+  }
+  @media (max-width: 860px) {
+    .ct {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

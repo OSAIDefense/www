@@ -1,0 +1,8 @@
+{
+  "_readme": "Political committees OSAI Defense monitors for AI-related political spending. Add an FEC committee ID with a short, factual reason. Committees whose official FEC name contains 'artificial intelligence' are added automatically by scripts/ingest/fec.mjs.",
+  "cycle": 2026,
+  "committees": [
+    { "id": "C00916114", "why": "Super PAC widely reported as funded by AI-industry executives and investors; listed for editorial review." },
+    { "id": "C00930503", "why": "Super PAC widely reported as focused on AI policy; listed for editorial review." }
+  ]
+}

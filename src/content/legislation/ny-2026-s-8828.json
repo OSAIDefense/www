@@ -1,0 +1,44 @@
+{
+  "jurisdiction": "NY",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S8828",
+  "session": "2025–2026 Legislative Session",
+  "title": "Relates to transparency and safety requirements for developers of artificial intelligence models (RAISE Act chapter amendment)",
+  "officialTitle": "AN ACT to amend the general business law, in relation to transparency and safety requirements for developers of artificial intelligence frontier models; to amend a chapter of the laws of 2025 amending the general business law relating to the training and use of artificial intelligence frontier models, as proposed in legislative bills numbers S. 6953-B and A. 6453-B, in relation to the effectiveness thereof; and to repeal certain provisions of the general business law, relating thereto",
+  "sponsors": [
+    {
+      "name": "Andrew Gounardes",
+      "party": "D",
+      "state": "NY",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 0,
+  "introducedDate": "2026-01-08",
+  "committees": [
+    "Senate Rules Committee"
+  ],
+  "status": "enacted",
+  "statusDetail": "Passed Senate 2026-01-28 (58-1); passed Assembly 2026-03-11 (substituted for A9449); delivered to Governor 2026-03-20; signed 2026-03-27 as Chapter 96 of 2026. The amended RAISE Act takes effect January 1, 2027.",
+  "latestAction": {
+    "date": "2026-03-27",
+    "text": "signed chap.96"
+  },
+  "topics": [
+    "frontier-safety",
+    "disclosure"
+  ],
+  "factualSummary": "Chapter amendment that rewrites the RAISE Act (new General Business Law article 44-B) and moves its effective date to January 1, 2027. It defines a frontier model as a foundation model trained with more than 10²⁶ operations (counting fine-tuning and other material modifications) and a large frontier developer as one with affiliates' annual gross revenue over $500 million. Duties include frontier AI frameworks with cybersecurity practices for unreleased model weights and reporting of critical safety incidents.",
+  "openAIRelevance": "The text does not mention open-source or open-weight models. 'Deploy' means making a frontier model available to a third party 'for use, modification, copying, or combination with other software', and the framework duty covers securing 'unreleased model weights'.",
+  "sources": [
+    {
+      "label": "NY Senate bill page",
+      "url": "https://www.nysenate.gov/legislation/bills/2025/S8828"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Assembly same-as A9449. Committee referrals per action list: 'referred to rules' (Senate) and 'referred to ways and means' (Assembly, on delivery). The page was read through a fetch tool that summarizes; key quoted definitions were returned verbatim. Enforcement details (agency office, penalties) were not confirmed from the official page.",
+  "analysis": null,
+  "recommendedAction": null
+}

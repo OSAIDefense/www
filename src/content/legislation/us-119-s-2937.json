@@ -1,0 +1,58 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S. 2937",
+  "session": "119th Congress",
+  "title": "AI LEAD Act",
+  "officialTitle": "A bill to establish legal standards for advanced artificial intelligence products.",
+  "sponsors": [
+    {
+      "name": "Sen. Richard J. Durbin",
+      "party": "D",
+      "state": "IL",
+      "role": "sponsor"
+    },
+    {
+      "name": "Sen. Josh Hawley",
+      "party": "R",
+      "state": "MO",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": 5,
+  "introducedDate": "2025-09-29",
+  "committees": [
+    "Senate Judiciary Committee"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Introduced 2025-09-29 and referred to the Senate Judiciary Committee; no further actions recorded.",
+  "latestAction": {
+    "date": "2025-09-29",
+    "text": "Read twice and referred to the Committee on the Judiciary. (text: CR S6836-6838)"
+  },
+  "topics": [
+    "liability",
+    "preemption"
+  ],
+  "factualSummary": "Creates a federal products-liability framework treating AI systems as 'covered products', with claims against developers for defective design, failure to warn, breach of express warranty and related theories. Deployers can be held liable in place of a developer that is not subject to the court's jurisdiction or is insolvent, and can otherwise seek dismissal when the developer is a party. The Act supersedes state law only where it conflicts and lets states enact stronger protections.",
+  "openAIRelevance": "A 'developer' is anyone who designs, codes, produces, owns, or substantially modifies an AI system for their own use or for third-party use; the text contains no open-source exemption or compute threshold. Deployers who make 'substantial modifications' can take on developer-like exposure.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/2937"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s2937.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s2937is/html/BILLS-119s2937is.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Short title expansion in the text: 'Aligning Incentives for Leadership, Excellence, and Advancement in Development Act'. Cosponsors as of BILLSTATUS update 2026-11-17: Hawley, Welch, King, Blackburn, Kaine.",
+  "analysis": null,
+  "recommendedAction": null
+}

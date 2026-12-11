@@ -1,0 +1,63 @@
+---
+interface Props {
+  title?: string;
+  body?: string;
+}
+const {
+  title = 'Your voice matters. Make it heard.',
+  body = 'Lawmakers are writing the rules for AI right now. It takes two minutes to tell yours that AI should stay open, affordable and competitive.',
+} = Astro.props;
+---
+
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div>
+      <h2>{title}</h2>
+      <p>{body}</p>
+    </div>
+    <div class="cta-band__actions">
+      <a class="btn btn--light" href="/take-action/find-your-representatives/" data-track="band_find_reps">
+        Find your representatives <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="btn btn--outline-light" href="/join/" data-track="band_join">Join the movement</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    background:
+      radial-gradient(40rem 20rem at 10% 120%, rgb(31 95 255 / 0.55), transparent 70%),
+      radial-gradient(30rem 20rem at 100% -20%, rgb(196 54 43 / 0.3), transparent 70%),
+      var(--navy-900);
+    color: #c4cfe3;
+    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  }
+  .cta-band__inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .cta-band h2 {
+    color: #fff;
+    font-size: var(--step-4);
+    max-width: 14em;
+  }
+  .cta-band p {
+    font-size: var(--step-1);
+    font-family: var(--font-serif);
+    max-width: 34em;
+    margin: 0;
+  }
+  .cta-band__actions {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  @media (max-width: 860px) {
+    .cta-band__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

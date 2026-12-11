@@ -1,0 +1,181 @@
+.pt__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.pt__seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ivory-2);
+  border: 1px solid var(--rule);
+}
+.pt__seg button {
+  min-height: 38px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 600 0.86rem/1 var(--font-sans);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.pt__seg button[aria-pressed='true'] {
+  background: var(--navy-900);
+  color: #fff;
+}
+.pt__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+  margin-left: 0.15rem;
+}
+.pt__select select {
+  min-height: 44px;
+  width: auto;
+  min-width: 12rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.pt__search {
+  flex: 1 1 14rem;
+}
+.pt__search input {
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.pt__result {
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  margin: 0 0 1rem;
+}
+.pt__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+.pt--compact .pt__list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+.pt__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.35rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.pt__card:hover {
+  color: inherit;
+  border-color: var(--rule-strong);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.pt__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.pt__num {
+  font: 700 0.86rem/1 var(--font-sans);
+  color: var(--navy-900);
+  font-variant-numeric: tabular-nums;
+}
+.pt__force {
+  margin-left: auto;
+  font: 750 0.7rem/1 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.35em 0.6em;
+  border-radius: 4px;
+}
+.pt__force--law {
+  background: var(--navy-900);
+  color: #fff;
+}
+.pt__force--proposed {
+  background: var(--blue-100);
+  color: var(--blue-600);
+}
+.pt__force--not-law {
+  background: var(--ivory-2);
+  color: var(--ink-3);
+}
+.pt__title {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+.pt__summary {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pt__foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+.pt__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 650;
+  color: var(--navy-900);
+}
+.pt__status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.pt__status--passed .dot {
+  background: var(--green);
+}
+.pt__status--defeated .dot {
+  background: var(--ink-3);
+}
+.pt__status--active .dot {
+  box-shadow: 0 0 0 3px var(--blue-100);
+}
+.pt__topics {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.pt__topics li {
+  font-size: 0.74rem;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: var(--ivory);
+  border: 1px solid var(--rule);
+  color: var(--ink-3);
+}

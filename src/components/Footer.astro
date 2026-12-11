@@ -1,0 +1,162 @@
+---
+import Logo from './Logo.astro';
+import { SignupForm } from './react/forms/Forms';
+import { site } from '../site.config';
+
+const year = new Date().getFullYear();
+const cols = [
+  {
+    title: 'The Issue',
+    links: [
+      ['Why Open AI', '/why-open-ai/'],
+      ['Open AI Explained', '/open-ai-explained/'],
+      ['Who This Affects', '/who-this-affects/'],
+      ['Our Principles', '/principles/'],
+    ],
+  },
+  {
+    title: 'Policy',
+    links: [
+      ['Reviewed Tracker', '/policy-tracker/'],
+      ['Every AI Bill', '/policy-tracker/all-legislation/'],
+      ['Congress & Executive', '/policy-tracker/federal/'],
+      ['State by State', '/policy-tracker/state/'],
+      ['Money & Influence', '/influence/'],
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      ['Research & Insights', '/research/'],
+      ['Resources', '/resources/'],
+      ['Glossary', '/resources/glossary/'],
+      ['Press Kit', '/resources/press/'],
+    ],
+  },
+  {
+    title: 'Act',
+    links: [
+      ['Take Action', '/take-action/'],
+      ['Find Your Representatives', '/take-action/find-your-representatives/'],
+      ['Campaigns', '/campaigns/'],
+      ['Join the Coalition', '/join/'],
+    ],
+  },
+  {
+    title: 'Organization',
+    links: [
+      ['About OSAI Defense', '/about/'],
+      ['Editorial Standards', '/about/#standards'],
+      ['Contact', '/contact/'],
+      ['Privacy', '/privacy/'],
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <Logo tone="light" size={38} />
+        <p class="site-footer__tag">{site.tagline}</p>
+        <p class="site-footer__sub">Keep AI open. Keep innovation competitive. Keep the future accessible.</p>
+      </div>
+      <div class="site-footer__signup">
+        <h2 class="h4">Policy updates, when they matter</h2>
+        <p>Plain-English alerts when legislation affecting open AI moves. No spam.</p>
+        <SignupForm client:visible compact source="footer" tone="dark" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+      </div>
+    </div>
+
+    <div class="site-footer__cols">
+      {
+        cols.map((c) => (
+          <nav aria-label={c.title}>
+            <h3>{c.title}</h3>
+            <ul role="list">
+              {c.links.map(([label, href]) => (
+                <li>
+                  <a href={href}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__legal">
+      <p>© {year} OSAI Defense. Illustrative stories on this site describe composite scenarios, not real individuals.</p>
+      <p>
+        <a href={site.social.github}>GitHub</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy-950);
+    color: #aebad0;
+    padding-block: clamp(3.5rem, 2rem + 5vw, 6rem) 2rem;
+    font-size: var(--step--1);
+  }
+  .site-footer a {
+    color: #dfe6f3;
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .site-footer__top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .site-footer__tag {
+    font: 600 var(--step-2) / 1.2 var(--font-serif);
+    color: #fff;
+    margin: 1.5rem 0 0.5rem;
+    max-width: 18em;
+  }
+  .site-footer__signup h2 {
+    color: #fff;
+    font-size: var(--step-1);
+  }
+  .site-footer__cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 2rem;
+    padding-block: 3rem;
+  }
+  .site-footer__cols h3 {
+    font: 700 0.75rem / 1 var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7f8da8;
+    margin-bottom: 1rem;
+  }
+  .site-footer__cols ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    color: #7f8da8;
+  }
+  .site-footer__legal p {
+    margin: 0;
+  }
+</style>

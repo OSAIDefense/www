@@ -1,0 +1,229 @@
+.al__loading {
+  color: var(--ink-3);
+}
+.al__stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+.al__stats div {
+  padding: 1.2rem 1.25rem;
+  border-right: 1px solid var(--rule);
+}
+.al__stats div:last-child {
+  border-right: 0;
+}
+.al__stats dt {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+.al__stats dd {
+  margin: 0.4rem 0 0;
+  font: 800 var(--step-3) / 1 var(--font-serif);
+  color: var(--navy-900);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 860px) {
+  .al__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .al__stats div {
+    border-bottom: 1px solid var(--rule);
+  }
+}
+.al__note {
+  margin-bottom: 1.25rem;
+}
+.al__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 80px;
+  z-index: 5;
+}
+.al__filters select {
+  width: auto;
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  padding-inline: 0.9rem 2rem;
+}
+.al__search {
+  flex: 1 1 18rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.al__search svg {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--ink-3);
+}
+.al__search input {
+  min-height: 44px;
+  padding-left: 2.5rem;
+  border-radius: 999px;
+}
+.al__count {
+  margin: 1rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--ink-3);
+}
+.al__table {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+.al__row {
+  display: grid;
+  grid-template-columns: 11rem 1fr 10rem 18rem;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+  font-size: 0.92rem;
+}
+.al__row:last-child {
+  border-bottom: 0;
+}
+.al__row:not(.al__row--head):hover {
+  background: var(--ivory);
+}
+.al__row--head {
+  background: var(--ivory);
+  font: 700 0.72rem/1 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-block: 0.8rem;
+}
+.al__bill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.al__j {
+  font: 800 0.7rem/1 var(--font-sans);
+  padding: 0.35em 0.5em;
+  border-radius: 4px;
+  background: var(--ivory-2);
+  color: var(--ink-2);
+  letter-spacing: 0.05em;
+}
+.al__j.is-fed {
+  background: var(--navy-900);
+  color: #fff;
+}
+.al__num {
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.al__ch {
+  width: 100%;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.al__title {
+  display: grid;
+  gap: 0.25rem;
+}
+.al__t {
+  font: 600 1rem/1.35 var(--font-serif);
+  color: var(--navy-900);
+}
+.al__sp {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+.al__cur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: none;
+}
+.al__stage {
+  display: inline-block;
+  font: 700 0.74rem/1.25 var(--font-sans);
+  padding: 0.35em 0.6em;
+  border-radius: 6px;
+}
+.al__stage--blue {
+  background: var(--blue-100);
+  color: var(--blue-600);
+}
+.al__stage--law {
+  background: var(--navy-900);
+  color: #fff;
+}
+.al__stage--dead {
+  background: var(--ivory-2);
+  color: var(--ink-3);
+}
+.al__latest {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.al__latest strong {
+  color: var(--navy-900);
+  font-size: 0.8rem;
+}
+.al__latest span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .al__row {
+    grid-template-columns: 1fr auto;
+  }
+  .al__row--head {
+    display: none;
+  }
+  .al__bill {
+    grid-column: 1 / -1;
+  }
+  .al__title {
+    grid-column: 1 / -1;
+  }
+  .al__latest {
+    grid-column: 1 / -1;
+  }
+}
+.al__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.al__method {
+  margin-top: 2rem;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.al__method summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--navy-900);
+}

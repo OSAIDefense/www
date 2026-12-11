@@ -1,0 +1,39 @@
+{
+  "name": "osaidefense-www",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "data:officials": "node scripts/build-officials.mjs",
+    "data:federal": "node scripts/ingest/federal-feed.mjs",
+    "data:states": "node scripts/ingest/state-feed.mjs",
+    "data:lobbying": "node scripts/ingest/lobbying.mjs",
+    "data:fec": "node scripts/ingest/fec.mjs",
+    "data": "npm run data:officials && (npm run data:federal; npm run data:states; npm run data:lobbying; npm run data:fec; true)"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/public-sans": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.64.3",
+    "typescript": "^6.0.3"
+  }
+}

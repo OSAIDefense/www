@@ -1,0 +1,154 @@
+---
+/**
+ * The openness spectrum. Accuracy over simplicity: "open weights" and
+ * "open source" are different things, and this diagram shows why.
+ */
+type Mark = 'yes' | 'no' | 'varies';
+const cols = [
+  { name: 'Closed model', sub: 'API or app only' },
+  { name: 'Open weights', sub: 'Restrictive license' },
+  { name: 'Open weights', sub: 'Permissive license' },
+  { name: 'Open-source AI', sub: 'OSI definition 1.0' },
+];
+const rows: { label: string; marks: Mark[] }[] = [
+  { label: 'Run it with any host you choose', marks: ['no', 'varies', 'yes', 'yes'] },
+  { label: 'Download and run it on your own hardware', marks: ['no', 'yes', 'yes', 'yes'] },
+  { label: 'Fine-tune and adapt it', marks: ['varies', 'yes', 'yes', 'yes'] },
+  { label: 'Use it commercially without special permission', marks: ['no', 'varies', 'yes', 'yes'] },
+  { label: 'Training and inference code released', marks: ['no', 'varies', 'varies', 'yes'] },
+  { label: 'Training data information released', marks: ['no', 'varies', 'varies', 'yes'] },
+];
+const label = { yes: 'Yes', no: 'No', varies: 'Varies' };
+---
+
+<figure class="spectrum">
+  <div class="spectrum__scroll">
+    <table>
+      <caption class="visually-hidden">What each level of AI openness lets you do</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Capability</span></th>
+          {
+            cols.map((c, i) => (
+              <th scope="col" class={`lvl lvl-${i}`}>
+                <span class="n">{c.name}</span>
+                <span class="s">{c.sub}</span>
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row">{r.label}</th>
+              {r.marks.map((m) => (
+                <td class={`m m--${m}`}>
+                  <span class="sym" aria-hidden="true">
+                    {m === 'yes' ? '●' : m === 'no' ? '○' : '◐'}
+                  </span>
+                  <span class="t">{label[m]}</span>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption>
+    “Open weights” and “open source” are not the same. Fine-tuning closed models is sometimes offered as a paid service. Licenses vary
+    model to model; always read the license. Open-source AI column per the <a
+      href="https://opensource.org/ai/open-source-ai-definition"
+      rel="noopener">Open Source AI Definition 1.0</a
+    >.
+  </figcaption>
+</figure>
+
+<style>
+  .spectrum {
+    margin: 0;
+  }
+  .spectrum__scroll {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  table {
+    min-width: 640px;
+    font-size: 0.92rem;
+  }
+  thead th {
+    vertical-align: bottom;
+    background: var(--paper);
+    border-bottom: 2px solid var(--navy-900);
+    padding-top: 1.2rem;
+  }
+  .lvl .n {
+    display: block;
+    font: 700 1rem/1.2 var(--font-serif);
+    color: var(--navy-900);
+  }
+  .lvl .s {
+    display: block;
+    font-weight: 500;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    margin-top: 0.2rem;
+  }
+  .lvl-0 .n {
+    color: var(--red);
+  }
+  .lvl-3 .n {
+    color: var(--blue-600);
+  }
+  tbody th {
+    font-weight: 550;
+    background: var(--paper);
+    color: var(--ink);
+    width: 34%;
+  }
+  @media (max-width: 720px) {
+    table {
+      min-width: 560px;
+    }
+    tbody th,
+    thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--paper);
+      min-width: 9.5rem;
+      max-width: 9.5rem;
+      box-shadow: 1px 0 0 var(--rule);
+    }
+  }
+  .m {
+    white-space: nowrap;
+  }
+  .sym {
+    font-size: 1.05rem;
+    margin-right: 0.35rem;
+  }
+  .m--yes .sym {
+    color: var(--blue);
+  }
+  .m--no .sym {
+    color: var(--ink-3);
+  }
+  .m--varies .sym {
+    color: var(--amber);
+  }
+  .m--no .t {
+    color: var(--ink-3);
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    max-width: 52rem;
+  }
+</style>

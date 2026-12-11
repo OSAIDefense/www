@@ -1,0 +1,405 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Icon from './Icon';
+import { track } from '../../lib/forms';
+import './RepLookup.css';
+
+interface Senator {
+  name: string;
+  party: string;
+  state: string;
+  phone: string;
+  office: string;
+  website: string;
+  contactForm: string | null;
+  class: string;
+}
+interface HouseSeat {
+  name?: string;
+  party?: string;
+  stateDistrict: string;
+  district?: string;
+  phone?: string;
+  office?: string | null;
+  website?: string;
+  vacant?: boolean;
+}
+interface ZipEntry {
+  cd?: [string, number][];
+  u?: [string, number, string][];
+  l?: [string, number, string][];
+}
+interface Meta {
+  fetchedAt: string;
+  sources: { label: string; url: string }[];
+}
+
+interface Props {
+  stateNames: Record<string, string>;
+  legislatures: Record<string, { name: string; url: string }>;
+  /** Optional campaign context: shows the script beside each official. */
+  campaign?: { title: string; phoneScript: string; emailSubject: string; emailBody: string };
+}
+
+const PARTY: Record<string, string> = { R: 'Republican', D: 'Democrat', I: 'Independent', ID: 'Independent' };
+
+type Result = {
+  zip: string;
+  states: string[];
+  house: { seat: HouseSeat; share: number }[];
+  senators: Senator[];
+  upper: [string, number, string][];
+  lower: [string, number, string][];
+};
+
+export default function RepLookup({ stateNames, legislatures, campaign }: Props) {
+  const [zip, setZip] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'done' | 'nodata'>('idle');
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<Result | null>(null);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const dirs = useRef<{ senate?: Record<string, Senator[]>; house?: Record<string, HouseSeat> }>({});
+
+  useEffect(() => {
+    fetch('/data/officials/meta.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setMeta)
+      .catch(() => setStatus('nodata'));
+    const p = new URLSearchParams(location.search).get('zip');
+    if (p && /^\d{5}$/.test(p)) {
+      setZip(p);
+      void lookup(p);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function loadDirs() {
+    if (!dirs.current.senate) {
+      const [s, h] = await Promise.all([
+        fetch('/data/officials/senate.json').then((r) => r.json()),
+        fetch('/data/officials/house.json').then((r) => r.json()),
+      ]);
+      dirs.current = { senate: s, house: h };
+    }
+    return dirs.current as { senate: Record<string, Senator[]>; house: Record<string, HouseSeat> };
+  }
+
+  async function lookup(z: string) {
+    setStatus('loading');
+    setError('');
+    try {
+      const [shard, d] = await Promise.all([
+        fetch(`/data/zip/${z.slice(0, 3)}.json`).then((r) => (r.ok ? r.json() : {})),
+        loadDirs(),
+      ]);
+      const entry: ZipEntry | undefined = (shard as Record<string, ZipEntry>)[z];
+      if (!entry || (!entry.cd && !entry.u && !entry.l)) {
+        setResult(null);
+        setStatus('error');
+        setError(
+          `We couldn’t match ${z} to a district. Some ZIP codes (P.O. boxes and single-building ZIPs) have no Census area. Try the ZIP code of your street address, or use the official House lookup below.`,
+        );
+        return;
+      }
+      const cds = (entry.cd ?? []).filter(([, s]) => s >= 0.01);
+      const states = Array.from(new Set([...cds.map(([k]) => k.slice(0, 2)), ...(entry.u ?? []).map((u) => u[2]), ...(entry.l ?? []).map((l) => l[2])]));
+      const res: Result = {
+        zip: z,
+        states,
+        house: cds.map(([k, share]) => ({ seat: d.house[k] ?? { stateDistrict: k, vacant: true }, share })),
+        senators: states.flatMap((s) => d.senate[s] ?? []),
+        upper: (entry.u ?? []).filter(([, s]) => s >= 0.01),
+        lower: (entry.l ?? []).filter(([, s]) => s >= 0.01),
+      };
+      setResult(res);
+      setStatus('done');
+      track('rep_lookup', { states: states.join(',') });
+      const url = new URL(location.href);
+      url.searchParams.set('zip', z);
+      history.replaceState(null, '', url);
+      requestAnimationFrame(() => resultsRef.current?.focus());
+    } catch {
+      setStatus('error');
+      setError('The lookup data could not be loaded. Please try again, or use the official directories below.');
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!/^\d{5}$/.test(zip)) {
+      setStatus('error');
+      setError('Enter a five-digit ZIP code.');
+      return;
+    }
+    void lookup(zip);
+  }
+
+  const split = result && result.house.length > 1;
+
+  return (
+    <div className="rl">
+      <form className="rl__form" onSubmit={onSubmit} role="search" aria-label="Find your representatives by ZIP code">
+        <label htmlFor="rl-zip" className="rl__label">
+          Your ZIP code
+        </label>
+        <div className="rl__row">
+          <span className="rl__pin" aria-hidden="true">
+            <Icon name="pin" size={22} />
+          </span>
+          <input
+            id="rl-zip"
+            className="rl__input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            pattern="[0-9]{5}"
+            maxLength={5}
+            placeholder="e.g. 43215"
+            value={zip}
+            onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+            aria-describedby="rl-help"
+          />
+          <button className="btn rl__btn" type="submit" disabled={status === 'loading' || status === 'nodata'}>
+            {status === 'loading' ? 'Looking up…' : 'Find my lawmakers'}
+          </button>
+        </div>
+        <p id="rl-help" className="rl__help">
+          We don’t store your ZIP code. Results come from official House, Senate and Census Bureau data.
+        </p>
+      </form>
+
+      {status === 'nodata' && (
+        <div className="notice notice--amber rl__msg" role="alert">
+          <p>
+            <strong>The lookup directory is not available right now.</strong> Use the official tools below to find your lawmakers.
+          </p>
+        </div>
+      )}
+      {status === 'error' && (
+        <div className="notice notice--red rl__msg" role="alert">
+          <p>{error}</p>
+        </div>
+      )}
+
+      {result && status === 'done' && (
+        <div className="rl__results" ref={resultsRef} tabIndex={-1} aria-live="polite">
+          <h2 className="rl__h">
+            Your lawmakers for <span>{result.zip}</span>
+          </h2>
+          {split && (
+            <div className="notice notice--blue">
+              <p>
+                <strong>Your ZIP code crosses district lines.</strong> We show every district that overlaps it, with the share of the ZIP’s land
+                area in each. To confirm your exact district, use the{' '}
+                <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">
+                  official House lookup
+                </a>{' '}
+                with your full address.
+              </p>
+            </div>
+          )}
+
+          <section className="rl__group" aria-labelledby="rl-house">
+            <h3 id="rl-house">
+              <Icon name="capitol" size={20} /> U.S. House of Representatives
+            </h3>
+            <div className="rl__cards">
+              {result.house.map(({ seat, share }) => (
+                <OfficialCard
+                  key={seat.stateDistrict}
+                  role={`U.S. Representative, ${stateNames[seat.stateDistrict.slice(0, 2)] ?? seat.stateDistrict.slice(0, 2)} ${
+                    seat.stateDistrict.endsWith('00') ? 'At-Large' : `District ${Number(seat.stateDistrict.slice(2))}`
+                  }`}
+                  name={seat.vacant ? 'Vacant seat' : seat.name!}
+                  party={seat.party}
+                  phone={seat.phone}
+                  office={seat.office ?? undefined}
+                  website={seat.website}
+                  contact={seat.website}
+                  share={split ? share : undefined}
+                  vacant={seat.vacant}
+                  campaign={campaign}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section className="rl__group" aria-labelledby="rl-senate">
+            <h3 id="rl-senate">
+              <Icon name="capitol" size={20} /> U.S. Senate
+            </h3>
+            {result.senators.length ? (
+              <div className="rl__cards">
+                {result.senators.map((s) => (
+                  <OfficialCard
+                    key={s.name}
+                    role={`U.S. Senator, ${stateNames[s.state]}`}
+                    name={s.name}
+                    party={s.party}
+                    phone={s.phone}
+                    office={s.office}
+                    website={s.website}
+                    contact={s.contactForm ?? s.website}
+                    campaign={campaign}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="muted">
+                {result.states.some((s) => ['DC', 'PR', 'GU', 'VI', 'AS', 'MP'].includes(s))
+                  ? 'Residents of the District of Columbia and U.S. territories are not represented by voting U.S. senators.'
+                  : 'No senators found for this area.'}
+              </p>
+            )}
+          </section>
+
+          <section className="rl__group" aria-labelledby="rl-state">
+            <h3 id="rl-state">
+              <Icon name="pin" size={20} /> Your state legislature
+            </h3>
+            <p className="rl__note">
+              State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.
+            </p>
+            <div className="rl__state">
+              {result.states.map((st) => {
+                const up = result.upper.filter((u) => u[2] === st);
+                const lo = result.lower.filter((l) => l[2] === st);
+                const leg = legislatures[st];
+                return (
+                  <div className="rl__statecard" key={st}>
+                    <p className="rl__statename">{stateNames[st] ?? st}</p>
+                    <ul role="list">
+                      {up.map(([n, s]) => (
+                        <li key={n}>
+                          <span>{n}</span>
+                          {up.length > 1 && <span className="rl__share">{Math.round(s * 100)}%</span>}
+                        </li>
+                      ))}
+                      {lo.map(([n, s]) => (
+                        <li key={n}>
+                          <span>{n}</span>
+                          {lo.length > 1 && <span className="rl__share">{Math.round(s * 100)}%</span>}
+                        </li>
+                      ))}
+                    </ul>
+                    {st === 'NE' && <p className="rl__small">Nebraska has a one-house (unicameral) legislature.</p>}
+                    {leg && (
+                      <a className="btn btn--ghost btn--sm" href={leg.url} target="_blank" rel="noopener">
+                        {leg.name} <Icon name="external" size={14} />
+                      </a>
+                    )}
+                    <a className="rl__trk" href={`/policy-tracker/state/${st.toLowerCase()}/`}>
+                      AI bills we track in {stateNames[st] ?? st} →
+                    </a>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      )}
+
+      <div className="rl__official">
+        <p className="rl__official-h">Prefer the official tools?</p>
+        <ul role="list">
+          <li>
+            <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">
+              House.gov: Find your representative <Icon name="external" size={13} />
+            </a>
+          </li>
+          <li>
+            <a href="https://www.senate.gov/senators/senators-contact.htm" target="_blank" rel="noopener">
+              Senate.gov: Contact your senators <Icon name="external" size={13} />
+            </a>
+          </li>
+          <li>
+            <a href="https://www.usa.gov/elected-officials" target="_blank" rel="noopener">
+              USA.gov: Find your elected officials <Icon name="external" size={13} />
+            </a>
+          </li>
+        </ul>
+        {meta && (
+          <details className="rl__sources">
+            <summary>Data sources · updated {new Date(meta.fetchedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</summary>
+            <ul>
+              {meta.sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p>
+              ZIP codes are matched using Census ZIP Code Tabulation Areas (ZCTAs), which closely approximate but do not exactly match USPS ZIP codes.
+              Districts reflect the 119th Congress and 2024 state legislative maps.
+            </p>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OfficialCard(p: {
+  role: string;
+  name: string;
+  party?: string;
+  phone?: string;
+  office?: string;
+  website?: string;
+  contact?: string;
+  share?: number;
+  vacant?: boolean;
+  campaign?: Props['campaign'];
+}) {
+  const [showScript, setShowScript] = useState(false);
+  const initials = p.name
+    .split(/\s+/)
+    .filter((w) => /^[A-Z]/.test(w))
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('');
+  return (
+    <article className={`oc ${p.vacant ? 'oc--vacant' : ''} oc--${(p.party ?? 'x').toLowerCase()}`}>
+      <div className="oc__top">
+        <div className="oc__avatar" aria-hidden="true">
+          {p.vacant ? '—' : initials}
+        </div>
+        <div>
+          <p className="oc__role">{p.role}</p>
+          <h4 className="oc__name">{p.name}</h4>
+          {p.party && <p className="oc__party">{PARTY[p.party] ?? p.party}</p>}
+        </div>
+        {p.share !== undefined && <span className="oc__share">{Math.round(p.share * 100)}% of ZIP</span>}
+      </div>
+      {!p.vacant ? (
+        <>
+          <div className="oc__actions">
+            {p.phone && (
+              <a className="btn btn--sm" href={`tel:${p.phone.replace(/[^\d]/g, '')}`} onClick={() => track('call_click', { role: p.role })}>
+                <Icon name="phone" size={16} /> Call {p.phone}
+              </a>
+            )}
+            {p.contact && (
+              <a className="btn btn--ghost btn--sm" href={p.contact} target="_blank" rel="noopener" onClick={() => track('contact_click', { role: p.role })}>
+                <Icon name="mail" size={16} /> Write
+              </a>
+            )}
+          </div>
+          {p.office && <p className="oc__office">{p.office}</p>}
+          {p.campaign && (
+            <div className="oc__script">
+              <button type="button" className="oc__script-toggle" aria-expanded={showScript} onClick={() => setShowScript(!showScript)}>
+                {showScript ? 'Hide' : 'Show'} what to say
+              </button>
+              {showScript && <p className="oc__script-body">{p.campaign.phoneScript.replace(/\[Lawmaker\]/g, p.name)}</p>}
+            </div>
+          )}
+        </>
+      ) : (
+        <p className="oc__office">This seat is currently vacant according to the Office of the Clerk.</p>
+      )}
+    </article>
+  );
+}

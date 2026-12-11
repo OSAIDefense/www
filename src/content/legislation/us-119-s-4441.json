@@ -1,0 +1,58 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S. 4441",
+  "session": "119th Congress",
+  "title": "CREATE AI Act",
+  "officialTitle": "A bill to establish the National Artificial Intelligence Research Resource, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Sen. Todd Young",
+      "party": "R",
+      "state": "IN",
+      "role": "sponsor"
+    },
+    {
+      "name": "Sen. Martin Heinrich",
+      "party": "D",
+      "state": "NM",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": 7,
+  "introducedDate": "2026-04-29",
+  "committees": [
+    "Senate Commerce, Science, and Transportation Committee"
+  ],
+  "status": "in-committee",
+  "statusDetail": "Introduced 2026-04-29 and referred to the Senate Commerce, Science, and Transportation Committee; no further actions recorded.",
+  "latestAction": {
+    "date": "2026-04-29",
+    "text": "Read twice and referred to the Committee on Commerce, Science, and Transportation."
+  },
+  "topics": [
+    "compute",
+    "open-source"
+  ],
+  "factualSummary": "Senate version of the CREATE AI Act establishing the National Artificial Intelligence Research Resource (NAIRR) to provide researchers access to AI computing, data and related resources. It authorizes a fee schedule for NAIRR access and research-security requirements for the program office.",
+  "openAIRelevance": "Directs the head of the NAIRR Program Management Office to 'establish policies to encourage software developed to administer the NAIRR, and software developed using resources of the NAIRR, to be open-source.' No obligations on outside model developers were identified.",
+  "sources": [
+    {
+      "label": "Congress.gov bill page",
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/4441"
+    },
+    {
+      "label": "GovInfo BILLSTATUS XML (Congress.gov bill status data)",
+      "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4441.xml"
+    },
+    {
+      "label": "GovInfo bill text as introduced",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4441is/html/BILLS-119s4441is.htm"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Companion to H.R. 2385. Only portions of the introduced text were reviewed. BILLSTATUS last updated 2026-09-08.",
+  "analysis": null,
+  "recommendedAction": null
+}

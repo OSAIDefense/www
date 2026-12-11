@@ -1,0 +1,44 @@
+{
+  "jurisdiction": "NY",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S6953B",
+  "session": "2025–2026 Legislative Session",
+  "title": "Responsible AI safety and education act (RAISE act)",
+  "officialTitle": "AN ACT to amend the general business law, in relation to the training and use of artificial intelligence frontier models",
+  "sponsors": [
+    {
+      "name": "Andrew Gounardes",
+      "party": "D",
+      "state": "NY",
+      "role": "sponsor"
+    }
+  ],
+  "cosponsorCount": 12,
+  "introducedDate": "2025-03-27",
+  "committees": [
+    "Senate Internet and Technology Committee"
+  ],
+  "status": "enacted",
+  "statusDetail": "Passed Senate and Assembly 2025-06-12 (substituted for A6453B in the Assembly); delivered to Governor 2025-12-09; signed 2025-12-19 as Chapter 699 of 2025 with approval memo 76. Amended by chapter amendment S8828 (Chapter 96 of 2026).",
+  "latestAction": {
+    "date": "2025-12-19",
+    "text": "signed chap.699"
+  },
+  "topics": [
+    "frontier-safety",
+    "disclosure"
+  ],
+  "factualSummary": "Adds a RAISE Act article to the New York General Business Law governing developers of AI frontier models, with safety and transparency duties for large developers. It was substantially rewritten by chapter amendment S8828 before taking effect; see that record for the operative definitions and effective date.",
+  "openAIRelevance": "Not determined from the text of S6953B as signed; see ny-2026-s-8828 for the amended definitions, which turn on compute and revenue rather than release method.",
+  "sources": [
+    {
+      "label": "NY Senate bill page",
+      "url": "https://www.nysenate.gov/legislation/bills/2025/S6953"
+    }
+  ],
+  "verifiedAt": "2026-12-11",
+  "notes": "Same-as Assembly bill A6453B. introducedDate is the date of the first listed action (referral to Internet and Technology); a separate 'introduced' date was not shown. Cosponsor count of 12 is from the S6953B text header; the page notes there may be additional co-sponsors. I did not read the S6953B text, so its original thresholds and duties are not stated here.",
+  "analysis": null,
+  "recommendedAction": null
+}

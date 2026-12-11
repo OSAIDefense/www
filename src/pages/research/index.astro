@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { isPublishable, formatDate } from '../../lib/legislation';
+
+const items = (await getCollection('research'))
+  .filter((r) => isPublishable(r.data.review))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const [lead, ...rest] = items;
+const kinds = [
+  'Policy Briefs',
+  'Legislative Analysis',
+  'Research Reports',
+  'Congressional Testimony',
+  'Regulatory Filings',
+  'Industry Developments',
+  'Expert Commentary',
+  'Open Letters',
+  'Coalition Announcements',
+];
+---
+
+<Base title="Research & Insights" description="Policy briefs, legislative analysis, research and commentary on open AI policy, with citations to official sources.">
+  <PageHero
+    eyebrow="Research & insights"
+    title="Serious analysis for a serious debate."
+    lede="Policy briefs, legislative analysis and commentary. Every piece names its author, dates its claims and cites sources you can check."
+    crumbs={[{ label: 'Research & Insights', href: '/research/' }]}
+  />
+
+  <section class="section section--tight">
+    <div class="container">
+      {
+        lead && (
+          <a class="lead" href={`/research/${lead.id}/`}>
+            <div class="lead__art" aria-hidden="true">
+              <span>{lead.data.kind}</span>
+            </div>
+            <div class="lead__body">
+              <div class="badges">
+                <span class="badge badge--blue">{lead.data.kind}</span>
+                {lead.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
+              </div>
+              <h2>{lead.data.title}</h2>
+              <p class="lede">{lead.data.dek}</p>
+              <p class="small muted">
+                {lead.data.author} · {formatDate(lead.data.published.toISOString())}
+              </p>
+            </div>
+          </a>
+        )
+      }
+
+      <div class="list">
+        {
+          rest.map((r) => (
+            <a class="item" href={`/research/${r.id}/`}>
+              <div class="badges">
+                <span class="badge">{r.data.kind}</span>
+                {r.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
+              </div>
+              <h3>{r.data.title}</h3>
+              <p>{r.data.dek}</p>
+              <p class="small muted">
+                {r.data.author} · {formatDate(r.data.published.toISOString())}
+              </p>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="coming">
+        <h2 class="h4">What we publish</h2>
+        <ul role="list">{kinds.map((k) => <li>{k}</li>)}</ul>
+        <p class="small muted">Researchers and practitioners interested in contributing can <a href="/contact/">get in touch</a>.</p>
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .lead {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .lead:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    color: inherit;
+  }
+  .lead__art {
+    min-height: 18rem;
+    background:
+      radial-gradient(circle at 30% 30%, rgb(91 140 255 / 0.6) 0 2px, transparent 3px) 0 0 / 28px 28px,
+      radial-gradient(40rem 20rem at 0% 100%, rgb(31 95 255 / 0.5), transparent 60%),
+      var(--navy-900);
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+  }
+  .lead__art span {
+    font: 800 var(--step-3) / 1 var(--font-serif);
+    color: #fff;
+    max-width: 8em;
+  }
+  .lead__body {
+    padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+    display: grid;
+    gap: 0.75rem;
+    align-content: center;
+  }
+  .lead h2 {
+    font-size: var(--step-3);
+    margin: 0;
+  }
+  .lead .lede {
+    margin: 0;
+  }
+  .badges {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 800px) {
+    .lead {
+      grid-template-columns: 1fr;
+    }
+    .lead__art {
+      min-height: 9rem;
+    }
+  }
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .item {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+  }
+  .item:hover {
+    border-color: var(--blue);
+    color: inherit;
+  }
+  .item h3 {
+    margin: 0;
+    font-size: var(--step-1);
+  }
+  .item p {
+    margin: 0;
+  }
+  .coming {
+    margin-top: 3rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    border: 1px dashed var(--rule-strong);
+  }
+  .coming h2 {
+    font-size: 1.15rem;
+  }
+  .coming ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .coming li {
+    font-size: 0.85rem;
+    padding: 0.35em 0.8em;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+</style>

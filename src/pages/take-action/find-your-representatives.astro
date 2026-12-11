@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import RepLookup from '../../components/react/RepLookup';
+import { STATES } from '../../lib/legislation';
+import { legislatures } from '../../data/legislatures';
+---
+
+<Base
+  title="Find Your Representatives"
+  description="Find your U.S. representative, senators and state legislative districts by ZIP code, using official House, Senate and Census data."
+>
+  <PageHero
+    eyebrow="Find your representatives"
+    title="Who speaks for you on AI?"
+    lede="Enter your ZIP code to find your U.S. representative, both senators and your state legislative districts, with official phone numbers and contact pages."
+    crumbs={[{ label: 'Take Action', href: '/take-action/' }, { label: 'Find Your Representatives', href: '/take-action/find-your-representatives/' }]}
+  />
+  <section class="section section--tight">
+    <div class="container lookup">
+      <RepLookup client:load stateNames={STATES} legislatures={legislatures} />
+      <aside class="tips">
+        <h2 class="h4">Tips for contacting lawmakers</h2>
+        <ol>
+          <li><strong>Lead with where you live.</strong> Offices prioritize constituents. Give your town and ZIP first.</li>
+          <li><strong>Be specific.</strong> Name the bill or issue and the one thing you want them to do.</li>
+          <li><strong>Be brief and courteous.</strong> Staff log your view in a minute or two. You don’t need to be an expert.</li>
+          <li><strong>Make it personal.</strong> One sentence about how AI affects your work or business is persuasive.</li>
+          <li><strong>Follow up.</strong> Calls and personal emails usually count for more than form letters.</li>
+        </ol>
+        <a class="btn btn--ghost btn--sm" href="/campaigns/">See active campaigns and scripts</a>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lookup {
+    display: grid;
+    grid-template-columns: 1fr 20rem;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .tips {
+    position: sticky;
+    top: 6rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--ivory-2);
+    border: 1px solid var(--rule);
+  }
+  .tips h2 {
+    font-size: 1.15rem;
+  }
+  .tips ol {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.7rem;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 1000px) {
+    .lookup {
+      grid-template-columns: 1fr;
+    }
+    .tips {
+      position: static;
+    }
+  }
+</style>

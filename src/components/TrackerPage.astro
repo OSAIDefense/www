@@ -1,0 +1,184 @@
+---
+import PageHero from './PageHero.astro';
+import PolicyTracker from './react/PolicyTracker';
+import { getTrackerItems, latestVerified } from '../lib/tracker-data';
+import { formatDate } from '../lib/legislation';
+
+type Scope = 'all' | 'federal' | 'state' | 'house' | 'senate' | 'executive';
+interface Props {
+  scope: Scope;
+  /** Optional heading/lede overrides (used by single-state pages). */
+  title?: string;
+  lede?: string;
+  crumbs?: { label: string; href: string }[];
+  stateCode?: string;
+  hideHero?: boolean;
+}
+const { scope, stateCode, hideHero = false } = Astro.props;
+const all = await getTrackerItems();
+const items = all.filter((i) => {
+  if (stateCode) return i.jurisdiction === stateCode;
+  switch (scope) {
+    case 'all':
+      return true;
+    case 'state':
+      return i.jurisdiction !== 'federal';
+    case 'federal':
+      return i.jurisdiction === 'federal';
+    case 'house':
+      return i.chamber === 'House';
+    case 'senate':
+      return i.chamber === 'Senate';
+    case 'executive':
+      return i.chamber === 'Executive';
+  }
+});
+const verified = latestVerified(items);
+const fedCrumbs = [
+  { label: 'Policy Tracker', href: '/policy-tracker/' },
+  { label: 'Federal', href: '/policy-tracker/federal/' },
+];
+
+const copy = {
+  all: {
+    title: 'The decisions being made today will shape who controls AI tomorrow.',
+    lede: 'Federal and state legislation and executive actions affecting open-weight models, open-source software, licensing, liability, preemption, compute and competition.',
+    crumbs: [{ label: 'Policy Tracker', href: '/policy-tracker/' }],
+  },
+  federal: {
+    title: 'Federal legislation and executive action.',
+    lede: 'Bills in Congress and executive actions that bear on open AI, each linked to the official record on Congress.gov, GovInfo or the Federal Register.',
+    crumbs: [
+      { label: 'Policy Tracker', href: '/policy-tracker/' },
+      { label: 'Federal', href: '/policy-tracker/federal/' },
+    ],
+  },
+  state: {
+    title: 'State legislation.',
+    lede: 'Statehouses are moving fast on AI. We track the bills most likely to affect open-model developers and the businesses that rely on them.',
+    crumbs: [
+      { label: 'Policy Tracker', href: '/policy-tracker/' },
+      { label: 'State', href: '/policy-tracker/state/' },
+    ],
+  },
+  house: {
+    title: 'Bills in the U.S. House of Representatives.',
+    lede: 'House bills that bear on open AI, from introduction through committee and floor action, linked to Congress.gov.',
+    crumbs: [...fedCrumbs, { label: 'House', href: '/policy-tracker/federal/house/' }],
+  },
+  senate: {
+    title: 'Bills in the U.S. Senate.',
+    lede: 'Senate bills that bear on open AI, from introduction through committee and floor action, linked to Congress.gov.',
+    crumbs: [...fedCrumbs, { label: 'Senate', href: '/policy-tracker/federal/senate/' }],
+  },
+  executive: {
+    title: 'Executive actions on AI.',
+    lede: 'Executive orders and agency actions that shape AI policy, linked to the Federal Register and official White House records.',
+    crumbs: [...fedCrumbs, { label: 'Executive', href: '/policy-tracker/federal/executive/' }],
+  },
+}[scope];
+const heading = Astro.props.title ?? copy.title;
+const lede = Astro.props.lede ?? copy.lede;
+const crumbs = Astro.props.crumbs ?? copy.crumbs;
+const isFed = ['federal', 'house', 'senate', 'executive'].includes(scope);
+---
+
+{
+  !hideHero && (
+    <PageHero eyebrow="Policy tracker" title={heading} lede={lede} crumbs={crumbs} tone="navy">
+      <div class="tp-tabs" role="navigation" aria-label="Tracker views">
+        <a href="/policy-tracker/" aria-current={scope === 'all' ? 'page' : undefined}>All</a>
+        <a href="/policy-tracker/federal/" aria-current={isFed ? 'page' : undefined}>Congress &amp; Executive</a>
+        <a href="/policy-tracker/state/" aria-current={scope === 'state' ? 'page' : undefined}>States</a>
+      </div>
+      {isFed && (
+        <div class="tp-tabs tp-tabs--sub" role="navigation" aria-label="Federal views">
+          <a href="/policy-tracker/federal/" aria-current={scope === 'federal' ? 'page' : undefined}>All federal</a>
+          <a href="/policy-tracker/federal/house/" aria-current={scope === 'house' ? 'page' : undefined}>House</a>
+          <a href="/policy-tracker/federal/senate/" aria-current={scope === 'senate' ? 'page' : undefined}>Senate</a>
+          <a href="/policy-tracker/federal/executive/" aria-current={scope === 'executive' ? 'page' : undefined}>Executive</a>
+        </div>
+      )}
+    </PageHero>
+  )
+}
+<slot name="before" />
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="tp-notes">
+      <div class="notice">
+        <p>
+          <strong>How to read the tracker.</strong> Every entry is labeled <span class="badge badge--navy">Law</span>,
+          <span class="badge badge--blue">Proposed</span> or <span class="badge">Not law</span>. Proposed bills do not have legal effect unless
+          and until they are enacted. Facts come from official government records linked on each entry.
+        </p>
+      </div>
+      <div class="notice notice--blue">
+        <p>
+          <strong>Verification.</strong>{' '}
+          {verified ? <>Records last checked against official sources on {formatDate(verified)}.</> : <>No records verified yet.</>}{' '}
+          Statuses can change daily; always confirm with the linked official record. Spot an error? <a href="/contact/">Request a correction</a>.
+        </p>
+      </div>
+    </div>
+
+    {
+      items.length > 0 ? (
+        <PolicyTracker
+          client:load
+          items={items}
+          initialJurisdiction={scope === 'all' ? 'all' : isFed ? 'federal' : 'state'}
+          lockJurisdiction={scope !== 'all'}
+        />
+      ) : (
+        <div class="notice notice--amber">
+          <p>
+            <strong>No verified entries in this view yet.</strong> We publish an entry only after checking it against the official legislative
+            record.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .tp-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-top: 2rem;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .tp-tabs a {
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    color: #c4cfe3;
+    text-decoration: none;
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+  .tp-tabs a[aria-current='page'] {
+    background: #fff;
+    color: var(--navy-900);
+  }
+  .tp-tabs--sub {
+    display: flex;
+    width: fit-content;
+    margin-top: 0.75rem;
+    background: transparent;
+  }
+  .tp-tabs--sub a {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.9rem;
+  }
+  .tp-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+---
+
+<Base title="About OSAI Defense" description="OSAI Defense is the public voice for open AI: defending open-weight models, open-source software, fair competition and access for everyone.">
+  <PageHero
+    eyebrow="About OSAI Defense"
+    title="The public voice for open AI."
+    lede="OSAI Defense exists to defend open-weight artificial intelligence, open-source software, open innovation, fair competition, and the ability of Americans to access, build, modify, deploy and benefit from AI."
+    crumbs={[{ label: 'About', href: '/about/' }]}
+  />
+
+  <section class="section section--paper">
+    <div class="container about">
+      <div class="prose">
+        <h2>Why we exist</h2>
+        <p>
+          AI is becoming foundational infrastructure for the economy. If access to powerful AI is concentrated in a small number of closed platforms, the
+          consequences reach far beyond Silicon Valley: to small businesses, independent developers, workers, schools, hospitals and consumers, and to
+          America’s ability to innovate.
+        </p>
+        <p>
+          The future of artificial intelligence should not belong to two or three companies, a handful of executives, or government regulators influenced
+          by the very companies they oversee. We advocate for policies that keep the AI ecosystem open, competitive and decentralized.
+        </p>
+        <h2>What we do</h2>
+        <ul>
+          <li><strong>Educate.</strong> Plain-English explanations of how AI works and why openness matters, for people who have never heard the term “model weights.”</li>
+          <li><strong>Track.</strong> A <a href="/policy-tracker/">policy tracker</a> covering Congress, the executive branch and the states, sourced to the official record.</li>
+          <li><strong>Analyze.</strong> <a href="/research/">Research and legislative analysis</a> that reads the text, not the press release.</li>
+          <li><strong>Mobilize.</strong> <a href="/take-action/">Tools</a> that help anyone reach their lawmakers in minutes.</li>
+          <li><strong>Build coalitions.</strong> Bringing together <a href="/join/">small businesses, developers, researchers and organizations</a> with a stake in open AI.</li>
+        </ul>
+        <h2>What we are, and aren’t</h2>
+        <p>
+          We are not an anti-AI organization. We are not anti-business, and we are not against every regulation. We are pro-innovation, pro-competition,
+          pro-access, pro-transparency and pro-American technological leadership. Read <a href="/principles/">our principles</a>.
+        </p>
+      </div>
+      <aside class="about__side">
+        <div class="card">
+          <p class="eyebrow">At a glance</p>
+          <dl>
+            <div><dt>Focus</dt><dd>Open-weight AI, open-source software, competition and access</dd></div>
+            <div><dt>Scope</dt><dd>Federal and state policy across the United States</dd></div>
+            <div><dt>Website</dt><dd>OSAIDefense.org</dd></div>
+            <div><dt>Source code</dt><dd><a href="https://github.com/OSAIDefense/www">github.com/OSAIDefense</a></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="standards">
+    <div class="container">
+      <p class="eyebrow">Editorial standards</p>
+      <h2 class="mh">Strong opinions. Supportable facts.</h2>
+      <div class="standards">
+        <article>
+          <h3>We label every claim</h3>
+          <p>Readers should always know what kind of statement they are reading:</p>
+          <ul class="labels">
+            <li><span class="claim claim--fact">Fact</span> Verifiable from a cited source.</li>
+            <li><span class="claim claim--research">Research</span> A published finding, attributed.</li>
+            <li><span class="claim claim--argument">Argument</span> Our reasoning, which you are free to dispute.</li>
+            <li><span class="claim claim--prediction">Prediction</span> Our forecast of what is likely to happen.</li>
+            <li><span class="claim claim--hypothetical">Hypothetical</span> An illustrative scenario, not a real person or event.</li>
+            <li><span class="claim claim--position">Position</span> OSAI Defense’s official stance.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>We go to the official record</h3>
+          <p>
+            Every tracked bill links to its official source: Congress.gov, GovInfo, the Federal Register, or the state legislature. Each entry shows when it
+            was last verified. We never invent legislative activity, statuses, sponsors or positions, and we never publish representative contact details
+            that don’t come from official directories.
+          </p>
+        </article>
+        <article>
+          <h3>Humans review before we publish</h3>
+          <p>
+            Data feeds help us find and update information, but no policy conclusion or position is published without review by the OSAI Defense team.
+            Automatically collected data is clearly labeled as such.
+          </p>
+        </article>
+        <article>
+          <h3>We are fair to the other side</h3>
+          <p>
+            Many AI safety proposals respond to real concerns, and we say so. We don’t portray every safety proposal as an attack on open source. When we
+            oppose a provision, we explain what proportionate, technically informed alternative we would support.
+          </p>
+        </article>
+        <article>
+          <h3>We correct mistakes</h3>
+          <p>
+            If we get something wrong, we fix it and note the correction. <a href="/contact/">Request a correction</a> and include a link to the source.
+          </p>
+        </article>
+        <article>
+          <h3>Illustrative stories are labeled</h3>
+          <p>
+            The people in our “Who this affects” stories are composite scenarios written to show how policy plays out. They are always marked as
+            illustrative. Real stories are published only with the person’s permission.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .about .prose h2:first-child {
+    margin-top: 0;
+  }
+  .about__side {
+    position: sticky;
+    top: 6rem;
+  }
+  .about__side dl {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .about__side dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .about__side dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-serif);
+  }
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .about__side {
+      position: static;
+    }
+  }
+  .mh {
+    max-width: 16em;
+    margin-bottom: 2.5rem;
+  }
+  .standards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+  .standards article {
+    padding: 1.6rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .standards h3 {
+    font-size: var(--step-1);
+  }
+  .standards p {
+    color: var(--ink-2);
+    font-size: 0.96rem;
+  }
+  .labels {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+</style>

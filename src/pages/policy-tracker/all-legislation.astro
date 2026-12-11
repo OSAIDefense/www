@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import AllLegislation from '../../components/react/AllLegislation';
+import { STATES } from '../../lib/legislation';
+import { getLegislation } from '../../lib/tracker-data';
+
+// Map "S.2938|federal" style keys to curated tracker ids so feed rows can link to reviewed analysis.
+const curated = Object.fromEntries(
+  (await getLegislation()).map((e) => [`${e.data.number.replace(/\s+/g, '').toUpperCase()}|${e.data.jurisdiction}`, e.id]),
+);
+---
+
+<Base
+  title="Every AI Bill: The All-in-One Legislative Tracker"
+  description="Every AI-related bill in Congress and the state legislatures, collected from official data and updated automatically. Search, filter and follow."
+>
+  <PageHero
+    eyebrow="All-in-one AI legislation tracker"
+    title="Every AI bill. One place."
+    lede="Every bill in Congress and the statehouses that names artificial intelligence, machine learning, deepfakes, chatbots or automated decision-making, collected automatically from official records and updated on every deploy."
+    tone="navy"
+    crumbs={[
+      { label: 'Policy Tracker', href: '/policy-tracker/' },
+      { label: 'Every AI Bill', href: '/policy-tracker/all-legislation/' },
+    ]}
+  >
+    <div class="twotier">
+      <div>
+        <strong>This page: everything.</strong>
+        <span>Automatically collected, facts only, unreviewed.</span>
+      </div>
+      <a href="/policy-tracker/">
+        <strong>Reviewed tracker →</strong>
+        <span>Hand-verified bills that matter most for open AI, with plain-English analysis.</span>
+      </a>
+    </div>
+  </PageHero>
+  <section class="section section--tight">
+    <div class="container">
+      <AllLegislation client:load stateNames={STATES} curated={curated} />
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .twotier {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    max-width: 46rem;
+  }
+  .twotier > * {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    font-size: 0.88rem;
+    color: #c4cfe3;
+    text-decoration: none;
+  }
+  .twotier strong {
+    color: #fff;
+  }
+  .twotier a:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #c4cfe3;
+  }
+  @media (max-width: 600px) {
+    .twotier {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
