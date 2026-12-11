@@ -4,23 +4,27 @@ dek: Whether a bill reaches open-weight developers often comes down to one defin
 kind: Legislative Analysis
 author: OSAI Defense Policy Team
 published: 2026-12-11
-topics: [open-weights, frontier-safety, preemption, licensing]
+topics:
+  - open-weights
+  - frontier-safety
+  - preemption
+  - licensing
 citations:
-  - label: 'S. 2938, Artificial Intelligence Risk Evaluation Act of 2025, text as introduced (GovInfo)'
+  - label: S. 2938, Artificial Intelligence Risk Evaluation Act of 2025, text as introduced (GovInfo)
     url: https://www.govinfo.gov/content/pkg/BILLS-119s2938is/html/BILLS-119s2938is.htm
-  - label: 'H.R. 9925, FRONTIER Act, text as introduced (GovInfo)'
+  - label: H.R. 9925, FRONTIER Act, text as introduced (GovInfo)
     url: https://www.govinfo.gov/content/pkg/BILLS-119hr9925ih/html/BILLS-119hr9925ih.htm
-  - label: 'H.R. 10152, Open-Source AI Leadership Act, text as introduced (GovInfo)'
+  - label: H.R. 10152, Open-Source AI Leadership Act, text as introduced (GovInfo)
     url: https://www.govinfo.gov/content/pkg/BILLS-119hr10152ih/html/BILLS-119hr10152ih.htm
-  - label: 'H.R. 5388, text as introduced (GovInfo)'
+  - label: H.R. 5388, text as introduced (GovInfo)
     url: https://www.govinfo.gov/content/pkg/BILLS-119hr5388ih/html/BILLS-119hr5388ih.htm
-  - label: 'Executive Order 14409, Promoting Advanced Artificial Intelligence Innovation and Security (Federal Register)'
+  - label: Executive Order 14409, Promoting Advanced Artificial Intelligence Innovation and Security (Federal Register)
     url: https://www.federalregister.gov/documents/2026/06/05/2026-11415/promoting-advanced-artificial-intelligence-innovation-and-security
-  - label: 'New York S8828 (2025–2026), RAISE Act chapter amendment (NY Senate)'
+  - label: New York S8828 (2025–2026), RAISE Act chapter amendment (NY Senate)
     url: https://www.nysenate.gov/legislation/bills/2025/S8828
-  - label: 'Texas HB 149 (89R), enrolled text (Texas Legislature Online)'
+  - label: Texas HB 149 (89R), enrolled text (Texas Legislature Online)
     url: https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm
-  - label: 'Illinois SB 315, enrolled text (Illinois General Assembly)'
+  - label: Illinois SB 315, enrolled text (Illinois General Assembly)
     url: https://www.ilga.gov/Legislation/BillStatus?DocNum=315&GAID=18&DocTypeID=SB&SessionID=114
 review:
   status: draft

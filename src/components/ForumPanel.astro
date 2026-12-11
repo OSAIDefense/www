@@ -6,8 +6,7 @@
  * forum in the visitor's browser. Every card links through to the thread.
  * Renders nothing until PUBLIC_FORUM_URL is set.
  */
-import forum from '../data/forum.json';
-import { site } from '../site.config';
+import { forumUrl as base, wikiUrl, threads, wikiFeatured } from '../lib/forum';
 
 interface Props {
   limit?: number;
@@ -18,19 +17,9 @@ interface Props {
   lede?: string;
   tone?: 'paper' | 'ivory2';
   headingId?: string;
+  /** Also show featured wiki pages under the threads. */
+  wiki?: boolean;
 }
-
-type Item = {
-  id: string;
-  title: string;
-  url: string;
-  author: string | null;
-  postedAt: string | null;
-  comments: number;
-  score: number;
-  excerpt: string;
-  tags: string[];
-};
 
 const {
   limit = 4,
@@ -40,10 +29,11 @@ const {
   lede = 'Builders, researchers, small business owners and citizens working through AI policy together. Read along, or join in.',
   tone = 'paper',
   headingId = 'forum-h',
+  wiki = false,
 } = Astro.props;
 
-const base = site.forumUrl;
-const items = ((forum as { items?: Item[] }).items ?? []).slice(offset, offset + limit);
+const items = threads.slice(offset, offset + limit);
+const started = threads.length > 0;
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
@@ -103,9 +93,36 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
             ))}
           </ul>
         ) : (
-          <p class="fp__empty">
-            The forum is just getting started. <a href={base}>Start the first discussion</a>.
-          </p>
+          !started && (
+            <p class="fp__empty">
+              The forum is just getting started. <a href={base}>Start the first discussion</a>.
+            </p>
+          )
+        )}
+
+        {wiki && (
+          <div class="fp__wiki">
+            <div class="fp__wiki-head">
+              <h3>From the community wiki</h3>
+              <a class="link-arrow" href={wikiUrl} data-track="forum_wiki">
+                Browse the wiki
+              </a>
+            </div>
+            {wikiFeatured.length > 0 ? (
+              <ul class="fp__wiki-list" role="list">
+                {wikiFeatured.slice(0, 6).map((w) => (
+                  <li>
+                    <a href={w.url} data-track="forum_wiki_page">
+                      <span class="fp__wiki-t">{w.name}</span>
+                      <span class="fp__wiki-x">{w.excerpt}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="muted">Plain-English reference pages, written and kept current by the community.</p>
+            )}
+          </div>
         )}
       </div>
     </section>
@@ -230,6 +247,54 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+  }
+  .fp__wiki {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .fp__wiki-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .fp__wiki-head h3 {
+    margin: 0;
+  }
+  .fp__wiki-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 0.25rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fp__wiki-list a {
+    display: block;
+    padding: 0.75rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .fp__wiki-t {
+    display: block;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+  .fp__wiki-list a:hover .fp__wiki-t {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .fp__wiki-x {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    line-height: 1.5;
   }
   .fp__empty {
     padding: 1.5rem;

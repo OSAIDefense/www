@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { glossary } from '../../data/resources';
+import { wikiPage } from '../../lib/forum';
 
 const slug = (t: string) => t.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const sorted = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
@@ -46,6 +47,15 @@ const ld = {
                   <>
                     {' '}
                     See <a href={`#${g.see}`}>{sorted.find((x) => slug(x.term) === g.see)?.term ?? g.see}</a>.
+                  </>
+                )}
+                {wikiPage(slug(g.term)) && (
+                  <>
+                    {' '}
+                    <a href={wikiPage(slug(g.term))!.url} data-track="glossary_wiki">
+                      More on the community wiki
+                    </a>
+                    .
                   </>
                 )}
               </dd>

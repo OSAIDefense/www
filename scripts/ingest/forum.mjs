@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Community forum feed: the latest discussions from the OSAI Defense forum
- * (a ForumMagnum instance), for the "From the community" panels.
+ * (a ForumMagnum instance), for the "From the community" panels, plus its
+ * wiki pages (in ForumMagnum a wiki page and a tag are the same thing).
  *
  *   Source: the forum's public GraphQL API at <PUBLIC_FORUM_URL>/graphql.
  *   Only public posts are returned. We keep the title, author, date, counts,
@@ -36,6 +37,12 @@ const QUERIES = [
   `{ posts(input: { terms: { view: "${VIEW}", limit: ${LIMIT} } }) { results { ${FIELDS} } } }`,
 ];
 
+const TAG_FIELDS = 'name slug postCount description { plaintextDescription }';
+const tagQueries = (view, limit, fields) => [
+  `{ tags(selector: { ${view}: {} }, limit: ${limit}) { results { ${fields} } } }`,
+  `{ tags(input: { terms: { view: "${view}", limit: ${limit} } }) { results { ${fields} } } }`,
+];
+
 const write = (data) => writeFile(OUT, JSON.stringify(data, noEmDash, 2) + '\n');
 
 /** Cut plain text to about n characters at a word boundary. */
@@ -47,7 +54,7 @@ function excerpt(text, n = 190) {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), n - 30)).replace(/[\s,.;:]+$/, '') + '…';
 }
 
-async function query(base, q) {
+async function query(base, q, key) {
   const res = await fetch(`${base}/graphql`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': 'osaidefense-site-build' },
@@ -57,9 +64,45 @@ async function query(base, q) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const body = await res.json();
   if (body.errors?.length) throw new Error(body.errors[0].message);
-  const results = body.data?.posts?.results;
+  const results = body.data?.[key]?.results;
   if (!Array.isArray(results)) throw new Error('unexpected response shape');
   return results;
+}
+
+/** Run the first query style this forum understands. */
+async function firstOf(base, queries, key) {
+  let err;
+  for (const q of queries) {
+    try {
+      return await query(base, q, key);
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw err;
+}
+
+/**
+ * Wiki pages. `featured` are the ones the forum's admins mark as core topics,
+ * topped up with the newest pages that have text. `index` maps every wiki page
+ * slug to its name, so the glossary and bill pages can link to a match.
+ */
+async function wiki(origin) {
+  const url = (slug) => `${origin}/tag/${encodeURIComponent(slug)}`;
+  const core = await firstOf(origin, tagQueries('coreTags', 12, TAG_FIELDS), 'tags').catch(() => []);
+  const newest = await firstOf(origin, tagQueries('allPagesByNewest', 12, TAG_FIELDS), 'tags').catch(() => []);
+  const all = await firstOf(origin, tagQueries('allPagesByNewest', 500, 'name slug'), 'tags').catch(() => []);
+  const featured = new Map();
+  for (const t of [...core, ...newest]) {
+    const text = excerpt(t?.description?.plaintextDescription, 140);
+    if (t?.slug && t.name && text && !featured.has(t.slug)) {
+      featured.set(t.slug, { name: String(t.name), url: url(t.slug), excerpt: text, posts: Number(t.postCount) || 0 });
+    }
+  }
+  return {
+    featured: [...featured.values()].slice(0, 6),
+    index: Object.fromEntries([...core, ...all].filter((t) => t?.slug && t.name).map((t) => [String(t.slug), String(t.name)])),
+  };
 }
 
 async function main() {
@@ -79,17 +122,10 @@ async function main() {
   const origin = base.origin;
 
   let results;
-  let lastErr;
-  for (const q of QUERIES) {
-    try {
-      results = await query(origin, q);
-      break;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  if (!results) {
-    console.warn(`forum: could not read ${origin}/graphql (${lastErr?.message}); keeping the last good feed`);
+  try {
+    results = await firstOf(origin, QUERIES, 'posts');
+  } catch (e) {
+    console.warn(`forum: could not read ${origin}/graphql (${e.message}); keeping the last good feed`);
     try {
       await readFile(OUT);
     } catch {
@@ -120,8 +156,11 @@ async function main() {
       };
     });
 
-  await write({ enabled: true, url: origin, view: VIEW, generatedAt: new Date().toISOString(), items });
-  console.log(`forum: ${items.length} discussions from ${origin} (${VIEW})`);
+  const pages = await wiki(origin);
+  await write({ enabled: true, url: origin, view: VIEW, generatedAt: new Date().toISOString(), items, wiki: pages });
+  console.log(
+    `forum: ${items.length} discussions (${VIEW}), ${pages.featured.length} featured wiki pages, ${Object.keys(pages.index).length} wiki pages indexed from ${origin}`,
+  );
 }
 
 main().catch((e) => {

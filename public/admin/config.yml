@@ -1,0 +1,304 @@
+# Website editor (Sveltia CMS) for osaidefense.org/admin.
+# Every save opens a pull request; nothing is public until someone publishes it.
+# Bills and laws are not editable here on purpose: those records change only
+# against an official government source.
+backend:
+  name: github
+  repo: OSAIDefense/www
+  branch: main
+  # Sign in with a GitHub access token until a GitHub App is set up for the
+  # one-click button. See README, "Editing the site".
+  auth_methods: [token]
+
+publish_mode: editorial_workflow
+site_url: https://osaidefense.org
+logo:
+  src: /favicon.svg
+media_folder: public/uploads
+public_folder: /uploads
+# Leave out optional fields that are empty, instead of saving blanks.
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: pages
+    label: Pages
+    files:
+      - name: home
+        label: Front page
+        file: src/content/site/home.json
+        format: json
+        fields:
+          - label: Top of the page
+            name: hero
+            widget: object
+            fields:
+              - { label: Small line above the headline, name: eyebrow, widget: string }
+              - { label: Headline, name: headline, widget: string, hint: The dark part of the headline. }
+              - { label: Headline ending (blue), name: headlineAccent, widget: string }
+              - { label: Introduction, name: lede, widget: text }
+          - label: Three key points under the introduction
+            name: thirtySeconds
+            widget: list
+            min: 3
+            max: 3
+            summary: '{{fields.lead}}'
+            fields:
+              - { label: Bold opening, name: lead, widget: string }
+              - { label: Rest of the sentence, name: text, widget: string }
+          - label: Key messages
+            name: messages
+            widget: object
+            hint: Your own front-page messaging. This section appears near the top once you add at least one message, and is hidden while the list is empty.
+            fields:
+              - { label: Small line above the heading, name: eyebrow, widget: string, required: false }
+              - { label: Heading, name: title, widget: string, required: false }
+              - { label: Introduction, name: lede, widget: text, required: false }
+              - label: Messages
+                name: items
+                label_singular: Message
+                widget: list
+                required: false
+                summary: '{{fields.title}}'
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: body, widget: text }
+                  - { label: Link text, name: linkLabel, widget: string, required: false }
+                  - label: Link address
+                    name: linkUrl
+                    widget: string
+                    required: false
+                    hint: A page on this site, like /join/, or a full https:// address.
+                    pattern: ['^(/([^/].*)?|https://.+)$', 'Start with / for a page on this site, or https:// for another site']
+          - label: Community section
+            name: community
+            widget: object
+            hint: Shown once the forum is connected.
+            fields: &section
+              - { label: Small line above the heading, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+              - { label: Introduction, name: lede, widget: text }
+          - label: Why open AI matters
+            name: why
+            widget: object
+            hint: The four ideas themselves are under "Principles and four ideas".
+            fields:
+              - { label: Small line above the heading, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+          - { label: Who this affects, name: affects, widget: object, fields: *section }
+          - { label: Understand open AI, name: understand, widget: object, fields: *section }
+          - { label: Washington and the states, name: washington, widget: object, fields: *section }
+          - label: Take action
+            name: action
+            widget: object
+            fields:
+              - { label: Small line above the heading, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+              - { label: Introduction, name: lede, widget: text }
+              - label: Steps
+                name: steps
+                widget: list
+                min: 3
+                max: 3
+                summary: '{{fields.title}}'
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: text, widget: text }
+          - { label: Our principles, name: principles, widget: object, fields: *section }
+          - { label: Research, name: research, widget: object, fields: *section }
+          - label: Join
+            name: join
+            widget: object
+            fields:
+              - { label: Small line above the heading, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+              - { label: Introduction, name: lede, widget: text }
+              - { label: Sign-up box heading, name: formTitle, widget: string }
+              - { label: Sign-up box note, name: formNote, widget: text }
+
+      - name: principles
+        label: Principles and four ideas
+        file: src/content/site/principles.json
+        format: json
+        fields:
+          - label: Four ideas (front page and Why Open AI)
+            name: pillars
+            widget: list
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.title}}'
+            fields:
+              - { label: Key, name: key, widget: hidden }
+              - { label: Title, name: title, widget: string }
+              - { label: Short text, name: body, widget: text }
+              - { label: Longer text (Why Open AI page), name: detail, widget: text }
+              - { label: Icon, name: icon, widget: select, options: [price, key, hands, balance] }
+          - label: Policy principles
+            name: principles
+            widget: list
+            summary: '{{fields.title}}'
+            hint: Numbered in this order on the site.
+            fields:
+              - { label: Principle, name: title, widget: string }
+              - { label: Explanation, name: body, widget: text }
+
+      - name: explainers
+        label: Open AI Explained
+        file: src/content/site/explainers.json
+        format: json
+        fields:
+          - label: Questions
+            name: explainers
+            label_singular: Question
+            widget: list
+            summary: '{{fields.q}}'
+            fields:
+              - { label: Question, name: q, widget: string }
+              - { label: Short answer, name: short, widget: text }
+              - label: Full answer
+                name: plain
+                label_singular: Paragraph
+                widget: list
+                min: 1
+                summary: '{{fields.kind}}: {{fields.text}}'
+                fields:
+                  - label: This paragraph is a
+                    name: kind
+                    widget: select
+                    options: [fact, research, argument, prediction, hypothetical, position]
+                    hint: Shown to readers as a label. Facts need a source below.
+                  - { label: Text, name: text, widget: text }
+              - { label: Technical detail, name: technical, widget: text, required: false }
+              - label: Sources
+                name: sources
+                label_singular: Source
+                widget: list
+                required: false
+                summary: '{{fields.label}}'
+                fields: &sourceFields
+                  - { label: Name, name: label, widget: string }
+                  - { label: Address, name: url, widget: string, pattern: ['^https?://.+', 'Use a full web address'] }
+              - label: Link name
+                name: id
+                widget: string
+                hint: Used in web links. Lowercase words joined by hyphens. Changing it breaks existing links.
+                pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and hyphens only']
+
+      - name: stories
+        label: Who This Affects (stories)
+        file: src/content/site/stories.json
+        format: json
+        fields:
+          - label: Stories
+            name: stories
+            label_singular: Story
+            widget: list
+            hint: Illustrative scenarios, always labelled that way on the site. Do not describe real people here.
+            summary: '{{fields.name}}, {{fields.role}}'
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Role, name: role, widget: string }
+              - { label: Sector, name: sector, widget: string }
+              - { label: Their situation, name: setting, widget: text }
+              - label: What they need
+                name: wants
+                widget: list
+                min: 1
+                field: { label: Need, name: need, widget: string }
+              - { label: If AI stays open, name: open, widget: text }
+              - { label: If AI is closed, name: closed, widget: text }
+              - { label: Color, name: accent, widget: color }
+              - label: Picture
+                name: glyph
+                widget: select
+                options: [cart, wrench, utensils, code, book, sprout, gear, cap, pulse]
+              - label: Link name
+                name: slug
+                widget: string
+                hint: Lowercase, no spaces.
+                pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and hyphens only']
+
+  - name: campaigns
+    label: Campaigns
+    label_singular: Campaign
+    folder: src/content/campaigns
+    create: true
+    delete: false
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Short description, name: short, widget: text }
+      - { label: Status, name: status, widget: select, options: [active, upcoming, closed], default: upcoming }
+      - { label: Urgency, name: urgency, widget: select, options: [normal, urgent], default: normal }
+      - { label: Contact which lawmakers, name: audience, widget: select, options: [federal, state, both], default: federal }
+      - label: Related bills
+        name: relatedLegislation
+        widget: list
+        required: false
+        hint: The last part of the bill page's address, for example us-119-s-2938.
+        field: { label: Bill, name: bill, widget: string }
+      - { label: What is happening, name: whatIsHappening, widget: text, hint: Facts only. Say clearly if a bill has not become law. }
+      - { label: Why it matters, name: whyItMatters, widget: text }
+      - { label: What OSAI Defense believes, name: whatWeBelieve, widget: text }
+      - { label: What we are asking people to do, name: theAsk, widget: text }
+      - label: Talking points
+        name: talkingPoints
+        widget: list
+        field: { label: Point, name: point, widget: text }
+      - { label: Phone script, name: phoneScript, widget: text }
+      - { label: Email subject, name: emailSubject, widget: string }
+      - { label: Email text, name: emailBody, widget: text }
+      - { label: Share text, name: shareText, widget: text }
+      - { label: Last updated, name: updated, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - &review
+        label: Editorial review
+        name: review
+        widget: object
+        fields:
+          - label: Review status
+            name: status
+            widget: select
+            options: [{ label: Draft (shows a Draft label), value: draft }, { label: Approved, value: approved }]
+            default: draft
+          - { label: Reviewed by, name: reviewedBy, widget: string, required: false }
+          - { label: Review date, name: reviewedAt, widget: string, required: false, hint: 'For example 2026-12-31' }
+
+  - name: research
+    label: Research and insights
+    label_singular: Article
+    folder: src/content/research
+    create: true
+    delete: false
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: dek, widget: text }
+      - label: Type
+        name: kind
+        widget: select
+        options: [Policy Brief, Legislative Analysis, Research Report, Testimony, Regulatory Filing, Industry Development, Commentary, Open Letter, Coalition Announcement, Explainer]
+      - { label: Author, name: author, widget: string }
+      - { label: Author role, name: authorRole, widget: string, required: false }
+      - { label: Published, name: published, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: Updated, name: updated, widget: datetime, format: YYYY-MM-DD, time_format: false, required: false }
+      - label: Topics
+        name: topics
+        widget: select
+        multiple: true
+        required: false
+        options: [open-weights, open-source, licensing, frontier-safety, disclosure, liability, compute, state-regulation, preemption, procurement, competition]
+      - label: Citations
+        name: citations
+        label_singular: Citation
+        widget: list
+        required: false
+        summary: '{{fields.label}}'
+        fields: *sourceFields
+      - *review
+      - { label: Article, name: body, widget: markdown }

@@ -10,22 +10,10 @@ relatedLegislation:
   - us-119-hr-5388
   - us-119-s-2938
   - us-eo-14365
-whatIsHappening: >-
-  Congress has several AI bills before it in the 119th Congress. They cover frontier-model safety evaluations, AI liability, a national
-  framework that would override some state AI laws, and open-source AI. An executive order issued in December 2025 also directs federal
-  action on state AI laws. None of these bills has become law. Each is linked on our policy tracker with its official status.
-whyItMatters: >-
-  The rules Congress writes now will decide whether a small business, a university lab or an independent developer can download, run
-  and build on capable AI models, or whether that capability is reserved for the few companies that can afford heavy compliance
-  regimes. Definitions matter: a single sentence about what counts as "deploying" or "distributing" a model can decide whether
-  publishing open weights is treated like selling a product.
-whatWeBelieve: >-
-  Any national AI framework should protect the right to develop and publish open-weight models and open-source software, focus
-  obligations on harmful conduct and high-risk uses rather than on sharing models, and scale compliance duties to real risk and to the
-  resources of the people who must meet them.
-theAsk: >-
-  Call or write your U.S. representative and both senators. Ask them to make sure that any federal AI legislation protects open-weight
-  models and open-source developers, and does not impose licensing or pre-approval requirements on publishing models.
+whatIsHappening: Congress has several AI bills before it in the 119th Congress. They cover frontier-model safety evaluations, AI liability, a national framework that would override some state AI laws, and open-source AI. An executive order issued in December 2025 also directs federal action on state AI laws. None of these bills has become law. Each is linked on our policy tracker with its official status.
+whyItMatters: 'The rules Congress writes now will decide whether a small business, a university lab or an independent developer can download, run and build on capable AI models, or whether that capability is reserved for the few companies that can afford heavy compliance regimes. Definitions matter: a single sentence about what counts as "deploying" or "distributing" a model can decide whether publishing open weights is treated like selling a product.'
+whatWeBelieve: Any national AI framework should protect the right to develop and publish open-weight models and open-source software, focus obligations on harmful conduct and high-risk uses rather than on sharing models, and scale compliance duties to real risk and to the resources of the people who must meet them.
+theAsk: Call or write your U.S. representative and both senators. Ask them to make sure that any federal AI legislation protects open-weight models and open-source developers, and does not impose licensing or pre-approval requirements on publishing models.
 talkingPoints:
   - I am a constituent, and I care about keeping AI open, affordable and competitive.
   - Open-weight models give small businesses, schools, hospitals and startups alternatives to a few large providers.

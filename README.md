@@ -23,6 +23,28 @@ The other data steps are optional locally. Every page that uses them shows a not
 
 Generated data is written to `public/data/` and is not committed.
 
+## Editing the site
+
+Most of the text on the site can be changed in the browser at [osaidefense.org/admin](https://osaidefense.org/admin/), with no code:
+
+- **Pages:** the front page (including the "Key messages" block), principles, Open AI Explained and the Who This Affects stories
+- **Campaigns** and **Research and insights** articles
+
+Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.
+
+**Signing in.** You need a GitHub account with write access to this repository. Choose "Sign In Using Access Token" and follow the link to create a token. A fine-grained token limited to this repository needs **Contents** and **Pull requests**, both read and write. Give it an expiry date, and never share it.
+
+**Not editable there, on purpose:** bills, laws and executive actions (`src/content/legislation`). Those records change only against an official government source.
+
+The editor is [Sveltia CMS](https://github.com/sveltia/sveltia-cms) (MIT). Its version is pinned in `package.json`, and `scripts/copy-editor.mjs` copies it into `public/admin` at build time so all of its code is served from this site. The forms are defined in `public/admin/config.yml`, and the rules for page text in `src/lib/site-content.ts`.
+
+## Community forum and wiki
+
+The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the same thing. With `PUBLIC_FORUM_URL` set, the site shows its hottest threads and core wiki pages, and links:
+
+- a **glossary term** to the wiki page with the same slug (`open-weight`, `preemption`)
+- a **bill page** to the wiki page named for the bill: `ca-sb-53` for a state bill, `s-2938` or `hr-10152` for a federal one
+
 ## How content works
 
 - **Reviewed tracker:** `src/content/legislation/*.json`. Each record must cite at least one official source and carries a `verifiedAt` date. Analysis and recommended actions appear only once `review.status` is `approved`.

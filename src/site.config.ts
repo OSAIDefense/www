@@ -91,7 +91,18 @@ export const nav: NavItem[] = [
       { label: 'Press Kit', href: '/resources/press/', blurb: 'For journalists and partners' },
     ],
   },
-  ...(site.forumUrl ? [{ label: 'Community', href: site.forumUrl }] : []),
+  ...(site.forumUrl
+    ? [
+        {
+          label: 'Community',
+          href: site.forumUrl,
+          children: [
+            { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
+            { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
+          ],
+        },
+      ]
+    : []),
   {
     label: 'About',
     href: '/about/',

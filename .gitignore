@@ -6,3 +6,5 @@ dist/
 .DS_Store
 .wrangler/
 public/data/
+public/admin/sveltia-cms.js
+public/admin/chunks/

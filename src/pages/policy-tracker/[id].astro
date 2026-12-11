@@ -14,6 +14,7 @@ import {
   statusGroup,
   isPublishable,
 } from '../../lib/legislation';
+import { wikiPage } from '../../lib/forum';
 
 export async function getStaticPaths() {
   const items = await getCollection('legislation');
@@ -27,6 +28,9 @@ const group = statusGroup(d.status);
 const juris = jurisdictionLabel(d.jurisdiction);
 const analysis = d.analysis && isPublishable(d.analysis.review) ? d.analysis : null;
 const action = d.recommendedAction && isPublishable(d.recommendedAction.review) ? d.recommendedAction : null;
+// The community's page for this bill, if one exists: ca-sb-53 for a state bill, s-2938 or hr-10152 for a federal one.
+const num = d.number.toLowerCase().replace(/\./g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const community = wikiPage(d.jurisdiction === 'federal' ? num : `${d.jurisdiction.toLowerCase()}-${num}`, entry.id);
 const isBill = d.type === 'bill';
 const stepIndex = STATUS_STEPS.indexOf(d.status);
 const reachedIdx =
@@ -227,6 +231,13 @@ const ld = {
           <p class="verified">Last verified against the official record: <strong>{formatDate(d.verifiedAt)}</strong></p>
         </div>
 
+        {
+          community && (
+            <a class="btn btn--ghost side-btn" href={community.url} data-track="bill_forum">
+              Discuss {d.number} with the community
+            </a>
+          )
+        }
         <a class="btn btn--ghost side-btn" href="/take-action/find-your-representatives/">Contact your lawmakers</a>
       </aside>
     </div>

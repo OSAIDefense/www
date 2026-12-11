@@ -1,0 +1,33 @@
+name: Check
+
+# Runs on every proposed change, including drafts saved in the /admin editor,
+# so a problem shows up before anyone publishes it.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: No em dashes in articles and campaigns
+        run: |
+          if grep -rnP '\x{2014}' src/content/research src/content/campaigns; then
+            echo "::error::Replace the em dashes listed above with a comma, colon or period."
+            exit 1
+          fi
+      - run: npx astro check
+      - run: npm run build

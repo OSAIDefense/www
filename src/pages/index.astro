@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ForumPanel from '../components/ForumPanel.astro';
-import forum from '../data/forum.json';
+import { threads } from '../lib/forum';
 import OpennessSpectrum from '../components/OpennessSpectrum.astro';
 import EcosystemVisual from '../components/react/EcosystemVisual';
 import StoryExplorer from '../components/react/StoryExplorer';
@@ -16,6 +16,7 @@ import { explainers } from '../data/explainers';
 import { getTrackerItems, latestVerified } from '../lib/tracker-data';
 import { formatDate, isPublishable } from '../lib/legislation';
 import { site } from '../site.config';
+import { home as t } from '../lib/site-content';
 
 const tracker = await getTrackerItems();
 const verified = latestVerified(tracker);
@@ -25,8 +26,7 @@ const research = (await getCollection('research'))
   .slice(0, 3);
 const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
 const quickQs = explainers.slice(0, 6);
-type Thread = { title: string; url: string; comments: number };
-const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
+const hot = threads.slice(0, 3);
 ---
 
 <Base>
@@ -34,13 +34,9 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
   <section class="hero">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow">Open AI. Open markets. Open future.</p>
-        <h1>AI Shouldn’t Belong to <em>Just a Few.</em></h1>
-        <p class="hero__lede">
-          Artificial intelligence is becoming one of the most important technologies in human history. Who controls it will shape the
-          economy, opportunity, innovation, and everyday life for generations. OSAI Defense works to keep AI open, affordable,
-          competitive, and accessible to everyone.
-        </p>
+        <p class="eyebrow">{t.hero.eyebrow}</p>
+        <h1>{t.hero.headline} <em>{t.hero.headlineAccent}</em></h1>
+        <p class="hero__lede">{t.hero.lede}</p>
         {
           site.forumUrl ? (
             <>
@@ -56,11 +52,11 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
                     <span class="hero__live" aria-hidden="true" /> Hot on the forum
                   </p>
                   <ol class="hero__now-list" role="list">
-                    {hot.map((t) => (
+                    {hot.map((h) => (
                       <li>
-                        <a href={t.url} data-track="hero_forum_thread">
-                          <span class="hero__now-t">{t.title}</span>
-                          <span class="hero__now-c">{t.comments === 1 ? '1 reply' : `${t.comments} replies`}</span>
+                        <a href={h.url} data-track="hero_forum_thread">
+                          <span class="hero__now-t">{h.title}</span>
+                          <span class="hero__now-c">{h.comments === 1 ? '1 reply' : `${h.comments} replies`}</span>
                         </a>
                       </li>
                     ))}
@@ -83,37 +79,66 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
 
     <div class="container">
       <ol class="thirty" aria-label="The issue in thirty seconds">
-        <li>
-          <span class="thirty__n">1</span>
-          <p><strong>AI is becoming basic infrastructure,</strong> like electricity or the internet, for nearly every job and business.</p>
-        </li>
-        <li>
-          <span class="thirty__n">2</span>
-          <p><strong>If a few companies control it,</strong> they set the prices, the rules and who gets to compete.</p>
-        </li>
-        <li>
-          <span class="thirty__n">3</span>
-          <p><strong>Open AI models keep the door open</strong> for small businesses, developers, schools and everyone else.</p>
-        </li>
+        {
+          t.thirtySeconds.map((x, i) => (
+            <li>
+              <span class="thirty__n">{i + 1}</span>
+              <p>
+                <strong>{x.lead}</strong> {x.text}
+              </p>
+            </li>
+          ))
+        }
       </ol>
     </div>
   </section>
+
+  <!-- ============ KEY MESSAGES (written in the editor; hidden while empty) ============ -->
+  {
+    t.messages.items.length > 0 && (
+      <section class="section section--paper" aria-label={t.messages.title || t.messages.eyebrow || 'Key messages'}>
+        <div class="container">
+          {(t.messages.eyebrow || t.messages.title || t.messages.lede) && (
+            <div class="sec-head">
+              {t.messages.eyebrow && <p class="eyebrow">{t.messages.eyebrow}</p>}
+              {t.messages.title && <h2>{t.messages.title}</h2>}
+              {t.messages.lede && <p class="lede">{t.messages.lede}</p>}
+            </div>
+          )}
+          <ul class="msgs" role="list">
+            {t.messages.items.map((m) => (
+              <li class="msg">
+                <h3>{m.title}</h3>
+                <p>{m.body}</p>
+                {m.linkUrl && (
+                  <a class="link-arrow" href={m.linkUrl}>
+                    {m.linkLabel || 'Learn more'}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   <!-- ============ COMMUNITY (front and center) ============ -->
   <ForumPanel
     offset={3}
     tone="ivory2"
-    eyebrow="The community"
-    title="The debate over open AI is happening here."
-    lede="Thousands of builders, researchers, small business owners and citizens are working through AI policy together on the OSAI Defense forum. Read what they’re arguing about, then add your voice."
+    eyebrow={t.community.eyebrow}
+    title={t.community.title}
+    lede={t.community.lede}
+    wiki
   />
 
   <!-- ============ WHY OPEN AI MATTERS ============ -->
   <section class="section section--paper" aria-labelledby="why-h">
     <div class="container">
       <div class="sec-head">
-        <p class="eyebrow">Why open AI matters</p>
-        <h2 id="why-h">Four ideas at the heart of a free AI economy.</h2>
+        <p class="eyebrow">{t.why.eyebrow}</p>
+          <h2 id="why-h">{t.why.title}</h2>
       </div>
       <div class="pillars">
         {
@@ -137,13 +162,10 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
     <div class="container">
       <div class="sec-head sec-head--split">
         <div>
-          <p class="eyebrow">This affects more than Silicon Valley</p>
-          <h2 id="affects-h">The future of AI is the future of Main Street.</h2>
+          <p class="eyebrow">{t.affects.eyebrow}</p>
+          <h2 id="affects-h">{t.affects.title}</h2>
         </div>
-        <p class="lede">
-          Policy fights over “model weights” sound abstract. Their consequences are not. Here is how the same choice plays out for people
-          who will never read a line of code.
-        </p>
+        <p class="lede">{t.affects.lede}</p>
       </div>
       <StoryExplorer client:visible stories={stories} limit={3} />
       <div class="sec-more sec-more--row">
@@ -158,13 +180,10 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
     <div class="container">
       <div class="sec-head sec-head--split">
         <div>
-          <p class="eyebrow">Understand open AI</p>
-          <h2 id="understand-h">No jargon required.</h2>
+          <p class="eyebrow">{t.understand.eyebrow}</p>
+          <h2 id="understand-h">{t.understand.title}</h2>
         </div>
-        <p class="lede">
-          “Open weights,” “open source,” “inference.” Here is what the words mean, why the differences matter, and where the real debates
-          are.
-        </p>
+        <p class="lede">{t.understand.lede}</p>
       </div>
       <OpennessSpectrum />
       <ul class="qgrid" role="list">
@@ -179,7 +198,7 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
           ))
         }
       </ul>
-      <p class="sec-more"><a class="link-arrow" href="/open-ai-explained/">All ten questions, answered</a></p>
+      <p class="sec-more"><a class="link-arrow" href="/open-ai-explained/">All {explainers.length} questions, answered</a></p>
     </div>
   </section>
 
@@ -188,14 +207,11 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
     <div class="container">
       <div class="sec-head sec-head--split">
         <div>
-          <p class="eyebrow">What’s happening in Washington and the states</p>
-          <h2 id="dc-h">The decisions being made today will shape who controls AI tomorrow.</h2>
+          <p class="eyebrow">{t.washington.eyebrow}</p>
+          <h2 id="dc-h">{t.washington.title}</h2>
         </div>
         <div>
-          <p class="lede">
-            We track federal and state legislation and executive action on open models, licensing, liability, preemption, compute and
-            competition, sourced to the official record.
-          </p>
+          <p class="lede">{t.washington.lede}</p>
           {
             verified && (
               <p class="dc__verified">
@@ -231,38 +247,25 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
   <section class="section section--paper" aria-labelledby="act-h">
     <div class="container act">
       <div>
-        <p class="eyebrow">Take action</p>
-        <h2 id="act-h">Your voice matters. Make it heard.</h2>
-        <p class="lede">
-          Congressional offices count calls and emails from constituents. A short, specific message from someone who lives in their
-          district is one of the most effective things you can do.
-        </p>
+        <p class="eyebrow">{t.action.eyebrow}</p>
+          <h2 id="act-h">{t.action.title}</h2>
+        <p class="lede">{t.action.lede}</p>
         <a class="btn" href="/take-action/find-your-representatives/" data-track="home_find_reps">
           <Icon name="pin" size={18} /> Find your representatives
         </a>
       </div>
       <ol class="steps" role="list">
-        <li class="reveal">
-          <span class="steps__n">1</span>
-          <div>
-            <h3>Find your lawmakers</h3>
-            <p>Enter your ZIP code to see your U.S. representative, both senators and your state legislative districts, from official directories.</p>
-          </div>
-        </li>
-        <li class="reveal">
-          <span class="steps__n">2</span>
-          <div>
-            <h3>Learn what is at stake</h3>
-            <p>Every campaign explains the legislation in plain English, what it would do, and where OSAI Defense stands and why.</p>
-          </div>
-        </li>
-        <li class="reveal">
-          <span class="steps__n">3</span>
-          <div>
-            <h3>Call, write, share</h3>
-            <p>Use our phone scripts and email language, then share the campaign with friends and colleagues.</p>
-          </div>
-        </li>
+        {
+          t.action.steps.map((x, i) => (
+            <li class="reveal">
+              <span class="steps__n">{i + 1}</span>
+              <div>
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+              </div>
+            </li>
+          ))
+        }
       </ol>
     </div>
     {
@@ -287,12 +290,9 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
   <section class="section principles" aria-labelledby="pr-h">
     <div class="container principles__grid">
       <div class="principles__intro">
-        <p class="eyebrow">Our principles</p>
-        <h2 id="pr-h">What we stand for.</h2>
-        <p class="lede">
-          We are not anti-AI, anti-business, or against every regulation. We are pro-innovation, pro-competition, pro-access,
-          pro-transparency, and pro-American technological leadership.
-        </p>
+        <p class="eyebrow">{t.principles.eyebrow}</p>
+          <h2 id="pr-h">{t.principles.title}</h2>
+        <p class="lede">{t.principles.lede}</p>
         <a class="link-arrow" href="/principles/">Read our full policy framework</a>
       </div>
       <ol class="plist" role="list">
@@ -315,10 +315,10 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
         <div class="container">
           <div class="sec-head sec-head--split">
             <div>
-              <p class="eyebrow">Research &amp; policy</p>
-              <h2 id="rs-h">Serious analysis for a serious debate.</h2>
+              <p class="eyebrow">{t.research.eyebrow}</p>
+          <h2 id="rs-h">{t.research.title}</h2>
             </div>
-            <p class="lede">Policy briefs, legislative analysis and commentary, with citations you can check.</p>
+            <p class="lede">{t.research.lede}</p>
           </div>
           <div class="grid grid--3">
             {research.map((r) => (
@@ -347,9 +347,9 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
   <section class="section join" aria-labelledby="join-h">
     <div class="container join__grid">
       <div>
-        <p class="eyebrow">Join the movement</p>
-        <h2 id="join-h">AI is too important to be controlled by too few.</h2>
-        <p class="lede">Keep AI open. Keep innovation competitive. Keep the future accessible.</p>
+        <p class="eyebrow">{t.join.eyebrow}</p>
+          <h2 id="join-h">{t.join.title}</h2>
+        <p class="lede">{t.join.lede}</p>
         <ul class="join__links" role="list">
           <li><a href="/join/#supporter">Become a supporter</a></li>
           <li><a href="/join/#coalition">Join the coalition</a></li>
@@ -359,8 +359,8 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
         </ul>
       </div>
       <div class="card join__form">
-        <h3>Sign up for policy updates</h3>
-        <p class="muted small">Plain-English alerts when legislation affecting open AI moves, and what you can do about it.</p>
+        <h3>{t.join.formTitle}</h3>
+        <p class="muted small">{t.join.formNote}</p>
         <SignupForm client:visible source="home" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
       </div>
     </div>
@@ -413,6 +413,25 @@ const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
   /* Long one-line thread titles must never widen the hero column. */
   .hero__copy {
     min-width: 0;
+  }
+  .msgs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.75rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .msg {
+    border-top: 3px solid var(--blue);
+    padding-top: 1.1rem;
+  }
+  .msg h3 {
+    margin-bottom: 0.5rem;
+  }
+  .msg p {
+    color: var(--ink-2);
+    white-space: pre-line;
   }
   .hero__now {
     margin-top: 1.5rem;
