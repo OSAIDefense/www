@@ -1,0 +1,716 @@
+{
+  "AK": {
+    "lobbying": {
+      "agency": "Alaska Public Offices Commission",
+      "name": "APOC Online Reports: Lobbying",
+      "url": "https://aws.state.ak.us/ApocReports/Lobbying/"
+    },
+    "campaignFinance": {
+      "agency": "Alaska Public Offices Commission",
+      "name": "APOC Online Reports: Campaign Disclosure",
+      "url": "https://aws.state.ak.us/ApocReports/CampaignDisclosure/"
+    },
+    "notes": "aws.state.ak.us intermittently returns 403 to rapid automated requests; both URLs returned 200 on retry.",
+    "botBlocked": false
+  },
+  "AL": {
+    "lobbying": {
+      "agency": "Alabama Ethics Commission",
+      "name": "Lobbyist registrations and quarterly filings",
+      "url": "https://ethics.alabama.gov/lobbyists.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Alabama Secretary of State",
+      "name": "FCPA Campaign Finance Reporting System public search",
+      "url": "https://fcpa.alabamavotes.gov/page.request.do?page=page.acfPublicSearchTheFcpaReportingSystemDatabase"
+    },
+    "notes": "Lobbying page links to the Ethics Commission's search of registrations and quarterly filings (ethics.alabama.gov/transparency.aspx). ethics.alabama.gov intermittently drops automated connections; returned 200 on retry.",
+    "botBlocked": false
+  },
+  "AR": {
+    "lobbying": {
+      "agency": "Arkansas Secretary of State",
+      "name": "Registered PACs and Lobbyists (links to current PAC and lobbyist reports search)",
+      "url": "https://www.sos.arkansas.gov/elections/financial-disclosure/registered-lobbyists-political-action-committees"
+    },
+    "campaignFinance": {
+      "agency": "Arkansas Secretary of State",
+      "name": "Financial Disclosure (links to Online Financial Disclosure System and archived report search)",
+      "url": "https://www.sos.arkansas.gov/elections/financial-disclosure"
+    },
+    "notes": "Both pages link to the SOS Online Financial Disclosure System at ethics-disclosures.sos.arkansas.gov (a JavaScript app) and to the archived report search.",
+    "botBlocked": false
+  },
+  "AZ": {
+    "lobbying": {
+      "agency": "Arizona Secretary of State",
+      "name": "Lobbying (links to lobbyist search)",
+      "url": "https://azsos.gov/elections/lobbying"
+    },
+    "campaignFinance": {
+      "agency": "Arizona Secretary of State",
+      "name": "See The Money",
+      "url": "https://seethemoney.az.gov/"
+    },
+    "notes": "azsos.gov returns a Cloudflare bot challenge to automated checks; lobbying URL confirmed via web search as the official SOS lobbying page, which links to the lobbyist search (apps.azsos.gov). lobbying.az.gov is the filing portal, not a search.",
+    "botBlocked": true
+  },
+  "CA": {
+    "lobbying": {
+      "agency": "California Secretary of State",
+      "name": "Cal-Access: Lobbying Activity",
+      "url": "https://cal-access.sos.ca.gov/Lobbying/"
+    },
+    "campaignFinance": {
+      "agency": "California Secretary of State",
+      "name": "Cal-Access: Campaign Finance",
+      "url": "https://cal-access.sos.ca.gov/Campaign/"
+    },
+    "notes": "cal-access.sos.ca.gov is behind an Incapsula bot challenge; both URLs are linked from https://www.sos.ca.gov/campaign-lobbying (verified). SOS says Cal-Access will be replaced by CARS, target go-live 2027-02-16, after which these URLs may change. Power Search: https://powersearch.sos.ca.gov/quick-search.php",
+    "botBlocked": true
+  },
+  "CO": {
+    "lobbying": {
+      "agency": "Colorado Secretary of State",
+      "name": "Online Lobbyist System",
+      "url": "https://www.sos.state.co.us/lobby/Home.do"
+    },
+    "campaignFinance": {
+      "agency": "Colorado Secretary of State",
+      "name": "TRACER",
+      "url": "https://tracer.sos.colorado.gov/PublicSite/homepage.aspx"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "CT": {
+    "lobbying": {
+      "agency": "Connecticut Office of State Ethics",
+      "name": "Lobbyist public reports dashboard",
+      "url": "https://www.oseapps.ct.gov/NewLobbyist/PublicReports/PublicDashboard.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Connecticut State Elections Enforcement Commission",
+      "name": "eCRIS search",
+      "url": "https://seec.ct.gov/Portal/eCRIS/eCrisSearch"
+    },
+    "notes": "Lobbying URL is linked from https://portal.ct.gov/ethics as 'Search Lobbyist Reports and Information'.",
+    "botBlocked": false
+  },
+  "DC": {
+    "lobbying": {
+      "agency": "DC Board of Ethics and Government Accountability",
+      "name": "Lobbyist Registration & Reporting Search",
+      "url": "https://efiler.bega.dc.gov/LRRSearch"
+    },
+    "campaignFinance": {
+      "agency": "DC Office of Campaign Finance",
+      "name": "Registrant Disclosure Search",
+      "url": "https://efiling.ocf.dc.gov/Disclosure"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "DE": {
+    "lobbying": {
+      "agency": "Delaware Public Integrity Commission",
+      "name": "Lobbying (links to Public Integrity Reporting System)",
+      "url": "https://depic.delaware.gov/lobbying/"
+    },
+    "campaignFinance": {
+      "agency": "Delaware Department of Elections",
+      "name": "Campaign Finance Reporting System (CFRS)",
+      "url": "https://cfrs.elections.delaware.gov/"
+    },
+    "notes": "Lobbying page links to PIRS (https://pirs.delaware.gov/) for current lobbyists and lobby reports. Its older egov.delaware.gov/lobs search link did not resolve.",
+    "botBlocked": false
+  },
+  "FL": {
+    "lobbying": {
+      "agency": "Florida Legislature, Lobbyist Registration Office",
+      "name": "Florida Lobbyist Registration and Compensation: Lobbyist Search",
+      "url": "https://www.floridalobbyist.gov/LobbyistInformation/LobbyistSearch"
+    },
+    "campaignFinance": {
+      "agency": "Florida Department of State, Division of Elections",
+      "name": "Campaign Finance Database",
+      "url": "https://dos.fl.gov/elections/candidates-committees/campaign-finance/campaign-finance-database/"
+    },
+    "notes": "floridalobbyist.gov covers legislative and executive branch lobbyists and compensation reports. The CF database page links to the contribution/expenditure searches at dos.elections.myflorida.com, which return 403 to automated checks.",
+    "botBlocked": false
+  },
+  "GA": {
+    "lobbying": {
+      "agency": "Georgia State Ethics Commission",
+      "name": "Lobbyist Reports Search",
+      "url": "https://media.ethics.ga.gov/search/Lobbyist/Lobbyist_ByName.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Georgia State Ethics Commission",
+      "name": "Records Search (legacy, EFile and PeachFile systems)",
+      "url": "https://ethics.ga.gov/records-search-all/"
+    },
+    "notes": "Commission formerly named the Georgia Government Transparency and Campaign Finance Commission. Lobbyist reporting moved to the PeachFile system for 2026 onward (https://peachfile.ethics.ga.gov); the lobbyist search above is the older system and may not show 2026+ filings. Records Search page lists the 2005-2021, 2022-2025 and 2026+ systems.",
+    "botBlocked": false
+  },
+  "HI": {
+    "lobbying": {
+      "agency": "Hawaii State Ethics Commission",
+      "name": "Public Data (lobbyist registrations and expenditure reports)",
+      "url": "https://ethics.hawaii.gov/publicdata/"
+    },
+    "campaignFinance": {
+      "agency": "Hawaii Campaign Spending Commission",
+      "name": "Campaign Spending Commission (links to searchable data and reports)",
+      "url": "https://ags.hawaii.gov/campaign/"
+    },
+    "notes": "Ethics Commission page lists lobbyist registrations and lobbying expenditure reports as public records and links to its Public Records portal (https://hawaiiethics.my.site.com/public/s/); could not confirm a dedicated public lobbying search tool.",
+    "botBlocked": false
+  },
+  "IA": {
+    "lobbying": {
+      "agency": "Iowa Legislature",
+      "name": "Lobbyist Reports (legislative branch)",
+      "url": "https://www.legis.iowa.gov/lobbyist"
+    },
+    "campaignFinance": {
+      "agency": "Iowa Ethics and Campaign Disclosure Board",
+      "name": "Web Reporting System: Search Campaign Finance Data",
+      "url": "https://webapp.iecdb.iowa.gov/publicReports/searchable-database"
+    },
+    "notes": "Executive branch lobbyists register with the Iowa Ethics and Campaign Disclosure Board (https://ethics.iowa.gov/). CF search is a JavaScript app linked from ethics.iowa.gov.",
+    "botBlocked": false
+  },
+  "ID": {
+    "lobbying": {
+      "agency": "Idaho Secretary of State",
+      "name": "Sunshine: Search Lobbyist Reports",
+      "url": "https://sunshine.voteidaho.gov/public/lobbyistmodule/report"
+    },
+    "campaignFinance": {
+      "agency": "Idaho Secretary of State",
+      "name": "Sunshine: Search Campaign Finance",
+      "url": "https://sunshine.voteidaho.gov/public/cf/contribution"
+    },
+    "notes": "Both linked from https://sos.idaho.gov/election-information/ and https://sos.idaho.gov/lobbyist-information/. Sunshine is a JavaScript app.",
+    "botBlocked": false
+  },
+  "IL": {
+    "lobbying": {
+      "agency": "Illinois Secretary of State",
+      "name": "Lobbying Information Search (Illinois.gov service page linking to SOS search)",
+      "url": "https://www.illinois.gov/services/service.lobbying-information.html"
+    },
+    "campaignFinance": {
+      "agency": "Illinois State Board of Elections",
+      "name": "Campaign Disclosure",
+      "url": "https://www.elections.il.gov/CampaignDisclosure.aspx?MID=rfZ%2buidMSDY%3d"
+    },
+    "notes": "ilsos.gov / cyberdriveillinois.com reset connections from automated checks, so the official Illinois.gov service page (verified) is used; it links to the SOS lobbyist search.",
+    "botBlocked": false
+  },
+  "IN": {
+    "lobbying": {
+      "agency": "Indiana Lobby Registration Commission",
+      "name": "Lobbyist public search",
+      "url": "https://secure.in.gov/apps/ilrc/lobbyist/public"
+    },
+    "campaignFinance": {
+      "agency": "Indiana Election Division",
+      "name": "Indiana Campaign Finance",
+      "url": "https://campaignfinance.in.gov/PublicSite/Homepage.aspx"
+    },
+    "notes": "Lobbyist search is a JavaScript app linked from https://www.in.gov/ilrc/; expenditure data also at https://www.in.gov/ilrc/lobbying-data",
+    "botBlocked": false
+  },
+  "KS": {
+    "lobbying": {
+      "agency": "Kansas Secretary of State",
+      "name": "Lobbyist Directory",
+      "url": "https://sos.ks.gov/lobbyist/lobbyist-directory.html"
+    },
+    "campaignFinance": {
+      "agency": "Kansas Public Disclosure Commission",
+      "name": "View Submitted Forms & Reports",
+      "url": "https://kpdc.kansas.gov/campaign-finance/view-submitted-forms-and-reports/"
+    },
+    "notes": "Lobbyists register with the SOS; the Kansas Public Disclosure Commission (formerly Governmental Ethics Commission) administers lobbying law: https://kpdc.kansas.gov/lobbying/",
+    "botBlocked": false
+  },
+  "KY": {
+    "lobbying": {
+      "agency": "Kentucky Legislative Ethics Commission",
+      "name": "Employers and Legislative Agents (Lobbyists) reports",
+      "url": "https://klec.ky.gov/Reports/Pages/Employers-and-Legislative-Agents.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Kentucky Registry of Election Finance",
+      "name": "Search Election Finance Statements",
+      "url": "https://secure.kentucky.gov/kref/publicsearch/CandidateSearch"
+    },
+    "notes": "Covers legislative lobbyists; executive agency lobbyists register with the Executive Branch Ethics Commission.",
+    "botBlocked": false
+  },
+  "LA": {
+    "lobbying": {
+      "agency": "Louisiana Board of Ethics",
+      "name": "Lobbyist Data Search",
+      "url": "https://www.ethics.la.gov/LobbyistData/"
+    },
+    "campaignFinance": {
+      "agency": "Louisiana Board of Ethics",
+      "name": "Campaign Finance Portal",
+      "url": "https://www.ethics.la.gov/CampaignFinanceSearch/"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "MA": {
+    "lobbying": {
+      "agency": "Massachusetts Secretary of the Commonwealth, Lobbyist Division",
+      "name": "Lobbyist Public Search",
+      "url": "https://www.sec.state.ma.us/LobbyistPublicSearch/"
+    },
+    "campaignFinance": {
+      "agency": "Massachusetts Office of Campaign and Political Finance",
+      "name": "OCPF",
+      "url": "https://www.ocpf.us/"
+    },
+    "notes": "sec.state.ma.us blocks automated checks; lobbying URL confirmed via web search. ocpf.us is OCPF's own site (JavaScript app).",
+    "botBlocked": true
+  },
+  "MD": {
+    "lobbying": {
+      "agency": "Maryland State Ethics Commission",
+      "name": "Maryland Lobbyist Registrations",
+      "url": "https://lobby-ethics.maryland.gov/"
+    },
+    "campaignFinance": {
+      "agency": "Maryland State Board of Elections",
+      "name": "MD CRIS campaign finance",
+      "url": "https://campaignfinance.maryland.gov/"
+    },
+    "notes": "CF site is a JavaScript app linked from https://elections.maryland.gov/campaign_finance/index.html.",
+    "botBlocked": false
+  },
+  "ME": {
+    "lobbying": {
+      "agency": "Maine Commission on Governmental Ethics and Election Practices",
+      "name": "Maine Lobbying Disclosure",
+      "url": "https://mainelobbying.com/"
+    },
+    "campaignFinance": {
+      "agency": "Maine Commission on Governmental Ethics and Election Practices",
+      "name": "Maine Campaign Finance Disclosure",
+      "url": "https://www.mainecampaignfinancedisclosure.com/"
+    },
+    "notes": "Both are vendor-hosted (.com) sites linked from the Commission's official site https://www.maine.gov/ethics/ ('Trusted Partner Link'). The campaign finance site is behind a Cloudflare bot challenge.",
+    "botBlocked": true
+  },
+  "MI": {
+    "lobbying": {
+      "agency": "Michigan Department of State, Bureau of Elections",
+      "name": "Lobby disclosure (links to Lobby Search Engine)",
+      "url": "https://www.michigan.gov/sos/elections/disclosure/lobby"
+    },
+    "campaignFinance": {
+      "agency": "Michigan Department of State, Bureau of Elections",
+      "name": "Campaign finance disclosure (links to committee, contribution and expenditure searches)",
+      "url": "https://www.michigan.gov/sos/elections/disclosure/cfr"
+    },
+    "notes": "Search tools are vendor-hosted at mi-boe.entellitrak.com and linked from these michigan.gov pages.",
+    "botBlocked": false
+  },
+  "MN": {
+    "lobbying": {
+      "agency": "Minnesota Campaign Finance Board",
+      "name": "Lobbying data viewer",
+      "url": "https://cfb.mn.gov/reports-and-data/viewers/lobbying/"
+    },
+    "campaignFinance": {
+      "agency": "Minnesota Campaign Finance Board",
+      "name": "Campaign finance data viewer: candidates",
+      "url": "https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "MO": {
+    "lobbying": {
+      "agency": "Missouri Ethics Commission",
+      "name": "Lobbying searches",
+      "url": "https://mec.mo.gov/MEC/Lobbying/Searches.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Missouri Ethics Commission",
+      "name": "Campaign finance searches",
+      "url": "https://mec.mo.gov/MEC/Campaign_Finance/Searches.aspx"
+    },
+    "notes": "mec.mo.gov is behind an Incapsula bot challenge; both URLs confirmed via web search.",
+    "botBlocked": true
+  },
+  "MS": {
+    "lobbying": {
+      "agency": "Mississippi Secretary of State",
+      "name": "Lobbying (links to Lobbying Online Reporting System)",
+      "url": "https://www.sos.ms.gov/elections-voting/lobbying"
+    },
+    "campaignFinance": {
+      "agency": "Mississippi Secretary of State",
+      "name": "Campaign Finance (links to campaign finance search portal)",
+      "url": "https://www.sos.ms.gov/elections-voting/campaign-finance"
+    },
+    "notes": "Lobbying portal: https://lobbying.sos.ms.gov/elec/portal/msel2/portal.aspx. CF search portal https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx is behind a Cloudflare challenge.",
+    "botBlocked": false
+  },
+  "MT": {
+    "lobbying": {
+      "agency": "Montana Commissioner of Political Practices",
+      "name": "Legislative Session and Lobbying (links to Principal and Lobbyist Online Reporting System)",
+      "url": "https://politicalpractices.mt.gov/Home/Legislative-Session-and-Lobbying/index"
+    },
+    "campaignFinance": {
+      "agency": "Montana Commissioner of Political Practices",
+      "name": "Campaign Electronic Reporting System (CERS) search",
+      "url": "https://cers-ext.mt.gov/CampaignTracker/public/search"
+    },
+    "notes": "Lobbying system: https://lobbyist-ext.mt.gov/LobbyistRegistration/",
+    "botBlocked": false
+  },
+  "NC": {
+    "lobbying": {
+      "agency": "North Carolina Department of the Secretary of State",
+      "name": "Lobbying (links to lobbying search and directory)",
+      "url": "https://www.sosnc.gov/divisions/lobbying"
+    },
+    "campaignFinance": {
+      "agency": "North Carolina State Board of Elections",
+      "name": "Campaign Finance Tools",
+      "url": "https://cf.ncsbe.gov/"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "ND": {
+    "lobbying": {
+      "agency": "North Dakota Secretary of State",
+      "name": "Lobbyists (links to FirstStop lobbyist search and lists)",
+      "url": "https://www.sos.nd.gov/business/licensing-registration/lobbyists"
+    },
+    "campaignFinance": {
+      "agency": "North Dakota Secretary of State",
+      "name": "Campaign Finance Search Reports",
+      "url": "https://www.sos.nd.gov/elections/campaign-finance-statement-interests/search-reports"
+    },
+    "notes": "Lobbyist search: https://firststop.sos.nd.gov/search/lobbyist",
+    "botBlocked": false
+  },
+  "NE": {
+    "lobbying": {
+      "agency": "Nebraska Legislature, Clerk of the Legislature",
+      "name": "Lobbyist Reporting Application: View Lobbying Reports",
+      "url": "https://nebraskalegislature.gov/lobbyist/view.php"
+    },
+    "campaignFinance": {
+      "agency": "Nebraska Accountability and Disclosure Commission",
+      "name": "NADC e-filing public site",
+      "url": "https://nadc-e.nebraska.gov/"
+    },
+    "notes": "Lobbying URL is linked from https://nadc.nebraska.gov/lobbying as 'View Lobbying Reports'.",
+    "botBlocked": false
+  },
+  "NH": {
+    "lobbying": {
+      "agency": "New Hampshire Secretary of State",
+      "name": "Lobbyists (registrations and lobbyist financial reports)",
+      "url": "https://sos.nh.gov/administration/ethics/lobbyists"
+    },
+    "campaignFinance": {
+      "agency": "New Hampshire Secretary of State",
+      "name": "Campaign Finance (links to Online Campaign Finance System)",
+      "url": "https://sos.nh.gov/elections/campaign-finance"
+    },
+    "notes": "sos.nh.gov blocks automated checks (Akamai 403); both URLs confirmed via web search. NH has no single searchable lobbying database; filed lobbyist reports are posted by date.",
+    "botBlocked": true
+  },
+  "NJ": {
+    "lobbying": {
+      "agency": "New Jersey Election Law Enforcement Commission",
+      "name": "Governmental Affairs Agent (lobbying) entity search",
+      "url": "https://wwwdnet-elec.nj.gov/ELEC_AGAA/EntitySearch.aspx"
+    },
+    "campaignFinance": {
+      "agency": "New Jersey Election Law Enforcement Commission",
+      "name": "ELEC Reports and Data Search System",
+      "url": "https://www.njelecefilesearch.com/"
+    },
+    "notes": "CF search is vendor-hosted and linked from ELEC's nj.gov pages ('View a Report', 'Search for Contributions'). Main www.elec.nj.gov site is behind an Incapsula bot challenge.",
+    "botBlocked": false
+  },
+  "NM": {
+    "lobbying": {
+      "agency": "New Mexico Secretary of State",
+      "name": "Lobbyist Index",
+      "url": "https://www.sos.nm.gov/online-services/public-information-data/lobbyist-index/"
+    },
+    "campaignFinance": {
+      "agency": "New Mexico Secretary of State",
+      "name": "Campaign Finance Disclosure Data",
+      "url": "https://www.sos.nm.gov/online-services/public-information-data/campaign-finance-disclosure-data/"
+    },
+    "notes": "Both pages link to the CFIS search (login.cfis.sos.state.nm.us). SOS is moving lobbyist reporting to the new ZiaFile system on 2026-12-21 and campaign finance in March 2027; deep CFIS links will change.",
+    "botBlocked": false
+  },
+  "NV": {
+    "lobbying": {
+      "agency": "Nevada Legislature, Legislative Counsel Bureau",
+      "name": "Lobbyist Public Reports",
+      "url": "https://www.leg.state.nv.us/Lobbyist/Report"
+    },
+    "campaignFinance": {
+      "agency": "Nevada Secretary of State",
+      "name": "Contributions & Expenses Reports / Financial Disclosure Statements Search",
+      "url": "https://www.nvsos.gov/SOSCandidateServices/AnonymousAccess/CEFDSearchUU/Search.aspx"
+    },
+    "notes": "nvsos.gov is behind an Incapsula bot challenge; CF search URL confirmed via web search (official SOS search page).",
+    "botBlocked": true
+  },
+  "NY": {
+    "lobbying": {
+      "agency": "New York State Commission on Ethics and Lobbying in Government",
+      "name": "Lobbying Search",
+      "url": "https://reports.ethics.ny.gov/publicquery"
+    },
+    "campaignFinance": {
+      "agency": "New York State Board of Elections",
+      "name": "Public Reporting (campaign finance disclosure search)",
+      "url": "https://publicreporting.elections.ny.gov/"
+    },
+    "notes": "publicreporting.elections.ny.gov is behind a Cloudflare challenge; confirmed via web search. NYC municipal races since 2020 are at the NYC Campaign Finance Board.",
+    "botBlocked": true
+  },
+  "OH": {
+    "lobbying": {
+      "agency": "Ohio Office of the Legislative Inspector General (JLEC)",
+      "name": "OLAC Lists & Searches",
+      "url": "https://www2.jlec-olig.state.oh.us/OLAC/Reports/"
+    },
+    "campaignFinance": {
+      "agency": "Ohio Secretary of State",
+      "name": "Campaign Finance (links to Search Campaign Finance Reports)",
+      "url": "https://www.ohiosos.gov/elections/campaign-finance/"
+    },
+    "notes": "Ohio launched a new campaign finance system on 2026-11-16 (campaignfinance.ohiosos.gov, which blocks automated checks). ohiosos.gov sometimes returns a 403 maintenance page to bots but served 200 on retry.",
+    "botBlocked": false
+  },
+  "OK": {
+    "lobbying": {
+      "agency": "Oklahoma Ethics Commission",
+      "name": "Guardian: Lobbyist Search",
+      "url": "https://guardian.ok.gov/PublicSite/SearchPages/Search.aspx?SearchTypeCodeHook=494EF2F0-8978-430D-BB8E-06B5CBB05240"
+    },
+    "campaignFinance": {
+      "agency": "Oklahoma Ethics Commission",
+      "name": "Guardian campaign finance public site",
+      "url": "https://guardian.ok.gov/PublicSite/Homepage.aspx"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "OR": {
+    "lobbying": {
+      "agency": "Oregon Government Ethics Commission",
+      "name": "Lobby Registrations and Expenditure Reports",
+      "url": "https://www.oregon.gov/ogec/public-records/Pages/Lobby-Registrations-andExpenditure-Reports.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Oregon Secretary of State",
+      "name": "Campaign Finance & Disclosures (ORESTAR search)",
+      "url": "https://sos.oregon.gov/elections/get-involved/Pages/orestar.aspx"
+    },
+    "notes": "ORESTAR search: https://secure.sos.state.or.us/orestar/CFSearchPage.do",
+    "botBlocked": false
+  },
+  "PA": {
+    "lobbying": {
+      "agency": "Pennsylvania Department of State",
+      "name": "Lobbying Disclosure public search",
+      "url": "https://www.palobbyingservices.pa.gov/Public/wfSearch.aspx"
+    },
+    "campaignFinance": {
+      "agency": "Pennsylvania Department of State",
+      "name": "Campaign Finance Online",
+      "url": "https://www.campaignfinanceonline.pa.gov/Pages/CampaignFinanceHome.aspx"
+    },
+    "notes": "CF URL is where https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance/online-reporting-and-search redirects.",
+    "botBlocked": false
+  },
+  "RI": {
+    "lobbying": {
+      "agency": "Rhode Island Department of State",
+      "name": "Lobby Tracker search",
+      "url": "https://lobbytracker.sos.ri.gov/LobbyTrackerSearch/Profiles?FlowType=onLoad"
+    },
+    "campaignFinance": {
+      "agency": "Rhode Island Board of Elections",
+      "name": "Campaign Finance",
+      "url": "https://elections.ri.gov/campaign-finance"
+    },
+    "notes": "elections.ri.gov is behind a Cloudflare challenge; confirmed via web search. The BOE's public filing search is hosted at https://www.ricampaignfinance.com/RIPublic/Filings.aspx (verified 200, links back to elections.ri.gov). Lobby Tracker linked from https://www.sos.ri.gov/divisions/open-government-center/lobbying",
+    "botBlocked": true
+  },
+  "SC": {
+    "lobbying": {
+      "agency": "South Carolina State Ethics Commission",
+      "name": "Lobbyist and Lobbyist's Principal Public Reporting",
+      "url": "https://lobbyistfiling.sc.gov/lobbying-activity"
+    },
+    "campaignFinance": {
+      "agency": "South Carolina State Ethics Commission",
+      "name": "Campaign Reports search",
+      "url": "https://ethicsfiling.sc.gov/public/campaign-reports/reports"
+    },
+    "notes": "Both linked from https://ethics.sc.gov/ (JavaScript apps).",
+    "botBlocked": false
+  },
+  "SD": {
+    "lobbying": {
+      "agency": "South Dakota Secretary of State",
+      "name": "Lobbyist Information Search",
+      "url": "https://sosenterprise.sd.gov/BusinessServices/Lobbyist/LobbyistSearch.aspx"
+    },
+    "campaignFinance": {
+      "agency": "South Dakota Secretary of State",
+      "name": "Campaign Finance Reporting System search (2015 to present)",
+      "url": "https://sdcfr.sdsos.gov/Search/Search.aspx"
+    },
+    "notes": "CF search linked from https://sdsos.gov/elections-voting/campaign-finance/Search.aspx, which also links pre-2015 reports.",
+    "botBlocked": false
+  },
+  "TN": {
+    "lobbying": {
+      "agency": "Tennessee Ethics Commission (Bureau of Ethics and Campaign Finance)",
+      "name": "iLobby search",
+      "url": "https://ilobbysearch.app.tn.gov/ilobbysearch/search.htm"
+    },
+    "campaignFinance": {
+      "agency": "Tennessee Registry of Election Finance (Bureau of Ethics and Campaign Finance)",
+      "name": "Online Campaign Finance",
+      "url": "https://apps.tn.gov/tncamp/"
+    },
+    "notes": "Bureau home: https://www.tn.gov/becf.html",
+    "botBlocked": false
+  },
+  "TX": {
+    "lobbying": {
+      "agency": "Texas Ethics Commission",
+      "name": "Lobby Reports",
+      "url": "https://www.ethics.texas.gov/data-reports/lobby/"
+    },
+    "campaignFinance": {
+      "agency": "Texas Ethics Commission",
+      "name": "Campaign Finance Search Reports",
+      "url": "https://www.ethics.texas.gov/data-reports/campaign-finance/search/"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "UT": {
+    "lobbying": {
+      "agency": "Utah Lieutenant Governor's Office",
+      "name": "Lobbyist Public Search",
+      "url": "https://lobbyist.utah.gov/Search/PublicSearch"
+    },
+    "campaignFinance": {
+      "agency": "Utah Lieutenant Governor's Office",
+      "name": "Financial Disclosures Public Search",
+      "url": "https://disclosures.utah.gov/Search/PublicSearch"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "VA": {
+    "lobbying": {
+      "agency": "Virginia Conflict of Interest and Ethics Advisory Council",
+      "name": "Public Information (searchable database incl. lobbyist registrations and disclosures)",
+      "url": "https://ethics.dls.virginia.gov/public-information.asp"
+    },
+    "campaignFinance": {
+      "agency": "Virginia Department of Elections",
+      "name": "Campaign Finance Reporting",
+      "url": "https://cfreports.elections.virginia.gov/"
+    },
+    "notes": "Since 2015 lobbyist filings go to the Ethics Council, not the Secretary of the Commonwealth. Its searchable database (https://ethicssearch.dls.virginia.gov/) uses a CAPTCHA.",
+    "botBlocked": false
+  },
+  "VT": {
+    "lobbying": {
+      "agency": "Vermont Secretary of State",
+      "name": "Lobbying Information System public search",
+      "url": "https://lobbying.vermont.gov/publicsearch"
+    },
+    "campaignFinance": {
+      "agency": "Vermont Secretary of State",
+      "name": "Campaign Finance System",
+      "url": "https://campaignfinance.vermont.gov/"
+    },
+    "notes": "CF system linked from https://sos.vermont.gov/elections/campaign-finance",
+    "botBlocked": false
+  },
+  "WA": {
+    "lobbying": {
+      "agency": "Washington State Public Disclosure Commission",
+      "name": "Lobbyists",
+      "url": "https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/lobbyists/agents"
+    },
+    "campaignFinance": {
+      "agency": "Washington State Public Disclosure Commission",
+      "name": "Candidates",
+      "url": "https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/candidates"
+    },
+    "notes": "All PDC search tools listed at https://www.pdc.wa.gov/political-disclosure-reporting-data",
+    "botBlocked": false
+  },
+  "WI": {
+    "lobbying": {
+      "agency": "Wisconsin Ethics Commission",
+      "name": "Lobbying in Wisconsin",
+      "url": "https://lobbying.wi.gov/"
+    },
+    "campaignFinance": {
+      "agency": "Wisconsin Ethics Commission",
+      "name": "Sunshine: Campaign Finance Information System",
+      "url": "https://cfis.wi.gov/"
+    },
+    "notes": "",
+    "botBlocked": false
+  },
+  "WV": {
+    "lobbying": {
+      "agency": "West Virginia Ethics Commission",
+      "name": "Lobbyist Activity Reports",
+      "url": "https://ethics.wv.gov/lobbyist-activity-reports"
+    },
+    "campaignFinance": {
+      "agency": "West Virginia Secretary of State",
+      "name": "Campaign Finance Reporting System",
+      "url": "https://cfrs.wvsos.gov/"
+    },
+    "notes": "Lobbyist directories: https://ethics.wv.gov/lobbyist-directories. CFRS is a JavaScript app linked from sos.wv.gov.",
+    "botBlocked": false
+  },
+  "WY": {
+    "lobbying": {
+      "agency": "Wyoming Secretary of State",
+      "name": "Lobbyist system",
+      "url": "https://lobbyist.wyo.gov/"
+    },
+    "campaignFinance": {
+      "agency": "Wyoming Secretary of State",
+      "name": "Campaign finance research tools and lists",
+      "url": "https://www.wycampaignfinance.gov/WYCFWebApplication/Reports/ResearchToolsAndLists.aspx"
+    },
+    "notes": "Both linked from https://sos.wyo.gov/",
+    "botBlocked": false
+  }
+}

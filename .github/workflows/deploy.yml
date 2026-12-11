@@ -42,21 +42,25 @@ jobs:
       # Feeds are best-effort: each page shows an honest notice if its data is missing.
       - name: Federal AI bill feed (GovInfo)
         continue-on-error: true
+        timeout-minutes: 20
         env:
           GOVINFO_API_KEY: ${{ secrets.GOVINFO_API_KEY }}
         run: npm run data:federal
       - name: State AI bill feed (Open States)
         continue-on-error: true
+        timeout-minutes: 20
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
         run: npm run data:states
       - name: Federal lobbying (LDA)
         continue-on-error: true
+        timeout-minutes: 20
         env:
           LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
         run: npm run data:lobbying
       - name: Campaign finance (FEC)
         continue-on-error: true
+        timeout-minutes: 20
         env:
           FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
         run: npm run data:fec

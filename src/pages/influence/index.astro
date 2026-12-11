@@ -75,7 +75,7 @@ const states = Object.keys(STATES)
                         <td>
                           {p?.lobbying ? (
                             <a href={p.lobbying.url} target="_blank" rel="noopener">
-                              {p.lobbying.name} <Icon name="external" size={12} />
+                              <span class="nm">{p.lobbying.name} <Icon name="external" size={12} /></span>
                               <span class="ag">{p.lobbying.agency}</span>
                             </a>
                           ) : (
@@ -85,7 +85,7 @@ const states = Object.keys(STATES)
                         <td>
                           {p?.campaignFinance ? (
                             <a href={p.campaignFinance.url} target="_blank" rel="noopener">
-                              {p.campaignFinance.name} <Icon name="external" size={12} />
+                              <span class="nm">{p.campaignFinance.name} <Icon name="external" size={12} /></span>
                               <span class="ag">{p.campaignFinance.agency}</span>
                             </a>
                           ) : (
@@ -100,6 +100,14 @@ const states = Object.keys(STATES)
             </div>
           )
         }
+        {
+          Object.keys(portals).length > 0 && (
+            <p class="small muted sd-note">
+              Several states are replacing their disclosure systems, including California (Cal-Access, early 2027), New Mexico, Georgia and Ohio. If a link
+              has moved, start from the agency named under it. Links last checked December 11, 2026.
+            </p>
+          )
+        }
       </section>
     </div>
   </section>
@@ -107,6 +115,10 @@ const states = Object.keys(STATES)
 </Base>
 
 <style>
+  .sd-note {
+    margin-top: 1rem;
+    max-width: 52rem;
+  }
   .inf-jump {
     display: flex;
     flex-wrap: wrap;
@@ -145,6 +157,11 @@ const states = Object.keys(STATES)
     gap: 0.1rem;
     text-decoration: none;
     font-weight: 600;
+  }
+  .sd .nm :global(svg) {
+    display: inline;
+    vertical-align: -1px;
+    margin-left: 0.15rem;
   }
   .sd .ag {
     font-weight: 400;
