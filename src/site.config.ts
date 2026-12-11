@@ -1,3 +1,5 @@
+import forum from './data/forum.json';
+
 /**
  * Site-wide settings. Anything that talks to an outside service stays unset
  * until the OSAI Defense team configures it, and the site says so honestly
@@ -51,6 +53,9 @@ export const site = {
 export type NavLink = { label: string; href: string; blurb?: string };
 export type NavItem = NavLink | (NavLink & { children: NavLink[] });
 
+// Still behind a login: link to the "opening soon" section, not the login page.
+const forumSoon = Boolean(site.forumUrl) && (forum as { gated?: boolean }).gated === true;
+
 export const nav: NavItem[] = [
   {
     label: 'The Issue',
@@ -91,18 +96,20 @@ export const nav: NavItem[] = [
       { label: 'Press Kit', href: '/resources/press/', blurb: 'For journalists and partners' },
     ],
   },
-  ...(site.forumUrl
-    ? [
-        {
-          label: 'Community',
-          href: site.forumUrl,
-          children: [
-            { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
-            { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
-          ],
-        },
-      ]
-    : []),
+  ...(forumSoon
+    ? [{ label: 'Community', href: '/#community' }]
+    : site.forumUrl
+      ? [
+          {
+            label: 'Community',
+            href: site.forumUrl,
+            children: [
+              { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
+              { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
+            ],
+          },
+        ]
+      : []),
   {
     label: 'About',
     href: '/about/',

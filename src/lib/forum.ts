@@ -19,9 +19,16 @@ export type Thread = {
 };
 export type WikiPage = { name: string; url: string; excerpt: string; posts: number };
 
-const feed = data as { items?: Thread[]; wiki?: { featured?: WikiPage[]; index?: Record<string, string> } };
+// The JSON's inferred type changes with its contents, so state the shape here.
+const feed = data as unknown as {
+  gated?: boolean;
+  items?: Thread[];
+  wiki?: { featured?: WikiPage[]; index?: Record<string, string> };
+};
 
 export const forumUrl = site.forumUrl;
+/** The forum exists but is still behind a login, so don't send the public there yet. */
+export const forumSoon = Boolean(forumUrl) && feed.gated === true;
 export const wikiUrl = site.forumUrl && `${site.forumUrl}/tags/all`;
 export const threads = forumUrl ? (feed.items ?? []) : [];
 export const wikiFeatured = forumUrl ? (feed.wiki?.featured ?? []) : [];

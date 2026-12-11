@@ -61,7 +61,7 @@ async function query(base, q, key) {
     body: JSON.stringify({ query: q }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
   const body = await res.json();
   if (body.errors?.length) throw new Error(body.errors[0].message);
   const results = body.data?.[key]?.results;
@@ -125,6 +125,12 @@ async function main() {
   try {
     results = await firstOf(origin, QUERIES, 'posts');
   } catch (e) {
+    // Behind a login (not open to the public yet): say so, so the site shows "opening soon".
+    if (e.status === 401 || e.status === 403) {
+      await write({ enabled: true, gated: true, url: origin, items: [] });
+      console.warn(`forum: ${origin} is behind a login (HTTP ${e.status}); showing the "opening soon" section`);
+      return;
+    }
     console.warn(`forum: could not read ${origin}/graphql (${e.message}); keeping the last good feed`);
     try {
       await readFile(OUT);

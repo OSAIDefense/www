@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ForumPanel from '../components/ForumPanel.astro';
-import { threads } from '../lib/forum';
+import { threads, forumSoon } from '../lib/forum';
 import OpennessSpectrum from '../components/OpennessSpectrum.astro';
 import EcosystemVisual from '../components/react/EcosystemVisual';
 import StoryExplorer from '../components/react/StoryExplorer';
@@ -38,7 +38,7 @@ const hot = threads.slice(0, 3);
         <h1>{t.hero.headline} <em>{t.hero.headlineAccent}</em></h1>
         <p class="hero__lede">{t.hero.lede}</p>
         {
-          site.forumUrl ? (
+          site.forumUrl && !forumSoon ? (
             <>
               <div class="hero__ctas">
                 <a class="btn" href={site.forumUrl} data-track="hero_forum">
@@ -125,6 +125,8 @@ const hot = threads.slice(0, 3);
 
   <!-- ============ COMMUNITY (front and center) ============ -->
   <ForumPanel
+    id="community"
+    showWhenSoon
     offset={3}
     tone="ivory2"
     eyebrow={t.community.eyebrow}

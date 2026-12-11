@@ -6,7 +6,7 @@
  * forum in the visitor's browser. Every card links through to the thread.
  * Renders nothing until PUBLIC_FORUM_URL is set.
  */
-import { forumUrl as base, wikiUrl, threads, wikiFeatured } from '../lib/forum';
+import { forumUrl as base, wikiUrl, threads, wikiFeatured, forumSoon } from '../lib/forum';
 
 interface Props {
   limit?: number;
@@ -17,6 +17,9 @@ interface Props {
   lede?: string;
   tone?: 'paper' | 'ivory2';
   headingId?: string;
+  id?: string;
+  /** Show an "opening soon" version while the forum is still behind a login. */
+  showWhenSoon?: boolean;
   /** Also show featured wiki pages under the threads. */
   wiki?: boolean;
 }
@@ -30,6 +33,8 @@ const {
   tone = 'paper',
   headingId = 'forum-h',
   wiki = false,
+  id,
+  showWhenSoon = false,
 } = Astro.props;
 
 const items = threads.slice(offset, offset + limit);
@@ -40,8 +45,43 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
 ---
 
 {
-  base && (
-    <section class:list={['section', tone === 'ivory2' ? 'section--ivory2' : 'section--paper', 'fp']} aria-labelledby={headingId}>
+  base && forumSoon && showWhenSoon && (
+    <section class:list={['section', tone === 'ivory2' ? 'section--ivory2' : 'section--paper', 'fp']} id={id} aria-labelledby={headingId}>
+      <div class="container">
+        <div class="fp__head">
+          <div>
+            <p class="eyebrow">{eyebrow}</p>
+            <h2 id={headingId}>Our community forum is opening soon.</h2>
+            <p class="lede">
+              A place for builders, researchers, small business owners and citizens to work through AI policy together, side by side with
+              a wiki anyone can help improve.
+            </p>
+          </div>
+          <a class="btn" href="/join/#supporter" data-track="forum_soon_signup">
+            Tell me when it opens <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="fp__soon">
+          <div>
+            <h3>The forum</h3>
+            <p>Debate bills as they move, question the evidence and find people near you to act with.</p>
+          </div>
+          <div>
+            <h3>The wiki</h3>
+            <p>Plain-English reference pages on open AI, the law and the arguments, kept current by the community.</p>
+          </div>
+        </div>
+        <p class="small muted fp__team">
+          On the team? <a href={base}>Preview the forum</a> (sign-in required until it opens).
+        </p>
+      </div>
+    </section>
+  )
+}
+
+{
+  base && !forumSoon && (
+    <section id={id} class:list={['section', tone === 'ivory2' ? 'section--ivory2' : 'section--paper', 'fp']} aria-labelledby={headingId}>
       <div class="container">
         <div class="fp__head">
           <div>
@@ -247,6 +287,25 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+  }
+  .fp__soon {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+  .fp__soon > div {
+    border-top: 3px solid var(--blue);
+    padding-top: 1.1rem;
+  }
+  .fp__soon h3 {
+    margin-bottom: 0.5rem;
+  }
+  .fp__soon p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .fp__team {
+    margin: 2rem 0 0;
   }
   .fp__wiki {
     margin-top: 2.5rem;

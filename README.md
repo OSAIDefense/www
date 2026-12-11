@@ -40,7 +40,7 @@ The editor is [Sveltia CMS](https://github.com/sveltia/sveltia-cms) (MIT). Its v
 
 ## Community forum and wiki
 
-The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the same thing. With `PUBLIC_FORUM_URL` set, the site shows its hottest threads and core wiki pages, and links:
+The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the same thing. While the forum is behind a login, the front page shows an "opening soon" section instead, and switches over by itself on the first rebuild after it opens. With `PUBLIC_FORUM_URL` set, the site shows its hottest threads and core wiki pages, and links:
 
 - a **glossary term** to the wiki page with the same slug (`open-weight`, `preemption`)
 - a **bill page** to the wiki page named for the bill: `ca-sb-53` for a state bill, `s-2938` or `hr-10152` for a federal one
