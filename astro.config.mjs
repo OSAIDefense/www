@@ -8,5 +8,6 @@ export default defineConfig({
   site: 'https://osaidefense.org',
   trailingSlash: 'ignore',
   integrations: [sitemap(), react()],
-  build: { format: 'directory' },
+  // Inline the site's small stylesheets so they don't delay the first paint.
+  build: { format: 'directory', inlineStylesheets: 'always' },
 });

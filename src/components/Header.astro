@@ -135,11 +135,23 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
   const mobile = document.getElementById('mobile-nav');
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    if (mobile) mobile.hidden = open;
-    document.documentElement.classList.toggle('nav-open', !open);
+  const setMobile = (open: boolean) => {
+    if (!toggle) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (mobile) mobile.hidden = !open;
+    document.documentElement.classList.toggle('nav-open', open);
+  };
+  toggle?.addEventListener('click', () => setMobile(toggle.getAttribute('aria-expanded') !== 'true'));
+  // Escape closes the mobile menu and puts focus back on its button.
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setMobile(false);
+      toggle.focus();
+    }
+  });
+  // Following a link inside the menu (including same-page anchors) closes it.
+  mobile?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setMobile(false);
   });
 
   const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);

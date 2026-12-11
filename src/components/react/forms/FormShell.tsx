@@ -6,7 +6,15 @@ declare global {
     turnstile?: {
       render: (
         el: HTMLElement,
-        opts: { sitekey: string; callback: (t: string) => void; 'expired-callback'?: () => void; 'error-callback'?: () => void },
+        opts: {
+          sitekey: string;
+          callback: (t: string) => void;
+          'expired-callback'?: () => void;
+          'error-callback'?: () => void;
+          theme?: 'light' | 'dark' | 'auto';
+          size?: 'normal' | 'flexible' | 'compact';
+          appearance?: 'always' | 'execute' | 'interaction-only';
+        },
       ) => string;
       reset: (id?: string) => void;
     };
@@ -39,7 +47,7 @@ export default function FormShell({
   className,
   children,
 }: Props) {
-  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'waiting' | 'sending' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const [token, setToken] = useState('');
   const tsRef = useRef<HTMLDivElement>(null);
@@ -54,7 +62,14 @@ export default function FormShell({
         tsRef.current.dataset.mounted = '1';
         widgetId.current = window.turnstile.render(tsRef.current, {
           sitekey: turnstileSiteKey,
-          callback: setToken,
+          callback: (t: string) => {
+            setToken(t);
+            setState((s) => (s === 'waiting' ? 'idle' : s));
+          },
+          // Match the form, and only show the widget when a visitor actually has to click it.
+          theme: tone === 'dark' ? 'dark' : 'light',
+          size: 'flexible',
+          appearance: 'interaction-only',
           'expired-callback': () => setToken(''),
           'error-callback': () => setToken(''),
         });
@@ -71,14 +86,14 @@ export default function FormShell({
     }
     const t = setInterval(() => window.turnstile && (mount(), clearInterval(t)), 200);
     return () => clearInterval(t);
-  }, [live, turnstileSiteKey]);
+  }, [live, turnstileSiteKey, tone]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     if (!form.reportValidity()) return;
     if (turnstileSiteKey && !token) {
-      setState('error');
+      setState('waiting');
       setMessage('One moment: we’re checking that you’re human. Please try again in a second.');
       return;
     }
@@ -132,7 +147,7 @@ export default function FormShell({
         </div>
       </fieldset>
       <p id={statusId} className={`osai-form__status ${state === 'error' ? 'is-error' : ''}`} aria-live="polite">
-        {!live ? 'Online forms are being connected and are not accepting submissions yet.' : state === 'error' ? message : ''}
+        {!live ? 'Online forms are being connected and are not accepting submissions yet.' : state === 'error' || state === 'waiting' ? message : ''}
       </p>
     </form>
   );

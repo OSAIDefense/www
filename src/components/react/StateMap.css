@@ -14,7 +14,7 @@
   aspect-ratio: 1;
   border-radius: clamp(4px, 0.8vw, 8px);
   text-decoration: none;
-  font: 700 clamp(0.6rem, 0.45rem + 0.6vw, 0.9rem) / 1 var(--font-sans);
+  font: 700 clamp(0.7rem, 0.45rem + 0.6vw, 0.9rem) / 1 var(--font-sans);
   transition: transform 0.12s, box-shadow 0.12s;
 }
 .smap__tile:hover {
@@ -44,7 +44,7 @@
   position: absolute;
   top: 3px;
   right: 4px;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   opacity: 0.75;
 }
@@ -84,4 +84,23 @@
 .sw--none {
   background: var(--paper);
   border: 1px solid var(--rule);
+}
+.smap__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.smap__pick select {
+  min-height: 44px;
+  padding: 0 2.25rem 0 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--paper);
+  font: inherit;
+  font-weight: 500;
+  min-width: min(100%, 16rem);
 }

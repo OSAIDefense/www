@@ -19,6 +19,7 @@ The other data steps are optional locally. Every page that uses them shows a not
 | `npm run data:states` | AI bills in all 50 legislatures | Open States API v3 | `OPENSTATES_API_KEY` |
 | `npm run data:lobbying` | Federal lobbying reports that mention AI | LDA.gov | `LDA_API_KEY` (optional) |
 | `npm run data:fec` | AI-related political committees | OpenFEC | `FEC_API_KEY` (api.data.gov) |
+| `npm run data:forum` | Hottest threads on the community forum | The forum’s public GraphQL API | `PUBLIC_FORUM_URL` |
 
 Generated data is written to `public/data/` and is not committed.
 
@@ -47,6 +48,7 @@ Set these as GitHub repository **variables** (Settings → Secrets and variables
 | --- | --- |
 | `PUBLIC_FORMS_ENDPOINT` | Where sign-up, coalition, story and contact forms POST: `https://forms.osaidefense.org` (see `services/forms`). Forms show a disabled notice until set. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the forms (public by design) |
+| `PUBLIC_FORUM_URL` | The community forum (ForumMagnum), e.g. `https://forum.osaidefense.org`. When set, the homepage hero shows the hottest threads, "Community" joins the menus and the community panels appear. Unset, all of it stays hidden |
 | `PUBLIC_CONTACT_EMAIL` | Shown on the contact page |
 | `PUBLIC_PLAUSIBLE_DOMAIN` or `PUBLIC_CF_ANALYTICS_TOKEN` | Optional cookieless analytics |
 

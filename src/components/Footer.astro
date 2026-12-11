@@ -40,6 +40,7 @@ const cols = [
       ['Find Your Representatives', '/take-action/find-your-representatives/'],
       ['Campaigns', '/campaigns/'],
       ['Join the Coalition', '/join/'],
+      ...(site.forumUrl ? [['Community Forum', site.forumUrl]] : []),
     ],
   },
   {

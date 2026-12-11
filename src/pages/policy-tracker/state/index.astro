@@ -24,7 +24,7 @@ const tracked = Object.keys(counts).length;
           </p>
           <p class="small muted">Know of a bill we should be tracking? <a href="/contact/">Tell us</a>.</p>
         </div>
-        <StateMap counts={counts} names={mapStateNames} />
+        <StateMap client:visible counts={counts} names={mapStateNames} />
       </div>
     </section>
   </TrackerPage>

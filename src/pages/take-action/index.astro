@@ -5,6 +5,7 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/react/Icon';
 import { isPublishable } from '../../lib/legislation';
 import { getTrackerItems } from '../../lib/tracker-data';
+import ForumPanel from '../../components/ForumPanel.astro';
 
 const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
 const active = (await getTrackerItems()).filter((i) => i.group === 'active');
@@ -110,6 +111,7 @@ const active = (await getTrackerItems()).filter((i) => i.group === 'active');
       </ul>
     </div>
   </section>
+  <ForumPanel tone="paper" eyebrow="Organize with others" title="Plan your next move with the community." lede="Share what your lawmakers said, compare notes on bills in your state and find people near you to act with." headingId="ta-forum-h" />
 </Base>
 
 <style>
@@ -174,7 +176,7 @@ const active = (await getTrackerItems()).filter((i) => i.group === 'active');
     position: absolute;
     top: 1.5rem;
     right: 1.25rem;
-    font: 700 0.7rem/1 var(--font-sans);
+    font: 700 0.75rem/1 var(--font-sans);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-3);

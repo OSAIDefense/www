@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import ForumPanel from '../components/ForumPanel.astro';
+import forum from '../data/forum.json';
 import OpennessSpectrum from '../components/OpennessSpectrum.astro';
 import EcosystemVisual from '../components/react/EcosystemVisual';
 import StoryExplorer from '../components/react/StoryExplorer';
@@ -23,6 +25,8 @@ const research = (await getCollection('research'))
   .slice(0, 3);
 const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
 const quickQs = explainers.slice(0, 6);
+type Thread = { title: string; url: string; comments: number };
+const hot = ((forum as { items?: Thread[] }).items ?? []).slice(0, 3);
 ---
 
 <Base>
@@ -37,10 +41,40 @@ const quickQs = explainers.slice(0, 6);
           economy, opportunity, innovation, and everyday life for generations. OSAI Defense works to keep AI open, affordable,
           competitive, and accessible to everyone.
         </p>
-        <div class="hero__ctas">
-          <a class="btn" href="/why-open-ai/" data-track="hero_understand">Understand the Issue <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" href="/take-action/" data-track="hero_take_action">Take Action</a>
-        </div>
+        {
+          site.forumUrl ? (
+            <>
+              <div class="hero__ctas">
+                <a class="btn" href={site.forumUrl} data-track="hero_forum">
+                  Join the discussion <span class="arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="btn btn--ghost" href="/why-open-ai/" data-track="hero_understand">Understand the Issue</a>
+              </div>
+              {hot.length > 0 && (
+                <div class="hero__now">
+                  <p class="hero__now-k">
+                    <span class="hero__live" aria-hidden="true" /> Hot on the forum
+                  </p>
+                  <ol class="hero__now-list" role="list">
+                    {hot.map((t) => (
+                      <li>
+                        <a href={t.url} data-track="hero_forum_thread">
+                          <span class="hero__now-t">{t.title}</span>
+                          <span class="hero__now-c">{t.comments === 1 ? '1 reply' : `${t.comments} replies`}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </>
+          ) : (
+            <div class="hero__ctas">
+              <a class="btn" href="/why-open-ai/" data-track="hero_understand">Understand the Issue <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn--ghost" href="/take-action/" data-track="hero_take_action">Take Action</a>
+            </div>
+          )
+        }
       </div>
       <div class="hero__visual">
         <EcosystemVisual client:visible />
@@ -64,6 +98,15 @@ const quickQs = explainers.slice(0, 6);
       </ol>
     </div>
   </section>
+
+  <!-- ============ COMMUNITY (front and center) ============ -->
+  <ForumPanel
+    offset={3}
+    tone="ivory2"
+    eyebrow="The community"
+    title="The debate over open AI is happening here."
+    lede="Thousands of builders, researchers, small business owners and citizens are working through AI policy together on the OSAI Defense forum. Read what they’re arguing about, then add your voice."
+  />
 
   <!-- ============ WHY OPEN AI MATTERS ============ -->
   <section class="section section--paper" aria-labelledby="why-h">
@@ -366,6 +409,87 @@ const quickQs = explainers.slice(0, 6);
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+  /* Long one-line thread titles must never widen the hero column. */
+  .hero__copy {
+    min-width: 0;
+  }
+  .hero__now {
+    margin-top: 1.5rem;
+    max-width: min(34rem, 100%);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+    overflow: hidden;
+  }
+  .hero__now-k {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.7rem 1rem 0.55rem;
+    font: 700 0.75rem / 1 var(--font-sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--navy-900);
+  }
+  .hero__now-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero__now-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+    line-height: 1.35;
+    transition: background 0.15s, color 0.15s;
+  }
+  .hero__now-list a:hover {
+    background: rgb(31 95 255 / 0.05);
+    color: var(--blue);
+  }
+  .hero__now-t {
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero__now-c {
+    flex: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .hero__live {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1f9d55;
+    box-shadow: 0 0 0 0 rgb(31 157 85 / 0.5);
+    animation: live 2s infinite;
+  }
+  @keyframes live {
+    70% {
+      box-shadow: 0 0 0 7px rgb(31 157 85 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(31 157 85 / 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__live {
+      animation: none;
+    }
   }
   .thirty {
     list-style: none;

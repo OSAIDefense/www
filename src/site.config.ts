@@ -36,6 +36,13 @@ export const site = {
   plausibleDomain: import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined,
   cfAnalyticsToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined,
 
+  /**
+   * The community forum (ForumMagnum) at its own subdomain, e.g.
+   * https://forum.osaidefense.org. When set, "Community" appears in the
+   * menus and the "From the community" panels show its latest discussions.
+   */
+  forumUrl: (import.meta.env.PUBLIC_FORUM_URL as string | undefined)?.replace(/\/+$/, '') || undefined,
+
   social: {
     github: 'https://github.com/OSAIDefense',
   },
@@ -84,6 +91,7 @@ export const nav: NavItem[] = [
       { label: 'Press Kit', href: '/resources/press/', blurb: 'For journalists and partners' },
     ],
   },
+  ...(site.forumUrl ? [{ label: 'Community', href: site.forumUrl }] : []),
   {
     label: 'About',
     href: '/about/',

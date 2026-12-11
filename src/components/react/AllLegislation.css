@@ -105,7 +105,7 @@
 }
 .al__row--head {
   background: var(--ivory);
-  font: 700 0.72rem/1 var(--font-sans);
+  font: 700 0.75rem/1 var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -118,7 +118,7 @@
   align-items: center;
 }
 .al__j {
-  font: 800 0.7rem/1 var(--font-sans);
+  font: 800 0.75rem/1 var(--font-sans);
   padding: 0.35em 0.5em;
   border-radius: 4px;
   background: var(--ivory-2);
@@ -163,7 +163,7 @@
 }
 .al__stage {
   display: inline-block;
-  font: 700 0.74rem/1.25 var(--font-sans);
+  font: 700 0.75rem/1.25 var(--font-sans);
   padding: 0.35em 0.6em;
   border-radius: 6px;
 }

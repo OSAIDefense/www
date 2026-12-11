@@ -15,7 +15,8 @@
     "data:states": "node scripts/ingest/state-feed.mjs",
     "data:lobbying": "node scripts/ingest/lobbying.mjs",
     "data:fec": "node scripts/ingest/fec.mjs",
-    "data": "npm run data:officials && (npm run data:federal; npm run data:states; npm run data:lobbying; npm run data:fec; true)"
+    "data": "npm run data:officials && (npm run data:federal; npm run data:states; npm run data:lobbying; npm run data:fec; true)",
+    "data:forum": "node scripts/ingest/forum.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",

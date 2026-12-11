@@ -57,7 +57,9 @@ function stage(b) {
 
 async function main() {
   if (!KEY) {
-    console.log('OPENSTATES_API_KEY not set: skipping the state feed (the site shows a notice instead).');
+    console.log('OPENSTATES_API_KEY not set: writing an empty state feed (the site shows a notice instead).');
+    await mkdir(OUT, { recursive: true });
+    await writeFile(join(OUT, 'states.json'), JSON.stringify({ pending: true, generatedAt: new Date().toISOString(), items: [] }));
     return;
   }
   const items = new Map();

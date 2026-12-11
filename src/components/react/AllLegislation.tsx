@@ -23,6 +23,7 @@ interface Feed {
   method: string;
   sources: { label: string; url: string }[];
   items: FeedItem[];
+  pending?: boolean;
 }
 
 const STAGE: Record<string, { label: string; tone: string; order: number }> = {
@@ -61,7 +62,8 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
         .catch(() => null);
     Promise.all([load('federal'), load('states')]).then(([a, b]) => {
       setFed(a);
-      setSt(b);
+      // A pending feed means state data isn't connected yet: treat it as missing.
+      setSt(b && !b.pending ? b : null);
       setLoaded(true);
       const p = new URLSearchParams(location.search);
       if (p.get('j')) setJuris(p.get('j')!);

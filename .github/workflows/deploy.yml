@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Daily at 10:00 UTC, so the trackers and lawmaker data stay current.
-    - cron: '0 10 * * *'
+    # Every 6 hours, so the trackers, lawmaker data and hot forum threads stay current.
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,7 @@ jobs:
       PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
       PUBLIC_PLAUSIBLE_DOMAIN: ${{ vars.PUBLIC_PLAUSIBLE_DOMAIN }}
       PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+      PUBLIC_FORUM_URL: ${{ vars.PUBLIC_FORUM_URL }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -64,6 +65,10 @@ jobs:
         env:
           FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
         run: npm run data:fec
+      - name: Community forum threads
+        continue-on-error: true
+        timeout-minutes: 5
+        run: npm run data:forum
 
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4

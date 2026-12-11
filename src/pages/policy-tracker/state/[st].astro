@@ -57,6 +57,7 @@ const active = items.filter((i) => i.group === 'active').length;
               <p class="small muted">
                 Records last verified against official sources on {formatDate(verified)}. Proposed bills are not law unless enacted.
               </p>
+              <h2 class="visually-hidden">Tracked legislation</h2>
               <PolicyTracker client:load items={items} initialJurisdiction="state" lockJurisdiction />
             </>
           ) : (
@@ -73,7 +74,7 @@ const active = items.filter((i) => i.group === 'active').length;
       </div>
       <aside class="st-side">
         <h2 class="h4">Other states</h2>
-        <StateMap counts={counts} names={mapStateNames} current={st} />
+        <StateMap client:visible counts={counts} names={mapStateNames} current={st} />
       </aside>
     </div>
   </section>

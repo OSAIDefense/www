@@ -42,6 +42,27 @@ export default function StateMap({ counts, names, current }: Props) {
           <span className="sw sw--none" /> Nothing tracked yet
         </li>
       </ul>
+      {/* Map tiles are small on phones: a plain list is easier to tap. */}
+      <label className="smap__pick">
+        <span>Or choose a state</span>
+        <select
+          value={current ?? ''}
+          onChange={(e) => {
+            if (e.target.value) window.location.href = `/policy-tracker/state/${e.target.value.toLowerCase()}/`;
+          }}
+        >
+          <option value="">Select a state…</option>
+          {entries
+            .map(([st]) => st)
+            .sort((a, b) => names[a].localeCompare(names[b]))
+            .map((st) => (
+              <option key={st} value={st}>
+                {names[st]}
+                {counts[st] ? ` (${counts[st].total} tracked)` : ''}
+              </option>
+            ))}
+        </select>
+      </label>
     </div>
   );
 }

@@ -1,0 +1,30 @@
+# OSAI Defense
+
+> OSAI Defense is an advocacy and education project that defends open-weight AI, open-source software, fair competition and every American's ability to build with and benefit from artificial intelligence. Every bill and law on this site links to its official government source.
+
+## Policy tracker
+
+- [Reviewed tracker](https://osaidefense.org/policy-tracker/): hand-verified AI bills and laws that affect open AI, with plain-English summaries and status
+- [Every AI bill](https://osaidefense.org/policy-tracker/all-legislation/): all AI legislation in Congress and the states, from official feeds
+- [Congress and executive actions](https://osaidefense.org/policy-tracker/federal/)
+- [State by state](https://osaidefense.org/policy-tracker/state/)
+- [Money and influence](https://osaidefense.org/influence/): federal lobbying, FEC and state disclosure data
+
+## The issue
+
+- [Why open AI](https://osaidefense.org/why-open-ai/)
+- [Open AI explained](https://osaidefense.org/open-ai-explained/): plain-English answers
+- [Who this affects](https://osaidefense.org/who-this-affects/)
+- [Our principles](https://osaidefense.org/principles/)
+
+## Learn
+
+- [Research and insights](https://osaidefense.org/research/)
+- [Glossary](https://osaidefense.org/resources/glossary/)
+- [Resources](https://osaidefense.org/resources/): official sources and guides
+
+## About
+
+- [About OSAI Defense](https://osaidefense.org/about/), including editorial standards
+- [Press kit](https://osaidefense.org/resources/press/)
+- [Contact](https://osaidefense.org/contact/)
