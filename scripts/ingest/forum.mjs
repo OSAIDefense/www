@@ -82,6 +82,9 @@ async function firstOf(base, queries, key) {
   throw err;
 }
 
+/** Pages about using the forum itself, not worth featuring on our site. */
+const HELP_PAGES = new Set(['what-s-a-wikitag']);
+
 /**
  * Wiki pages. `featured` are the ones the forum's admins mark as core topics,
  * topped up with the newest pages that have text. `index` maps every wiki page
@@ -95,7 +98,7 @@ async function wiki(origin) {
   const featured = new Map();
   for (const t of [...core, ...newest]) {
     const text = excerpt(t?.description?.plaintextDescription, 140);
-    if (t?.slug && t.name && text && !featured.has(t.slug)) {
+    if (t?.slug && t.name && text && !HELP_PAGES.has(t.slug) && !featured.has(t.slug)) {
       featured.set(t.slug, { name: String(t.name), url: url(t.slug), excerpt: text, posts: Number(t.postCount) || 0 });
     }
   }

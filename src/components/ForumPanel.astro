@@ -86,8 +86,12 @@ const replies = (n: number) => (n === 1 ? '1 reply' : `${n} replies`);
         <div class="fp__head">
           <div>
             <p class="eyebrow">{eyebrow}</p>
-            <h2 id={headingId}>{title}</h2>
-            <p class="lede">{lede}</p>
+            <h2 id={headingId}>{started ? title : 'Our community forum is open.'}</h2>
+            <p class="lede">
+              {started
+                ? lede
+                : 'A place for builders, researchers, small business owners and citizens to work through AI policy together. Be one of the first to post.'}
+            </p>
           </div>
           <a class="btn" href={base} data-track="forum_join">
             Join the discussion <span aria-hidden="true">→</span>
