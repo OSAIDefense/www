@@ -32,7 +32,7 @@ Most of the text on the site can be changed in the browser at [osaidefense.org/a
 
 Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.
 
-**Signing in.** You need a GitHub account with write access to this repository. Choose "Sign In Using Access Token" and follow the link to create a token. A fine-grained token limited to this repository needs **Contents** and **Pull requests**, both read and write. Give it an expiry date, and never share it.
+**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both publish. The sign-in service is in `services/editor-auth`.
 
 **Not editable there, on purpose:** bills, laws and executive actions (`src/content/legislation`). Those records change only against an official government source.
 

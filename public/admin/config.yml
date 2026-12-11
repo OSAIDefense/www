@@ -6,12 +6,14 @@ backend:
   name: github
   repo: OSAIDefense/www
   branch: main
-  # Sign in with a GitHub access token until a GitHub App is set up for the
-  # one-click button. See README, "Editing the site".
-  auth_methods: [token]
+  # People sign in with a username and password through our own service
+  # (services/editor-auth), so they don't need a GitHub account.
+  auth_type: additions
+  base_url: https://editor.osaidefense.org
 
 publish_mode: editorial_workflow
 site_url: https://osaidefense.org
+app_title: OSAI Defense
 logo:
   src: /favicon.svg
 media_folder: public/uploads
