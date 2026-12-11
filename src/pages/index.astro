@@ -119,11 +119,12 @@ const more = [
     )
   }
 
-  <!-- ============ COMMUNITY (front and center) ============ -->
+  <!-- ============ COMMUNITY (front and center) ============
+       Skips the three already listed at the top once there are enough others to fill the row. -->
   <ForumPanel
     id="community"
     showWhenSoon
-    offset={3}
+    offset={threads.length >= 6 ? 3 : 0}
     tone="ivory2"
     eyebrow={t.community.eyebrow}
     title={t.community.title}
