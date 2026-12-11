@@ -45,8 +45,8 @@ Set these as GitHub repository **variables** (Settings → Secrets and variables
 
 | Variable | Purpose |
 | --- | --- |
-| `PUBLIC_FORMS_ENDPOINT` | Where sign-up, coalition, story and contact forms POST. Forms show a disabled notice until set. |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Optional Cloudflare Turnstile spam protection |
+| `PUBLIC_FORMS_ENDPOINT` | Where sign-up, coalition, story and contact forms POST: `https://forms.osaidefense.org` (see `services/forms`). Forms show a disabled notice until set. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the forms (public by design) |
 | `PUBLIC_CONTACT_EMAIL` | Shown on the contact page |
 | `PUBLIC_PLAUSIBLE_DOMAIN` or `PUBLIC_CF_ANALYTICS_TOKEN` | Optional cookieless analytics |
 

@@ -4,7 +4,10 @@ import { submitForm, track, type FormKind } from '../../../lib/forms';
 declare global {
   interface Window {
     turnstile?: {
-      render: (el: HTMLElement, opts: { sitekey: string; callback: (t: string) => void }) => string;
+      render: (
+        el: HTMLElement,
+        opts: { sitekey: string; callback: (t: string) => void; 'expired-callback'?: () => void; 'error-callback'?: () => void },
+      ) => string;
       reset: (id?: string) => void;
     };
   }
@@ -40,6 +43,7 @@ export default function FormShell({
   const [message, setMessage] = useState('');
   const [token, setToken] = useState('');
   const tsRef = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
   const statusId = useId();
   const live = Boolean(endpoint);
 
@@ -48,7 +52,12 @@ export default function FormShell({
     const mount = () => {
       if (window.turnstile && tsRef.current && !tsRef.current.dataset.mounted) {
         tsRef.current.dataset.mounted = '1';
-        window.turnstile.render(tsRef.current, { sitekey: turnstileSiteKey, callback: setToken });
+        widgetId.current = window.turnstile.render(tsRef.current, {
+          sitekey: turnstileSiteKey,
+          callback: setToken,
+          'expired-callback': () => setToken(''),
+          'error-callback': () => setToken(''),
+        });
       }
     };
     if (window.turnstile) return mount();
@@ -68,7 +77,18 @@ export default function FormShell({
     e.preventDefault();
     const form = e.currentTarget;
     if (!form.reportValidity()) return;
-    const data: Record<string, unknown> = Object.fromEntries(new FormData(form).entries());
+    if (turnstileSiteKey && !token) {
+      setState('error');
+      setMessage('One moment: we’re checking that you’re human. Please try again in a second.');
+      return;
+    }
+    // Checkbox groups (like "I am a...") send every ticked value, not just the last one.
+    const fd = new FormData(form);
+    const data: Record<string, unknown> = {};
+    for (const key of new Set(fd.keys())) {
+      const all = fd.getAll(key).map(String);
+      data[key] = all.length > 1 || key === 'roles' ? all : all[0];
+    }
     data.source = source ?? kind;
     if (token) data.turnstileToken = token;
     setState('sending');
@@ -78,6 +98,10 @@ export default function FormShell({
     if (res.ok) {
       track('form_submit', { kind, source: source ?? kind });
       form.reset();
+    } else if (window.turnstile && widgetId.current) {
+      // A Turnstile token works once, so get a fresh one before the next try.
+      window.turnstile.reset(widgetId.current);
+      setToken('');
     }
   }
 
