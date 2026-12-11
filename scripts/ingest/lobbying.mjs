@@ -17,6 +17,7 @@
  * Env: LDA_API_KEY (optional; raises the rate limit).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { noEmDash } from '../lib/text.mjs';
 import { join } from 'node:path';
 
 const BASE = 'https://lda.gov/api/v1/filings/';
@@ -136,7 +137,7 @@ async function main() {
         { label: 'Lobbying Disclosure Act filings, LDA.gov (Secretary of the Senate and Clerk of the House)', url: 'https://lda.gov/' },
         { label: 'LDA REST API', url: 'https://lda.gov/api/' },
       ],
-    }),
+    }, noEmDash),
   );
   console.log(`Wrote lobbying summary: ${reports.length} reports, ${clients.size} clients.`);
 }

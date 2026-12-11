@@ -12,6 +12,7 @@
  *      SINCE (ISO date; default two years ago).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { noEmDash } from '../lib/text.mjs';
 import { join } from 'node:path';
 
 const KEY = process.env.OPENSTATES_API_KEY;
@@ -112,7 +113,7 @@ async function main() {
       method: `State bills with legislative action since ${since} matching: ${QUERIES.join(', ')}.`,
       sources: [{ label: 'Open States API (Plural Policy), compiled from official state legislature websites', url: 'https://docs.openstates.org/api-v3/' }],
       items: list,
-    }),
+    }, noEmDash),
   );
   console.log(`Wrote ${list.length} state items.`);
 }

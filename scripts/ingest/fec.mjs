@@ -12,6 +12,7 @@
  * Env: FEC_API_KEY (an api.data.gov key; DEMO_KEY is heavily rate limited).
  */
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { noEmDash } from '../lib/text.mjs';
 import { join } from 'node:path';
 
 const KEY = process.env.FEC_API_KEY || 'DEMO_KEY';
@@ -94,7 +95,7 @@ async function main() {
       cycle,
       committees,
       sources: [{ label: 'Federal Election Commission, OpenFEC API', url: 'https://api.open.fec.gov/developers/' }],
-    }),
+    }, noEmDash),
   );
   console.log(`Wrote ${committees.length} committees.`);
 }

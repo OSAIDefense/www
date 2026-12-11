@@ -131,7 +131,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
         </div>
         <div>
           <dt>States with AI bills</dt>
-          <dd>{st ? stats.states : '—'}</dd>
+          <dd>{st ? stats.states : 'Soon'}</dd>
         </div>
         <div>
           <dt>Moving (reported or passed a chamber)</dt>

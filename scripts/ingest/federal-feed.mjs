@@ -13,6 +13,7 @@
  * is heavily rate limited), CONGRESS (default 119).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { noEmDash } from '../lib/text.mjs';
 import { join } from 'node:path';
 
 const KEY = process.env.GOVINFO_API_KEY || 'DEMO_KEY';
@@ -137,7 +138,7 @@ async function main() {
         { label: 'GovInfo BILLSTATUS bulk data', url: `https://www.govinfo.gov/bulkdata/BILLSTATUS/${CONGRESS}` },
       ],
       items: out,
-    }),
+    }, noEmDash),
   );
   console.log(`Wrote ${out.length} federal items.`);
 }

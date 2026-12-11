@@ -364,7 +364,7 @@ function OfficialCard(p: {
     <article className={`oc ${p.vacant ? 'oc--vacant' : ''} oc--${(p.party ?? 'x').toLowerCase()}`}>
       <div className="oc__top">
         <div className="oc__avatar" aria-hidden="true">
-          {p.vacant ? '—' : initials}
+          {p.vacant ? '' : initials}
         </div>
         <div>
           <p className="oc__role">{p.role}</p>

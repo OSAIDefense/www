@@ -17,6 +17,7 @@
  * rather than publishing stale or invented contact details.
  */
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { noEmDash } from './lib/text.mjs';
 import { join } from 'node:path';
 
 const OUT = join(process.cwd(), 'public', 'data');
@@ -214,10 +215,10 @@ async function main() {
     if (sldl.has(z)) entry.l = sldl.get(z).map(([k, s]) => [k.split('|')[1], s, k.split('|')[0]]);
     (shards[z.slice(0, 3)] ??= {})[z] = entry;
   }
-  await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d))));
+  await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d, noEmDash))));
 
-  await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate));
-  await writeFile(join(OUT, 'officials', 'house.json'), JSON.stringify(house.seats));
+  await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate, noEmDash));
+  await writeFile(join(OUT, 'officials', 'house.json'), JSON.stringify(house.seats, noEmDash));
   await writeFile(
     join(OUT, 'officials', 'meta.json'),
     JSON.stringify(

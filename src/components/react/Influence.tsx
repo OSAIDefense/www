@@ -41,7 +41,7 @@ interface Fec {
 }
 
 const usd = (n: number | null | undefined) =>
-  n == null ? '—' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3).toLocaleString()}K` : `$${Math.round(n).toLocaleString()}`;
+  n == null ? 'Not reported' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3).toLocaleString()}K` : `$${Math.round(n).toLocaleString()}`;
 const when = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 export default function Influence({ prelaunch }: { prelaunch: boolean }) {

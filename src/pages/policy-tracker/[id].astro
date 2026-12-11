@@ -163,7 +163,7 @@ const ld = {
                           {(s.party || s.state) && ` (${[s.party, s.state].filter(Boolean).join('-')})`}
                         </span>
                       ))
-                    : '—'
+                    : 'Not listed'
                 }
                 {d.cosponsorCount != null && d.cosponsorCount > 0 && <span class="sp muted">+ {d.cosponsorCount} cosponsors</span>}
               </dd>
