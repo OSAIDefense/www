@@ -19,7 +19,7 @@ const legs = (await getCollection('legislation')).filter((l) => d.relatedLegisla
 const url = new URL(`/campaigns/${c.id}/`, site.url).toString();
 ---
 
-<Base title={d.title} description={d.short} image={`/campaigns/${c.id}/card.png`} type="article">
+<Base title={d.title} description={d.short} type="article">
   <PageHero
     eyebrow={d.audience === 'federal' ? 'Federal campaign' : d.audience === 'state' ? 'State campaign' : 'Campaign'}
     title={d.title}

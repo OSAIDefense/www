@@ -1,14 +1,19 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { renderCard } from '../../../lib/og';
+import { renderCard, type Card } from '../../../lib/og';
 import { isPublishable } from '../../../lib/legislation';
+import { allCards } from '../../../lib/og-cards';
 
+// Downloadable campaign graphic: the same card used when the campaign is shared.
 export async function getStaticPaths() {
   const all = await getCollection('campaigns');
-  return all.filter((c) => isPublishable(c.data.review)).map((c) => ({ params: { slug: c.id }, props: { title: c.data.title } }));
+  const cards = await allCards();
+  return all
+    .filter((c) => isPublishable(c.data.review))
+    .map((c) => ({ params: { slug: c.id }, props: { card: cards.get(`/campaigns/${c.id}/`) } }));
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const png = await renderCard({ kicker: 'Take action', title: props.title as string, footer: 'Two minutes. Your lawmakers. Your voice.' });
+  const png = await renderCard(props.card as Card);
   return new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png' } });
 };
