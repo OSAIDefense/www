@@ -59,7 +59,7 @@ export function StoryCard({ story: s }: { story: Story }) {
       <div className="story__compare">
         <div className="story__tabs" role="group" aria-label={`Compare outcomes for ${s.name}`}>
           <button type="button" aria-pressed={view === 'open'} onClick={() => setView('open')}>
-            <Icon name="open" size={16} /> With open AI
+            <Icon name="open" size={16} /> With open models
           </button>
           <button type="button" aria-pressed={view === 'closed'} onClick={() => setView('closed')}>
             <Icon name="lock" size={16} /> If AI is closed

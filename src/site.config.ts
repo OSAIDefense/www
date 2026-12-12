@@ -62,8 +62,8 @@ export const nav: NavItem[] = [
     label: 'The Issue',
     href: '/why-open-ai/',
     children: [
-      { label: 'Why Open AI', href: '/why-open-ai/', blurb: 'The case in four principles' },
-      { label: 'Open AI Explained', href: '/open-ai-explained/', blurb: 'Plain-English answers' },
+      { label: 'Why Open Models', href: '/why-open-ai/', blurb: 'The case in four principles' },
+      { label: 'Open Models Explained', href: '/open-ai-explained/', blurb: 'Plain-English answers' },
       { label: 'Who This Affects', href: '/who-this-affects/', blurb: 'Stories beyond Silicon Valley' },
     ],
   },

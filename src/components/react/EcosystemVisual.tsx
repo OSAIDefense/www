@@ -88,7 +88,7 @@ export default function EcosystemVisual() {
         </button>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="eco-title eco-desc">
-        <title id="eco-title">{closed ? 'A closed AI ecosystem' : 'An open AI ecosystem'}</title>
+        <title id="eco-title">{closed ? 'A closed AI ecosystem' : 'An ecosystem with open models'}</title>
         <desc id="eco-desc">
           {closed
             ? 'Sixty-four participants arranged in a ring, each able to reach AI only through one of three central gatekeepers.'

@@ -26,7 +26,7 @@ theAsk: >-
   and to check definitions and thresholds carefully before voting.
 talkingPoints:
   - I'm a constituent, and I want our state to be a great place to build with AI.
-  - Open-source software and open AI models help local businesses, schools and startups compete.
+  - Open-source software and open models help local businesses, schools and startups compete.
   - Please make sure AI bills have clear definitions and thresholds so they don't accidentally cover small developers and open-source projects.
   - Duties should fall on whoever controls how an AI system is used, not on everyone who publishes code or models.
 phoneScript: |-

@@ -80,7 +80,7 @@ collections:
               - { label: Small line above the heading, name: eyebrow, widget: string }
               - { label: Heading, name: title, widget: string }
               - { label: Introduction, name: lede, widget: text }
-          - label: Why open AI matters
+          - label: Why open models matter
             name: why
             widget: object
             hint: The four ideas themselves are under "Principles and four ideas".
@@ -103,7 +103,7 @@ collections:
         file: src/content/site/principles.json
         format: json
         fields:
-          - label: Four ideas (front page and Why Open AI)
+          - label: Four ideas (front page and Why Open Models)
             name: pillars
             widget: list
             allow_add: false
@@ -113,7 +113,7 @@ collections:
               - { label: Key, name: key, widget: hidden }
               - { label: Title, name: title, widget: string }
               - { label: Short text, name: body, widget: text }
-              - { label: Longer text (Why Open AI page), name: detail, widget: text }
+              - { label: Longer text (Why Open Models page), name: detail, widget: text }
               - { label: Icon, name: icon, widget: select, options: [price, key, hands, balance] }
           - label: Policy principles
             name: principles
@@ -125,7 +125,7 @@ collections:
               - { label: Explanation, name: body, widget: text }
 
       - name: explainers
-        label: Open AI Explained
+        label: Open Models Explained
         file: src/content/site/explainers.json
         format: json
         fields:

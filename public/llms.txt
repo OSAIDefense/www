@@ -4,7 +4,7 @@
 
 ## Policy tracker
 
-- [Reviewed tracker](https://osaidefense.org/policy-tracker/): hand-verified AI bills and laws that affect open AI, with plain-English summaries and status
+- [Reviewed tracker](https://osaidefense.org/policy-tracker/): hand-verified AI bills and laws that affect open models, with plain-English summaries and status
 - [Every AI bill](https://osaidefense.org/policy-tracker/all-legislation/): all AI legislation in Congress and the states, from official feeds
 - [Congress and executive actions](https://osaidefense.org/policy-tracker/federal/)
 - [State by state](https://osaidefense.org/policy-tracker/state/)
@@ -12,8 +12,8 @@
 
 ## The issue
 
-- [Why open AI](https://osaidefense.org/why-open-ai/)
-- [Open AI explained](https://osaidefense.org/open-ai-explained/): plain-English answers
+- [Why open models](https://osaidefense.org/why-open-ai/)
+- [Open models explained](https://osaidefense.org/open-ai-explained/): plain-English answers
 - [Who this affects](https://osaidefense.org/who-this-affects/)
 - [Our principles](https://osaidefense.org/principles/)
 

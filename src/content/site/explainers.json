@@ -143,7 +143,7 @@
       "id": "dependency"
     },
     {
-      "q": "Can open AI be commercially successful?",
+      "q": "Can open models be commercially successful?",
       "short": "Yes. Open source is already one of the most successful business models in software.",
       "plain": [
         {
@@ -162,7 +162,7 @@
       "id": "commercial"
     },
     {
-      "q": "Does open AI mean there are no safety protections?",
+      "q": "Do open models come without safety protections?",
       "short": "No. Open models can be built and released responsibly, and openness helps researchers find and fix problems.",
       "plain": [
         {

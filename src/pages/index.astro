@@ -19,7 +19,7 @@ const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status
 const hot = threads.slice(0, 3);
 const more = [
   { label: 'Who this affects', href: '/who-this-affects/' },
-  { label: 'Open AI explained', href: '/open-ai-explained/' },
+  { label: 'Open models explained', href: '/open-ai-explained/' },
   { label: 'What we stand for', href: '/principles/' },
   { label: 'Research', href: '/research/' },
 ];
@@ -132,7 +132,7 @@ const more = [
     wiki
   />
 
-  <!-- ============ WHY OPEN AI MATTERS ============ -->
+  <!-- ============ WHY OPEN MODELS MATTER ============ -->
   <section class="section section--paper" aria-labelledby="why-h">
     <div class="container">
       <div class="sec-head">
@@ -151,7 +151,7 @@ const more = [
           ))
         }
       </div>
-      <p class="sec-more"><a class="link-arrow" href="/why-open-ai/">Read the full case for open AI</a></p>
+      <p class="sec-more"><a class="link-arrow" href="/why-open-ai/">Read the full case for open models</a></p>
     </div>
   </section>
 

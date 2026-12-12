@@ -1,6 +1,6 @@
 {
   "hero": {
-    "eyebrow": "Open AI. Open markets. Open future.",
+    "eyebrow": "Open models. Open markets. Open future.",
     "headline": "AI Shouldn’t Belong to",
     "headlineAccent": "Just a Few.",
     "lede": "AI will touch every job and business. We work to keep it open, affordable and competitive, so it belongs to everyone."
@@ -15,8 +15,8 @@
       "text": "they set the prices and the rules."
     },
     {
-      "lead": "Open AI models keep the door open",
-      "text": "for everyone else."
+      "lead": "Open models keep the door open,",
+      "text": "because anyone can download and build on them."
     }
   ],
   "messages": {
@@ -24,7 +24,7 @@
   },
   "community": {
     "eyebrow": "The community",
-    "title": "Join the debate over open AI.",
+    "title": "Join the debate over open models.",
     "lede": "Talk through AI policy with builders, small business owners and neighbors."
   },
   "why": {

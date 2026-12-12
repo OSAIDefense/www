@@ -1,6 +1,6 @@
 # OSAIDefense.org
 
-The website for OSAI Defense, the public voice for open AI. It is built with [Astro](https://astro.build) and React islands, and is published as static files.
+The website for OSAI Defense, the public voice for keeping AI open. It is built with [Astro](https://astro.build) and React islands, and is published as static files.
 
 ## Run it locally
 
@@ -27,7 +27,7 @@ Generated data is written to `public/data/` and is not committed.
 
 Most of the text on the site can be changed in the browser at [osaidefense.org/admin](https://osaidefense.org/admin/), with no code:
 
-- **Pages:** the front page (including the "Key messages" block), principles, Open AI Explained and the Who This Affects stories
+- **Pages:** the front page (including the "Key messages" block), principles, Open Models Explained and the Who This Affects stories
 - **Campaigns** and **Research and insights** articles
 
 Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.

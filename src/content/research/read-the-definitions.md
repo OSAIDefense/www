@@ -54,7 +54,7 @@ None of the federal bills below is law. Each is labeled on the tracker as **Prop
 
 ## Where openness is protected expressly
 
-**H.R. 10152, Open-Source AI Leadership Act** (ordered reported by the House committee 26–21 on September 16, 2026). <span class="claim claim--fact">From the text</span> The bill defines an open AI model by publicly released weights or open licensing, directs Commerce to support adoption of "qualified open models" from U.S. persons, and states: "Nothing in this Act may be construed to authorize the Secretary to ban, restrict, or otherwise make unavailable an open artificial intelligence model in interstate or foreign commerce."
+**H.R. 10152, Open-Source AI Leadership Act** (ordered reported by the House committee 26–21 on September 16, 2026). <span class="claim claim--fact">From the text</span> The bill defines an "open artificial intelligence model" by publicly released weights or open licensing, directs Commerce to support adoption of "qualified open models" from U.S. persons, and states: "Nothing in this Act may be construed to authorize the Secretary to ban, restrict, or otherwise make unavailable an open artificial intelligence model in interstate or foreign commerce."
 
 **Executive Order 14409** (signed June 2, 2026). <span class="claim claim--fact">From the text</span> Section 3(c) states that nothing in that section authorizes "a mandatory governmental licensing, preclearance, or permitting requirement for the development, publication, release, or distribution of new AI models, including frontier models." Its pre-release access framework for covered frontier models is voluntary.
 

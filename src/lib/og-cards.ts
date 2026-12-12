@@ -7,10 +7,10 @@ import { TILE } from '../data/legislatures';
 /** Share cards for fixed pages, keyed by page path. */
 const PAGES: Record<string, Card> = {
   '/': { kicker: 'Keep AI open', title: 'AI Shouldn’t Belong to Just a Few.' },
-  '/why-open-ai/': { kicker: 'Why open AI', title: 'The future of AI should not belong to two or three companies.' },
-  '/open-ai-explained/': { kicker: 'Open AI explained', title: 'Ten questions. Plain answers.', footer: 'Open weights, open source and why the difference matters.' },
+  '/why-open-ai/': { kicker: 'Why open models', title: 'The future of AI should not belong to two or three companies.' },
+  '/open-ai-explained/': { kicker: 'Open models explained', title: 'Ten questions. Plain answers.', footer: 'Open weights, open source and why the difference matters.' },
   '/who-this-affects/': { kicker: 'Who this affects', title: 'This affects more than Silicon Valley.' },
-  '/principles/': { kicker: 'Our principles', title: 'A policy framework for an open AI future.' },
+  '/principles/': { kicker: 'Our principles', title: 'A policy framework to keep AI open.' },
   '/policy-tracker/': { kicker: 'Policy tracker', title: 'The decisions being made today will shape who controls AI tomorrow.', footer: 'Congress, the White House and the states, sourced to the official record.' },
   '/policy-tracker/all-legislation/': { kicker: 'All-in-one AI tracker', title: 'Every AI bill. One place.', footer: 'Collected from official records and updated daily.' },
   '/policy-tracker/federal/': { kicker: 'Policy tracker', title: 'Federal legislation and executive action on AI.' },
@@ -26,7 +26,7 @@ const PAGES: Record<string, Card> = {
   '/resources/': { kicker: 'Resources', title: 'Go to the source.' },
   '/resources/glossary/': { kicker: 'Glossary', title: 'AI policy, in plain English.' },
   '/resources/press/': { kicker: 'Press kit', title: 'For journalists and partners.' },
-  '/about/': { kicker: 'About OSAI Defense', title: 'The public voice for open AI.' },
+  '/about/': { kicker: 'About OSAI Defense', title: 'The public voice for keeping AI open.' },
   '/join/': { kicker: 'Join the movement', title: 'AI is too important to be controlled by too few.', footer: 'Keep AI open. Keep innovation competitive.' },
   '/contact/': { kicker: 'Contact', title: 'Get in touch.' },
   '/privacy/': { kicker: 'Privacy', title: 'Your information, handled with care.' },

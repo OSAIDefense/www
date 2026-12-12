@@ -1,6 +1,6 @@
 ---
 title: 'Tell Congress: Keep AI Open'
-short: Congress is weighing national AI rules, including whether to override state laws. Ask your members of Congress to protect the right to build and share open AI models in whatever framework they write.
+short: Congress is weighing national AI rules, including whether to override state laws. Ask your members of Congress to protect the right to build and share open models in whatever framework they write.
 status: active
 urgency: normal
 audience: federal
