@@ -86,7 +86,7 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       site.prelaunch && (
         <div class="prelaunch" role="note">
           <div class="container">
-            <strong>Preview.</strong> OSAI Defense is preparing for launch. Content is in editorial review and may change.
+            <strong>New site:</strong> some content is still being reviewed. <a href="/contact/">Tell us what we got wrong</a>
           </div>
         </div>
       )
@@ -142,6 +142,10 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
         font-size: 0.82rem;
         padding-block: 0.45rem;
         text-align: center;
+      }
+      .prelaunch a {
+        color: #fff;
+        text-underline-offset: 0.2em;
       }
       .prelaunch strong {
         color: #fff;
