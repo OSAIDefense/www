@@ -1,0 +1,95 @@
+---
+import { site } from '../site.config';
+
+const chat = site.chatUrl;
+---
+<div class="community-bar">
+  <div class="container community-bar__inner">
+    <nav aria-label="OSAI Defense sites">
+      <a href="/" aria-current="true">Website</a>
+      {site.forumUrl && <a href={site.forumUrl}>Forum &amp; Wiki</a>}
+      <a href={chat}>Chat</a>
+    </nav>
+    <div data-osai-auth data-chat={chat}>
+      <span data-osai-guest>
+        <a data-osai-signin href={chat + '/sso/signin'}>Sign in</a>
+        <a data-osai-signup href={chat + '/sso/signup'}>Create account</a>
+      </span>
+      <span data-osai-member hidden>
+        <a data-osai-account href={chat + '/sso/account'}><span data-osai-name></span></a>
+        <a data-osai-signout href={chat + '/sso/signout'}>Sign out</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const auth = document.querySelector<HTMLElement>('[data-osai-auth]')!;
+  const guest = auth.querySelector<HTMLElement>('[data-osai-guest]')!;
+  const member = auth.querySelector<HTMLElement>('[data-osai-member]')!;
+  const displayName = auth.querySelector<HTMLElement>('[data-osai-name]')!;
+
+  function updateLinks() {
+    for (const [action, endpoint] of [['signin', 'signin'], ['signup', 'signup'], ['signout', 'signout']]) {
+      const link = auth.querySelector<HTMLAnchorElement>('[data-osai-' + action + ']')!;
+      const url = new URL('/sso/' + endpoint, auth.dataset.chat);
+      url.searchParams.set('return', location.href);
+      link.href = url.href;
+    }
+  }
+
+  async function updateSession() {
+    try {
+      const response = await fetch('/auth/osai/session', { cache: 'no-store' });
+      if (!response.ok) return;
+      const { user } = await response.json();
+      displayName.textContent = user?.display_name || user?.username || '';
+      guest.hidden = Boolean(user);
+      member.hidden = !user;
+    } catch {
+      // The public page and the Chat sign-in links are still available.
+    }
+  }
+
+  updateLinks();
+  addEventListener('hashchange', updateLinks);
+  addEventListener('pageshow', updateSession);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void updateSession();
+  });
+</script>
+
+<style>
+  .community-bar {
+    background: var(--ivory);
+    border-top: 1px solid var(--rule);
+    font-size: 0.88rem;
+  }
+
+  .community-bar__inner,
+  nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+  }
+
+  .community-bar__inner {
+    justify-content: space-between;
+    padding-block: 0.45rem;
+  }
+
+  [data-osai-auth] a + a {
+    margin-inline-start: 0.7rem;
+  }
+
+  a {
+    color: var(--navy-900);
+  }
+
+  [aria-current],
+  [data-osai-signin],
+  [data-osai-account] {
+    font-weight: 700;
+  }
+</style>

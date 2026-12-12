@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import CommunityAccount from './CommunityAccount.astro';
 import { nav } from '../site.config';
 
 const path = Astro.url.pathname;
@@ -68,6 +69,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
   </div>
+
+  <CommunityAccount />
 
   <div class="mobile-nav" id="mobile-nav" hidden>
     <div class="container">

@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 
 export default defineConfig({
-  site: 'https://osaidefense.org',
+  site: 'https://osai-defense.zapto.org',
   trailingSlash: 'ignore',
   integrations: [sitemap(), react()],
   // Inline the site's small stylesheets so they don't delay the first paint.

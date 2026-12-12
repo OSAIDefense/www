@@ -6,9 +6,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "predev": "node scripts/copy-editor.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-editor.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -18,7 +16,8 @@
     "data:lobbying": "node scripts/ingest/lobbying.mjs",
     "data:fec": "node scripts/ingest/fec.mjs",
     "data": "npm run data:officials && (npm run data:federal; npm run data:states; npm run data:lobbying; npm run data:fec; true)",
-    "data:forum": "node scripts/ingest/forum.mjs"
+    "data:forum": "node scripts/ingest/forum.mjs",
+    "start": "node server/index.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
@@ -29,14 +28,14 @@
     "@types/react-dom": "^19.3.0",
     "astro": "^7.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sirv": "^3.0.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@fontsource/public-sans": "^5.3.1",
     "@fontsource/source-serif-4": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
-    "@sveltia/cms": "5.6.8",
     "satori": "^0.64.3",
     "typescript": "^6.0.3"
   }
