@@ -72,7 +72,6 @@ const active = (await getTrackerItems()).filter((i) => i.group === 'active');
               <a class="card card--link camp" href={`/campaigns/${c.id}/`}>
                 <div class="camp__badges">
                   <span class="badge">{c.data.audience === 'federal' ? 'Congress' : 'State legislature'}</span>
-                  {c.data.review.status === 'draft' && <span class="badge badge--amber">Draft</span>}
                 </div>
                 <h3>{c.data.title}</h3>
                 <p class="muted">{c.data.short}</p>

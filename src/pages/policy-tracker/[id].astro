@@ -110,14 +110,12 @@ const ld = {
               <>
                 <p>
                   <span class="claim claim--position">Position: {POSITION_LABEL[analysis.position]}</span>
-                  {analysis.review.status === 'draft' && <span class="badge badge--amber">Draft, pending review</span>}
                 </p>
                 <p>{analysis.summary}</p>
               </>
             ) : (
               <p class="muted">
-                Our analysis of this {isBill ? 'bill' : 'action'} is in preparation. OSAI Defense publishes positions only after editorial review of
-                the full text.
+                Our analysis of this {isBill ? 'bill' : 'action'} is in preparation.
               </p>
             )
           }
