@@ -7,7 +7,9 @@ import { isPublishable } from '../../lib/legislation';
 import { getTrackerItems } from '../../lib/tracker-data';
 import ForumPanel from '../../components/ForumPanel.astro';
 
-const campaigns = (await getCollection('campaigns')).filter((c) => c.data.status === 'active' && isPublishable(c.data.review));
+const campaigns = (await getCollection('campaigns'))
+  .filter((c) => c.data.status === 'active' && isPublishable(c.data.review))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf());
 const active = (await getTrackerItems()).filter((i) => i.group === 'active');
 ---
 
