@@ -5,21 +5,34 @@ import { fileURLToPath } from 'node:url';
 import sirv from 'sirv';
 
 const {
-  OSAI_WWW_URL = 'https://osai-defense.zapto.org',
-  OSAI_FORUM_URL = 'https://osai-defenders.zapto.org',
-  OSAI_CHAT_URL = 'https://osai-defense-chat.zapto.org',
+  OSAI_WWW_URL,
+  OSAI_FORUM_URL,
+  OSAI_CHAT_URL,
   OSAI_ROCKET_URL,
-  OSAI_CHAT_BACKEND_URL = 'http://127.0.0.1:8872',
+  OSAI_CHAT_BACKEND_URL,
   OSAI_SSO_CLIENT_ID: clientId,
   OSAI_SSO_CLIENT_SECRET: clientSecret,
   OSAI_ADMIN_MM_ID: adminId,
-  PORT = '8873',
+  PORT = '8080',
 } = process.env;
 
 if (!clientId || !clientSecret) throw new Error('Website OAuth client credentials are required');
 
-const origins = new Set([OSAI_WWW_URL, OSAI_FORUM_URL, OSAI_CHAT_URL]);
-if (OSAI_ROCKET_URL) origins.add(OSAI_ROCKET_URL);
+const origins = new Set();
+for (const name of ['OSAI_WWW_URL', 'OSAI_FORUM_URL', 'OSAI_CHAT_URL', 'OSAI_ROCKET_URL']) {
+  const value = process.env[name];
+  if (name === 'OSAI_ROCKET_URL' && !value) continue;
+  const url = value && URL.parse(value);
+  if (!url || url.protocol !== 'https:' || url.origin !== value || origins.has(value)) {
+    throw new Error(`${name} must be a distinct HTTPS origin without a trailing slash`);
+  }
+  origins.add(value);
+}
+
+const backend = OSAI_CHAT_BACKEND_URL && URL.parse(OSAI_CHAT_BACKEND_URL);
+if (!backend || !['http:', 'https:'].includes(backend.protocol) || backend.origin !== OSAI_CHAT_BACKEND_URL) {
+  throw new Error('OSAI_CHAT_BACKEND_URL must be an HTTP(S) origin without a trailing slash');
+}
 const callback = OSAI_WWW_URL + '/auth/osai/callback';
 const key = createHash('sha256').update('osai-www-cookie-v1\0').update(clientSecret).digest();
 const flowCookie = '__Secure-osai-flow';
@@ -147,7 +160,8 @@ const serve = sirv(fileURLToPath(dist), { etag: true });
 const notFound = await readFile(new URL('404.html', dist));
 
 createServer(async (req, res) => {
-  const url = new URL(req.url, OSAI_WWW_URL);
+  const url = URL.parse(req.url, OSAI_WWW_URL);
+  if (!url) return res.writeHead(400).end();
   if (!url.pathname.startsWith('/auth/osai/')) {
     serve(req, res, () => res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(notFound));
     return;

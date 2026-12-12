@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://osai-defense.zapto.org/sitemap-index.xml
+Sitemap: https://osaidefense.org/sitemap-index.xml

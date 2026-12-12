@@ -1,6 +1,6 @@
-# OSAI Defense community website
+# OSAIDefense.org
 
-The public website for the OSAI Defense community at https://osai-defense.zapto.org. Astro builds static pages. A small Node service serves those pages and handles community sign-in.
+The website for OSAI Defense, the public voice for keeping AI open. It is built with [Astro](https://astro.build) and React islands, and is published as static files.
 
 ## Run it locally
 
@@ -23,11 +23,20 @@ The other data steps are optional locally. Every page that uses them shows a not
 
 Generated data is written to `public/data/` and is not committed.
 
-## Community accounts
+## Editing the site
 
-Public pages are available without signing in. Chat manages account creation, sign-in, and profile changes. The website stores a host-only session tied to the immutable Chat user ID. Signed-in page loads refresh the name from Chat.
+Most of the text on the site can be changed in the browser at [osaidefense.org/admin](https://osaidefense.org/admin/), with no code:
 
-Website content changes go through Git. The original OSAIDefense.org publishing service belongs to the upstream website.
+- **Pages:** the front page (including the "Key messages" block), principles, Open Models Explained and the Who This Affects stories
+- **Campaigns** and **Research and insights** articles
+
+Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.
+
+**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both publish. The sign-in service is in `services/editor-auth`.
+
+**Not editable there, on purpose:** bills, laws and executive actions (`src/content/legislation`). Those records change only against an official government source.
+
+The editor is [Sveltia CMS](https://github.com/sveltia/sveltia-cms) (MIT). Its version is pinned in `package.json`, and `scripts/copy-editor.mjs` copies it into `public/admin` at build time so all of its code is served from this site. The forms are defined in `public/admin/config.yml`, and the rules for page text in `src/lib/site-content.ts`.
 
 ## Community forum and wiki
 
@@ -53,22 +62,24 @@ While `prelaunch` is `true` in `src/site.config.ts`, drafts render with a "Draft
 - Illustrative stories are always marked as composite, not real people.
 - No policy conclusion is published without human review.
 
+## Configuration
+
+Set these as GitHub repository **variables** (Settings → Secrets and variables → Actions → Variables):
+
+| Variable | Purpose |
+| --- | --- |
+| `PUBLIC_FORMS_ENDPOINT` | Where sign-up, coalition, story and contact forms POST: `https://forms.osaidefense.org` (see `services/forms`). Forms show a disabled notice until set. |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the forms (public by design) |
+| `PUBLIC_FORUM_URL` | The community forum (ForumMagnum), e.g. `https://forum.osaidefense.org`. When set, the homepage hero shows the hottest threads, "Community" joins the menus and the community panels appear. Unset, all of it stays hidden |
+| `PUBLIC_CONTACT_EMAIL` | Shown on the contact page |
+| `PUBLIC_PLAUSIBLE_DOMAIN` or `PUBLIC_CF_ANALYTICS_TOKEN` | Optional cookieless analytics |
+
+Set the API keys above as repository **secrets**.
+
 ## Deploy
 
-Use a clean checkout of `csaftoiu/www` at `origin/main` and Node 24 or later. Build the public pages before starting the service.
+`.github/workflows/deploy.yml` builds the data and the site and publishes it to GitHub Pages on every push to `main`, daily at 10:00 UTC, and on demand. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.
 
-```sh
-export PUBLIC_FORUM_URL=https://osai-defenders.zapto.org
-npm ci
-npm run data:officials
-npm run data:forum
-npm run build
-```
+## Optional community sign-in
 
-Check that the forum build reports the Zapto host and its current discussion and wiki counts. The other feeds are optional and use the keys listed above. Public forms require a forms service and Turnstile widget configured for this host.
-
-The user service in `deploy/osai-www.service` serves the release at `~/osai-www/current` on loopback port 8873. Install it under `~/.config/systemd/user/`. The edge config is in `deploy/nginx-www.conf`. It suppresses access and error logs for this vhost to keep authorization codes out of logs.
-
-Keep `~/osai-sso/www.env` mode 0600. Set `OSAI_SSO_CLIENT_ID` and `OSAI_SSO_CLIENT_SECRET` from the trusted Mattermost OAuth client. Its callback is `https://osai-defense.zapto.org/auth/osai/callback`. Set `OSAI_CHAT_BACKEND_URL=http://127.0.0.1:8872` for direct access to the Chat server and `OSAI_ADMIN_MM_ID` to the verified administrator's immutable Chat user ID. The separate `OSAI_WWW_URL`, `OSAI_FORUM_URL`, and `OSAI_CHAT_URL` origins allow isolated HTTPS bench deployments.
-
-When Rocket.Chat is ready, set `PUBLIC_ROCKET_URL=https://osai-defense-rocket.zapto.org` during the build to show both chat links. Set `OSAI_ROCKET_URL` to the same origin at runtime to permit OAuth returns to it. Until then, leave both unset.
+See [community sign-in deployment and rollback](docs/community-sso.md) for running the website with shared community accounts.

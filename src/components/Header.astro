@@ -4,6 +4,7 @@ import CommunityAccount from './CommunityAccount.astro';
 import { nav } from '../site.config';
 
 const path = Astro.url.pathname;
+const communitySso = import.meta.env.PUBLIC_COMMUNITY_SSO === '1';
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
@@ -70,7 +71,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     </button>
   </div>
 
-  <CommunityAccount />
+  {communitySso && <CommunityAccount />}
 
   <div class="mobile-nav" id="mobile-nav" hidden>
     <div class="container">

@@ -7,7 +7,7 @@ import forum from './data/forum.json';
  */
 export const site = {
   name: 'OSAI Defense',
-  url: 'https://osai-defense.zapto.org',
+  url: new URL(import.meta.env.SITE).origin,
   tagline: 'AI is too important to be controlled by too few.',
   description:
     'OSAI Defense defends open-weight AI, open-source software, fair competition and every American’s ability to build with and benefit from artificial intelligence.',
@@ -43,8 +43,6 @@ export const site = {
    * https://forum.osaidefense.org. When set, "Community" appears in the
    * menus and the "From the community" panels show its latest discussions.
    */
-  chatUrl: (import.meta.env.PUBLIC_CHAT_URL as string | undefined) || 'https://osai-defense-chat.zapto.org',
-  rocketUrl: (import.meta.env.PUBLIC_ROCKET_URL as string | undefined) || undefined,
   forumUrl: (import.meta.env.PUBLIC_FORUM_URL as string | undefined)?.replace(/\/+$/, '') || undefined,
 
   social: {
@@ -108,9 +106,9 @@ export const nav: NavItem[] = [
             label: 'Community',
             href: site.forumUrl,
             children: [
-              { label: 'Forum & Wiki', href: site.forumUrl },
-              { label: site.rocketUrl ? 'Mattermost' : 'Chat', href: site.chatUrl },
-              ...(site.rocketUrl ? [{ label: 'Rocket.Chat', href: site.rocketUrl }] : []),
+              { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
+              { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
+              { label: 'Chat', href: 'https://chat.rockylinux.org/osai', blurb: 'Chat with the OSAI Defense community' },
             ],
           },
         ]

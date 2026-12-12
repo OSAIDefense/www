@@ -1,15 +1,26 @@
 ---
 import { site } from '../site.config';
 
-const chat = site.chatUrl;
+function httpsOrigin(value: string | undefined, name: string) {
+  if (!value || new URL(value).protocol !== 'https:' || new URL(value).origin !== value) {
+    throw new Error(`${name} must be an HTTPS origin without a trailing slash`);
+  }
+  return value;
+}
+
+const forum = httpsOrigin(site.forumUrl, 'PUBLIC_FORUM_URL');
+const chat = httpsOrigin(import.meta.env.PUBLIC_CHAT_URL, 'PUBLIC_CHAT_URL');
+const rocket = import.meta.env.PUBLIC_ROCKET_URL
+  ? httpsOrigin(import.meta.env.PUBLIC_ROCKET_URL, 'PUBLIC_ROCKET_URL')
+  : undefined;
 ---
 <div class="community-bar">
   <div class="container community-bar__inner">
     <nav aria-label="OSAI Defense sites">
       <a href="/" aria-current="true">Website</a>
-      {site.forumUrl && <a href={site.forumUrl}>Forum &amp; Wiki</a>}
-      <a href={chat}>{site.rocketUrl ? 'Mattermost' : 'Chat'}</a>
-      {site.rocketUrl && <a href={site.rocketUrl}>Rocket.Chat</a>}
+      <a href={forum}>Forum &amp; Wiki</a>
+      <a href={chat}>{rocket ? 'Mattermost' : 'Chat'}</a>
+      {rocket && <a href={rocket}>Rocket.Chat</a>}
     </nav>
     <div data-osai-auth data-chat={chat}>
       <span data-osai-guest>
