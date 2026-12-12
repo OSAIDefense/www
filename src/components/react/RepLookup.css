@@ -11,42 +11,96 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--blue-600);
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.65rem;
 }
-.rl__row {
+.rl__opt {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.rl__fields {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+.rl__field {
+  min-width: 0;
+}
+.rl__inputwrap {
   position: relative;
-  display: flex;
-  gap: 0.6rem;
 }
 .rl__pin {
   position: absolute;
-  left: 1rem;
+  left: 0.9rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--ink-3);
   pointer-events: none;
 }
 .rl__input.rl__input {
-  flex: 1;
-  min-height: 60px;
-  padding-left: 3rem;
-  font: 600 1.4rem/1 var(--font-sans);
-  letter-spacing: 0.08em;
+  width: 100%;
+  min-height: 54px;
+  padding-left: 2.8rem;
+  font: 600 1.25rem/1 var(--font-sans);
+  letter-spacing: 0.06em;
   border-radius: 14px;
   font-variant-numeric: tabular-nums;
 }
-.rl__btn {
-  min-height: 60px;
+.rl__street.rl__street {
+  width: 100%;
+  min-height: 54px;
+  padding-inline: 1rem;
+  font: 500 1rem/1.2 var(--font-sans);
   border-radius: 14px;
-  padding-inline: 1.6rem;
 }
-@media (max-width: 540px) {
-  .rl__row {
-    flex-direction: column;
+.rl__btn {
+  min-height: 54px;
+  border-radius: 14px;
+  padding-inline: 1.5rem;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .rl__fields {
+    grid-template-columns: 1fr;
   }
-  .rl__pin {
-    top: 30px;
-  }
+}
+.rl__exact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.rl__exact p {
+  margin: 0;
+}
+.rl__split {
+  display: grid;
+  gap: 0.85rem;
+}
+.rl__split > p {
+  margin: 0;
+}
+.rl__narrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.rl__narrow-input.rl__narrow-input {
+  flex: 1 1 14rem;
+  min-height: 40px;
+  padding-inline: 0.85rem;
+  font: 500 0.94rem/1.2 var(--font-sans);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.rl__narrow-err {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #8f221b;
+  font-weight: 600;
 }
 .rl__help {
   margin: 0.8rem 0 0;

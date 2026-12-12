@@ -19,8 +19,9 @@
  * rather than publishing stale or invented contact details.
  */
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { noEmDash } from './lib/text.mjs';
-import { OPENSTATES_JURISDICTIONS, parseStateOfficialsCsv } from './lib/state-officials.mjs';
+import { OPENSTATES_JURISDICTIONS, parseOfficesFromYaml, parseStateOfficialsCsv } from './lib/state-officials.mjs';
 import { join } from 'node:path';
 
 const OUT = join(process.cwd(), 'public', 'data');
@@ -33,6 +34,8 @@ const SOURCES = {
   house: 'https://clerk.house.gov/xml/lists/MemberData.xml',
   houseDirectory: 'https://www.house.gov/representatives',
   openstates: 'https://open.pluralpolicy.com/data/legislator-csv/',
+  openstatesPeople: 'https://github.com/openstates/people/archive/refs/heads/main.tar.gz',
+  censusGeocoder: 'https://geocoding.geo.census.gov/geocoder/',
   cd: `${CENSUS}/tab20_cd11920_zcta520_natl.txt`,
   sldu: `${CENSUS}/tab20_sldu202420_zcta520_natl.txt`,
   sldl: `${CENSUS}/tab20_sldl202420_zcta520_natl.txt`,
@@ -195,12 +198,58 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
+/**
+ * Download the public `openstates/people` tarball and extract `offices` by
+ * person ID so capitol phone numbers and office addresses (currently blank in
+ * Open States' CSV export) are populated for state legislators.
+ */
+async function fetchOpenStatesOffices() {
+  const res = await fetch(SOURCES.openstatesPeople, { headers: UA });
+  if (!res.ok) throw new Error(`${SOURCES.openstatesPeople} → HTTP ${res.status}`);
+  const tar = gunzipSync(Buffer.from(await res.arrayBuffer()));
+  const byId = new Map();
+  let pos = 0;
+  let paxPath = null;
+
+  while (pos + 512 <= tar.length) {
+    const header = tar.subarray(pos, pos + 512);
+    if (header.every((b) => b === 0)) break;
+    const rawName = header.subarray(0, 100).toString('utf8').replace(/\0.*$/, '');
+    const prefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/, '');
+    const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim(), 8) || 0;
+    const type = String.fromCharCode(header[156]);
+    pos += 512;
+    const body = tar.subarray(pos, pos + size);
+    pos += Math.ceil(size / 512) * 512;
+
+    if (type === 'x') {
+      const m = body.toString('utf8').match(/path=([^\n]+)/);
+      if (m) paxPath = m[1];
+      continue;
+    }
+    const fullName = paxPath ?? (prefix ? `${prefix}/${rawName}` : rawName);
+    paxPath = null;
+    if ((type === '0' || type === '\0') && /\/data\/[a-z]{2}\/legislature\/[^/]+\.yml$/.test(fullName)) {
+      const parsed = parseOfficesFromYaml(body.toString('utf8'));
+      if (parsed?.offices.length) byId.set(parsed.id, parsed.offices);
+    }
+  }
+  if (byId.size < 6500) throw new Error(`openstates/people archive looks incomplete (${byId.size} office records)`);
+  return byId;
+}
+
 /** Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR. */
 async function fetchStateOfficials() {
-  const entries = await mapLimit(OPENSTATES_JURISDICTIONS, 8, async (st) => {
-    const code = st.toLowerCase();
-    const csv = await get(`${OPENSTATES}/${code}.csv`);
-    const parsed = parseStateOfficialsCsv(csv);
+  const [officesById, csvs] = await Promise.all([
+    fetchOpenStatesOffices(),
+    mapLimit(OPENSTATES_JURISDICTIONS, 8, async (st) => {
+      const code = st.toLowerCase();
+      const csv = await get(`${OPENSTATES}/${code}.csv`);
+      return [st, code, csv];
+    }),
+  ]);
+  const entries = csvs.map(([st, code, csv]) => {
+    const parsed = parseStateOfficialsCsv(csv, officesById);
     if (parsed.count === 0) throw new Error(`Open States ${st} legislator CSV looks empty`);
     return [code, parsed];
   });
@@ -270,6 +319,8 @@ async function main() {
           { label: 'Office of the Clerk, U.S. House of Representatives, Member data (XML)', url: SOURCES.house },
           { label: 'U.S. House of Representatives, Directory of Representatives (member websites)', url: SOURCES.houseDirectory },
           { label: 'Open States, Current state legislators (CSV)', url: SOURCES.openstates },
+          { label: 'Open States, People directory (capitol offices and phones)', url: 'https://github.com/openstates/people' },
+          { label: 'U.S. Census Bureau Geocoder (optional street-address district matching)', url: SOURCES.censusGeocoder },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 119th Congressional District relationship file', url: SOURCES.cd },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 2024 State Legislative District (upper) relationship file', url: SOURCES.sldu },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 2024 State Legislative District (lower) relationship file', url: SOURCES.sldl },

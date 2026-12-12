@@ -1,9 +1,9 @@
 /**
- * Pure CSV parsing, contact selection, and district matching helpers for
- * Open States current state legislator data (`people/current/<st>.csv`).
+ * Pure CSV/YAML parsing, contact selection, Census Geocoder response parsing,
+ * and district matching helpers for state legislator lookup.
  *
  * Kept free of Node built-ins so both `scripts/build-officials.mjs` and the
- * client-side `RepLookup` component share one district-matching implementation.
+ * client-side `RepLookup` component share one tested implementation.
  */
 
 export const OPENSTATES_JURISDICTIONS = [
@@ -11,6 +11,16 @@ export const OPENSTATES_JURISDICTIONS = [
   'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH',
   'OK', 'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
 ];
+
+const FIPS_TO_STATE = {
+  '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA', '08': 'CO', '09': 'CT', '10': 'DE', '11': 'DC',
+  '12': 'FL', '13': 'GA', '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN', '19': 'IA', '20': 'KS', '21': 'KY',
+  '22': 'LA', '23': 'ME', '24': 'MD', '25': 'MA', '26': 'MI', '27': 'MN', '28': 'MS', '29': 'MO', '30': 'MT',
+  '31': 'NE', '32': 'NV', '33': 'NH', '34': 'NJ', '35': 'NM', '36': 'NY', '37': 'NC', '38': 'ND', '39': 'OH',
+  '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI', '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT',
+  '50': 'VT', '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI', '56': 'WY', '60': 'AS', '66': 'GU', '69': 'MP',
+  '72': 'PR', '78': 'VI',
+};
 
 const ORDINALS = {
   '1st': 'first', '2nd': 'second', '3rd': 'third', '4th': 'fourth', '5th': 'fifth',
@@ -82,6 +92,51 @@ export function parseCsv(text) {
 }
 
 const cleanText = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+function unquoteYaml(v) {
+  const s = String(v ?? '').trim();
+  if (s.startsWith("'") && s.endsWith("'") && s.length >= 2) {
+    return s.slice(1, -1).replace(/''/g, "'").trim();
+  }
+  if (s.startsWith('"') && s.endsWith('"') && s.length >= 2) {
+    return s.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+  }
+  return s;
+}
+
+/**
+ * Extract `id` and `offices` (classification, address, voice) from an
+ * Open States `people` YAML record. Used to backfill capitol phone numbers
+ * and office addresses omitted from the Open States CSV export.
+ */
+export function parseOfficesFromYaml(yml) {
+  const text = String(yml ?? '');
+  const idMatch = text.match(/^id:\s*(.+)$/m);
+  if (!idMatch) return null;
+  const id = unquoteYaml(idMatch[1]);
+  if (!id) return null;
+
+  const officesIdx = text.search(/^offices:\s*$/m);
+  if (officesIdx === -1) return { id, offices: [] };
+
+  const lines = text.slice(officesIdx).split(/\r?\n/).slice(1);
+  const offices = [];
+  let current = null;
+  for (const line of lines) {
+    if (/^[a-zA-Z_][a-zA-Z0-9_-]*:/.test(line)) break;
+    const item = line.match(/^\s*-\s+([a-zA-Z_]+):\s*(.*)$/);
+    if (item) {
+      current = { [item[1]]: unquoteYaml(item[2]) };
+      offices.push(current);
+      continue;
+    }
+    const prop = line.match(/^\s+([a-zA-Z_]+):\s*(.*)$/);
+    if (prop && current) {
+      current[prop[1]] = unquoteYaml(prop[2]);
+    }
+  }
+  return { id, offices };
+}
 
 /** Normalize Open States party strings to short codes when standard, or preserve specific labels. */
 export function normalizeParty(raw) {
@@ -214,17 +269,34 @@ export function normalizeDistrictKey(label) {
   return x.replace(/\s+/g, ' ').trim();
 }
 
+function enrichRowWithOffices(row, offices) {
+  if (!offices?.length) return row;
+  const capitol = offices.find((o) => /capitol/i.test(o.classification ?? ''));
+  const district = offices.find((o) => /district/i.test(o.classification ?? ''));
+  const fallback = offices.find((o) => o.voice || o.address);
+  return {
+    ...row,
+    capitol_voice: cleanText(row.capitol_voice) || cleanText(capitol?.voice) || '',
+    district_voice: cleanText(row.district_voice) || cleanText(district?.voice) || cleanText(fallback?.voice) || '',
+    capitol_address: cleanText(row.capitol_address) || cleanText(capitol?.address) || '',
+    district_address: cleanText(row.district_address) || cleanText(district?.address) || cleanText(fallback?.address) || '',
+  };
+}
+
 /**
  * Parse an Open States `people/current/<st>.csv` text into a sharded state directory
- * keyed by normalized district key per chamber.
+ * keyed by normalized district key per chamber. Optionally merges capitol/district
+ * office phone and address details from an `officesById` Map parsed from `openstates/people`.
  */
-export function parseStateOfficialsCsv(csvText) {
+export function parseStateOfficialsCsv(csvText, officesById) {
   const rows = parseCsv(csvText);
   const upper = {};
   const lower = {};
   let count = 0;
 
-  for (const row of rows) {
+  for (const rawRow of rows) {
+    const id = cleanText(rawRow.id);
+    const row = officesById?.has(id) ? enrichRowWithOffices(rawRow, officesById.get(id)) : rawRow;
     const name = cleanText(row.name);
     const rawChamber = cleanText(row.current_chamber).toLowerCase();
     const rawDistrict = cleanText(row.current_district);
@@ -283,6 +355,47 @@ export function matchStateDistrict(stateDir, chamber, censusDistrictLabel) {
     if (seats.length) return seats;
   }
   return [];
+}
+
+/**
+ * Extract exact congressional and state legislative districts from a U.S. Census
+ * Bureau Geocoder `geographies` response payload.
+ */
+export function parseCensusGeographies(payload) {
+  const match = payload?.result?.addressMatches?.[0];
+  if (!match) return null;
+  const geos = match.geographies ?? {};
+  const keys = Object.keys(geos);
+
+  const cdKey = keys.find((k) => /Congressional Districts/i.test(k));
+  const upKey = keys.find((k) => /State Legislative Districts\s*-\s*Upper/i.test(k));
+  const loKey = keys.find((k) => /State Legislative Districts\s*-\s*Lower/i.test(k));
+
+  const cdRec = cdKey ? geos[cdKey]?.[0] : undefined;
+  const upRec = upKey ? geos[upKey]?.[0] : undefined;
+  const loRec = loKey ? geos[loKey]?.[0] : undefined;
+
+  const stateFips = geos.States?.[0]?.STATE ?? cdRec?.STATE ?? upRec?.STATE ?? loRec?.STATE ?? cdRec?.GEOID?.slice(0, 2);
+  const state = geos.States?.[0]?.STUSAB ?? (stateFips ? FIPS_TO_STATE[stateFips] : undefined);
+  if (!state) return null;
+
+  let cd = null;
+  if (cdRec?.GEOID && cdRec.GEOID.length >= 4) {
+    let dist = cdRec.GEOID.slice(2);
+    if (dist === '98' || dist === 'ZZ') dist = '00';
+    cd = `${state}${dist}`;
+  }
+
+  const upper = upRec?.NAME && !/not defined/i.test(upRec.NAME) ? cleanText(upRec.NAME) : null;
+  const lower = loRec?.NAME && !/not defined/i.test(loRec.NAME) ? cleanText(loRec.NAME) : null;
+
+  return {
+    matchedAddress: cleanText(match.matchedAddress),
+    state,
+    cd,
+    upper,
+    lower,
+  };
 }
 
 /** Format a human-readable role line for a state legislator card. */
