@@ -108,6 +108,7 @@ export const nav: NavItem[] = [
             children: [
               { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
               { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
+              { label: 'Chat', href: 'https://chat.rockylinux.org/osai', blurb: 'Chat with the OSAI Defense community' },
             ],
           },
         ]
