@@ -51,9 +51,26 @@ const FIPS = {
   '72': 'PR', '78': 'VI',
 };
 
+async function fetchWithRetry(url, retries = 3) {
+  let lastErr;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, { headers: UA });
+      if (res.ok) return res;
+      const retryable = res.status === 429 || res.status >= 500;
+      lastErr = new Error(`${url} → HTTP ${res.status}`);
+      if (!retryable || attempt === retries) throw lastErr;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === retries) throw err;
+    }
+    await new Promise((r) => setTimeout(r, 500 * 2 ** (attempt - 1)));
+  }
+  throw lastErr;
+}
+
 async function get(url) {
-  const res = await fetch(url, { headers: UA });
-  if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
+  const res = await fetchWithRetry(url);
   return res.text();
 }
 
@@ -204,38 +221,45 @@ async function mapLimit(items, limit, fn) {
  * Open States' CSV export) are populated for state legislators.
  */
 async function fetchOpenStatesOffices() {
-  const res = await fetch(SOURCES.openstatesPeople, { headers: UA });
-  if (!res.ok) throw new Error(`${SOURCES.openstatesPeople} → HTTP ${res.status}`);
-  const tar = gunzipSync(Buffer.from(await res.arrayBuffer()));
-  const byId = new Map();
-  let pos = 0;
-  let paxPath = null;
+  try {
+    const res = await fetchWithRetry(SOURCES.openstatesPeople);
+    const tar = gunzipSync(Buffer.from(await res.arrayBuffer()));
+    const byId = new Map();
+    let pos = 0;
+    let paxPath = null;
 
-  while (pos + 512 <= tar.length) {
-    const header = tar.subarray(pos, pos + 512);
-    if (header.every((b) => b === 0)) break;
-    const rawName = header.subarray(0, 100).toString('utf8').replace(/\0.*$/, '');
-    const prefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/, '');
-    const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim(), 8) || 0;
-    const type = String.fromCharCode(header[156]);
-    pos += 512;
-    const body = tar.subarray(pos, pos + size);
-    pos += Math.ceil(size / 512) * 512;
+    while (pos + 512 <= tar.length) {
+      const header = tar.subarray(pos, pos + 512);
+      if (header.every((b) => b === 0)) break;
+      const rawName = header.subarray(0, 100).toString('utf8').replace(/\0.*$/, '');
+      const prefix = header.subarray(345, 500).toString('utf8').replace(/\0.*$/, '');
+      const size = parseInt(header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim(), 8) || 0;
+      const type = String.fromCharCode(header[156]);
+      pos += 512;
+      const body = tar.subarray(pos, pos + size);
+      pos += Math.ceil(size / 512) * 512;
 
-    if (type === 'x') {
-      const m = body.toString('utf8').match(/path=([^\n]+)/);
-      if (m) paxPath = m[1];
-      continue;
+      if (type === 'x') {
+        const m = body.toString('utf8').match(/path=([^\n]+)/);
+        if (m) paxPath = m[1];
+        continue;
+      }
+      const fullName = paxPath ?? (prefix ? `${prefix}/${rawName}` : rawName);
+      paxPath = null;
+      if ((type === '0' || type === '\0') && /\/data\/[a-z]{2}\/legislature\/[^/]+\.yml$/.test(fullName)) {
+        const parsed = parseOfficesFromYaml(body.toString('utf8'));
+        if (parsed?.offices.length) byId.set(parsed.id, parsed.offices);
+      }
     }
-    const fullName = paxPath ?? (prefix ? `${prefix}/${rawName}` : rawName);
-    paxPath = null;
-    if ((type === '0' || type === '\0') && /\/data\/[a-z]{2}\/legislature\/[^/]+\.yml$/.test(fullName)) {
-      const parsed = parseOfficesFromYaml(body.toString('utf8'));
-      if (parsed?.offices.length) byId.set(parsed.id, parsed.offices);
+    if (byId.size < 6500) {
+      console.warn(`Warning: openstates/people archive looks incomplete (${byId.size} office records); continuing without capitol office backfill.`);
+      return new Map();
     }
+    return byId;
+  } catch (err) {
+    console.warn(`Warning: could not fetch openstates/people capitol offices (${err.message}); continuing with Open States CSVs only.`);
+    return new Map();
   }
-  if (byId.size < 6500) throw new Error(`openstates/people archive looks incomplete (${byId.size} office records)`);
-  return byId;
 }
 
 /** Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR. */

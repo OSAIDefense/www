@@ -49,7 +49,7 @@ async function queryAddress(street: string, zip: string): Promise<CensusAddressM
     street,
     zip,
     benchmark: 'Public_AR_Current',
-    vintage: 'Current_Current',
+    vintage: 'ACS2025_Current',
   });
   return parseCensusGeographies(await jsonp(`${GEOCODER_BASE}/address?${qs}`));
 }
@@ -58,7 +58,7 @@ async function queryOneLine(address: string): Promise<CensusAddressMatch | null>
   const qs = new URLSearchParams({
     address,
     benchmark: 'Public_AR_Current',
-    vintage: 'Current_Current',
+    vintage: 'ACS2025_Current',
   });
   return parseCensusGeographies(await jsonp(`${GEOCODER_BASE}/onelineaddress?${qs}`));
 }

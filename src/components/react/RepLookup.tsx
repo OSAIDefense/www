@@ -112,7 +112,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
     const p = new URLSearchParams(location.search).get('zip');
     if (p && /^\d{5}$/.test(p)) {
       setZip(p);
-      void lookup(p, '');
+      void lookup(p);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -194,42 +194,24 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
     };
   }
 
-  async function lookup(z: string, rawStreet: string) {
-    const trimmedStreet = rawStreet.trim();
+  async function lookup(z: string) {
     setStatus('loading');
     setError('');
+    setStreet('');
     setAddressStatus('idle');
     setAddressError('');
     try {
-      const [shard, d, geo] = await Promise.all([
+      const [shard, d] = await Promise.all([
         fetch(`/data/zip/${z.slice(0, 3)}.json`).then((r) => (r.ok ? r.json() : {})),
         loadDirs(),
-        trimmedStreet
-          ? geocodeStreetAddress(trimmedStreet, z).catch(() => 'error' as const)
-          : Promise.resolve(null),
       ]);
-
-      if (geo && geo !== 'error') {
-        const cds: [string, number][] = geo.cd ? [[geo.cd, 1]] : [];
-        const upper: [string, number, string][] = geo.upper ? [[geo.upper, 1, geo.state]] : [];
-        const lower: [string, number, string][] = geo.lower ? [[geo.lower, 1, geo.state]] : [];
-        const res = await assembleResult(z, cds, upper, lower, d, geo.matchedAddress);
-        setResult(res);
-        setStatus('done');
-        track('rep_lookup', { states: res.states.join(','), exact: '1' });
-        const url = new URL(location.href);
-        url.searchParams.set('zip', z);
-        history.replaceState(null, '', url);
-        requestAnimationFrame(() => resultsRef.current?.focus());
-        return;
-      }
 
       const entry: ZipEntry | undefined = (shard as Record<string, ZipEntry>)[z];
       if (!entry || (!entry.cd && !entry.u && !entry.l)) {
         setResult(null);
         setStatus('error');
         setError(
-          `We couldn’t match ${z} to a district. Some ZIP codes (P.O. boxes and single-building ZIPs) have no Census area. Try your street address with your city and state, or use the official House lookup below.`,
+          `We couldn’t match ${z} to a district. Some ZIP codes (P.O. boxes and single-building ZIPs) have no Census area. Try a nearby residential ZIP, or use the official House lookup below.`,
         );
         return;
       }
@@ -239,14 +221,6 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
       const res = await assembleResult(z, cds, upper, lower, d);
       setResult(res);
       setStatus('done');
-      if (trimmedStreet) {
-        setAddressStatus('error');
-        setAddressError(
-          geo === 'error'
-            ? 'The Census address lookup didn’t respond right now. Showing all overlapping districts for your ZIP instead.'
-            : 'We couldn’t pinpoint that street address in the Census directory. Try adding your city and state (e.g. 1600 Farnam St, Omaha, NE), or check the overlapping districts below.',
-        );
-      }
       track('rep_lookup', { states: res.states.join(',') });
       const url = new URL(location.href);
       url.searchParams.set('zip', z);
@@ -278,12 +252,19 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
         );
         return;
       }
+      const matchedZip = geo.matchedAddress.match(/,\s*(\d{5})(?:-\d{4})?$/)?.[1] ?? result.zip;
       const cds: [string, number][] = geo.cd ? [[geo.cd, 1]] : [];
       const upper: [string, number, string][] = geo.upper ? [[geo.upper, 1, geo.state]] : [];
       const lower: [string, number, string][] = geo.lower ? [[geo.lower, 1, geo.state]] : [];
-      const exactRes = await assembleResult(result.zip, cds, upper, lower, d, geo.matchedAddress);
+      const exactRes = await assembleResult(matchedZip, cds, upper, lower, d, geo.matchedAddress);
       setResult(exactRes);
       setAddressStatus('idle');
+      if (matchedZip !== result.zip) {
+        setZip(matchedZip);
+        const url = new URL(location.href);
+        url.searchParams.set('zip', matchedZip);
+        history.replaceState(null, '', url);
+      }
       track('rep_lookup', { states: exactRes.states.join(','), exact: '1' });
     } catch {
       setAddressStatus('error');
@@ -298,7 +279,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
       setError('Enter a five-digit ZIP code.');
       return;
     }
-    void lookup(zip, street);
+    void lookup(zip);
   }
 
   const splitHouse = Boolean(result && !result.matchedAddress && result.house.length > 1);
@@ -310,52 +291,33 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
 
   return (
     <div className="rl">
-      <form className="rl__form" onSubmit={onSubmit} role="search" aria-label="Find your representatives by ZIP code or street address">
-        <div className="rl__fields">
-          <div className="rl__field rl__field--zip">
-            <label htmlFor="rl-zip" className="rl__label">
-              Your ZIP code
-            </label>
-            <div className="rl__inputwrap">
-              <span className="rl__pin" aria-hidden="true">
-                <Icon name="pin" size={22} />
-              </span>
-              <input
-                id="rl-zip"
-                className="rl__input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                pattern="[0-9]{5}"
-                maxLength={5}
-                placeholder="e.g. 43215"
-                value={zip}
-                onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                aria-describedby="rl-help"
-              />
-            </div>
-          </div>
-          <div className="rl__field rl__field--street">
-            <label htmlFor="rl-street" className="rl__label">
-              Street address <span className="rl__opt">(optional, narrows split ZIPs)</span>
-            </label>
-            <input
-              id="rl-street"
-              className="rl__street"
-              type="text"
-              autoComplete="street-address"
-              placeholder="e.g. 6500 NW Expressway"
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
-            />
-          </div>
+      <form className="rl__form" onSubmit={onSubmit} role="search" aria-label="Find your representatives by ZIP code">
+        <label htmlFor="rl-zip" className="rl__label">
+          Your ZIP code
+        </label>
+        <div className="rl__row">
+          <span className="rl__pin" aria-hidden="true">
+            <Icon name="pin" size={22} />
+          </span>
+          <input
+            id="rl-zip"
+            className="rl__input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            pattern="[0-9]{5}"
+            maxLength={5}
+            placeholder="e.g. 43215"
+            value={zip}
+            onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+            aria-describedby="rl-help"
+          />
           <button className="btn rl__btn" type="submit" disabled={status === 'loading' || status === 'nodata'}>
             {status === 'loading' ? 'Looking up…' : 'Find my lawmakers'}
           </button>
         </div>
         <p id="rl-help" className="rl__help">
-          We don’t store your ZIP code or address. ZIP lookups run locally; optional street addresses are checked directly with the U.S. Census
-          Bureau Geocoder.
+          We don’t store your ZIP code. ZIP lookups run locally in your browser.
         </p>
       </form>
 
@@ -385,10 +347,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
               <button
                 type="button"
                 className="btn btn--ghost btn--sm"
-                onClick={() => {
-                  setStreet('');
-                  void lookup(result.zip, '');
-                }}
+                onClick={() => void lookup(result.zip)}
               >
                 Show all districts in {result.zip}
               </button>
@@ -398,10 +357,10 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
             <div className="notice notice--blue rl__split">
               <p>
                 <strong>Your ZIP code crosses district lines.</strong> We show every district that overlaps it, with the share of the ZIP’s land
-                area in each. Enter your street address to pinpoint your exact U.S. House and state legislative districts.
+                area in each. Add your street address below to pinpoint your exact U.S. House and state legislative districts.
               </p>
               <form className="rl__narrow" onSubmit={narrowByAddress}>
-                <label htmlFor="rl-narrow-street" className="sr-only">
+                <label htmlFor="rl-narrow-street" className="visually-hidden">
                   Street address in {result.zip}
                 </label>
                 <input
@@ -409,14 +368,18 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
                   className="rl__narrow-input"
                   type="text"
                   autoComplete="street-address"
-                  placeholder="Street address (e.g. 6500 NW Expressway)"
+                  placeholder="e.g. 6500 NW Expressway"
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
+                  aria-describedby="rl-narrow-note"
                 />
-                <button className="btn btn--sm" type="submit" disabled={addressStatus === 'loading'}>
+                <button className="btn btn--sm rl__narrow-btn" type="submit" disabled={addressStatus === 'loading'}>
                   {addressStatus === 'loading' ? 'Checking address…' : 'Pinpoint my districts'}
                 </button>
               </form>
+              <p id="rl-narrow-note" className="rl__narrow-note">
+                Optional: your street address is checked directly with the U.S. Census Bureau Geocoder and is not stored by us.
+              </p>
               {addressStatus === 'error' && addressError && (
                 <p className="rl__narrow-err" role="alert">
                   {addressError}
@@ -424,35 +387,34 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
               )}
             </div>
           )}
-          {!splitAny && !result.matchedAddress && addressStatus === 'error' && addressError && (
-            <div className="notice notice--amber rl__msg" role="alert">
-              <p>{addressError}</p>
-            </div>
-          )}
 
           <section className="rl__group" aria-labelledby="rl-house">
             <h3 id="rl-house">
               <Icon name="capitol" size={20} /> U.S. House of Representatives
             </h3>
-            <div className="rl__cards">
-              {result.house.map(({ seat, share }) => (
-                <OfficialCard
-                  key={seat.stateDistrict}
-                  role={`U.S. Representative, ${stateNames[seat.stateDistrict.slice(0, 2)] ?? seat.stateDistrict.slice(0, 2)} ${
-                    seat.stateDistrict.endsWith('00') ? 'At-Large' : `District ${Number(seat.stateDistrict.slice(2))}`
-                  }`}
-                  name={seat.vacant ? 'Vacant seat' : seat.name!}
-                  party={seat.party}
-                  phone={seat.phone}
-                  office={seat.office ?? undefined}
-                  website={seat.website}
-                  contact={seat.website}
-                  share={splitHouse ? share : undefined}
-                  vacant={seat.vacant}
-                  campaign={campaign}
-                />
-              ))}
-            </div>
+            {result.house.length ? (
+              <div className="rl__cards">
+                {result.house.map(({ seat, share }) => (
+                  <OfficialCard
+                    key={seat.stateDistrict}
+                    role={`U.S. Representative, ${stateNames[seat.stateDistrict.slice(0, 2)] ?? seat.stateDistrict.slice(0, 2)} ${
+                      seat.stateDistrict.endsWith('00') ? 'At-Large' : `District ${Number(seat.stateDistrict.slice(2))}`
+                    }`}
+                    name={seat.vacant ? 'Vacant seat' : seat.name!}
+                    party={seat.party}
+                    phone={seat.phone}
+                    office={seat.office ?? undefined}
+                    website={seat.website}
+                    contact={seat.website}
+                    share={splitHouse ? share : undefined}
+                    vacant={seat.vacant}
+                    campaign={campaign}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="muted">No U.S. House district was matched for this location. Use House.gov below to confirm.</p>
+            )}
           </section>
 
           <section className="rl__group" aria-labelledby="rl-senate">
@@ -492,7 +454,9 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
               {result.matchedAddress
                 ? 'State legislators write state AI laws. These are the lawmakers representing your matched street address.'
                 : result.stateGroups.some((g) => g.upperMatched.length > 0 || g.lowerMatched.length > 0)
-                  ? 'State legislators write state AI laws. If your ZIP crosses district lines, add your street address above to pinpoint your exact districts.'
+                  ? splitAny
+                    ? 'State legislators write state AI laws. Add your street address above to pinpoint your exact districts.'
+                    : 'State legislators write state AI laws. Contact your state lawmakers directly below.'
                   : 'State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.'}
             </p>
             <div className="rl__stategroups">
