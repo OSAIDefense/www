@@ -45,6 +45,8 @@ export const site = {
    */
   forumUrl: (import.meta.env.PUBLIC_FORUM_URL as string | undefined)?.replace(/\/+$/, '') || undefined,
 
+  mattermostUrl: 'https://chat.rockylinux.org/osai',
+
   social: {
     github: 'https://github.com/OSAIDefense',
     x: 'https://x.com/OSAIDefense',
@@ -57,6 +59,17 @@ export type NavItem = NavLink | (NavLink & { children: NavLink[] });
 
 // Still behind a login: link to the "opening soon" section, not the login page.
 const forumSoon = Boolean(site.forumUrl) && (forum as { gated?: boolean }).gated === true;
+
+// Community children: Forum and Wiki only once the forum is live; Mattermost is always listed.
+const communityChildren: NavLink[] = [
+  ...(site.forumUrl && !forumSoon
+    ? [
+        { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
+        { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
+      ]
+    : []),
+  { label: 'Mattermost', href: site.mattermostUrl, blurb: 'Real-time chat with the community' },
+];
 
 export const nav: NavItem[] = [
   {
@@ -100,18 +113,13 @@ export const nav: NavItem[] = [
   },
   ...(forumSoon
     ? [{ label: 'Community', href: '/#community' }]
-    : site.forumUrl
-      ? [
-          {
-            label: 'Community',
-            href: site.forumUrl,
-            children: [
-              { label: 'Forum', href: site.forumUrl, blurb: 'Debate AI policy with the community' },
-              { label: 'Wiki', href: `${site.forumUrl}/tags/all`, blurb: 'Reference pages anyone can improve' },
-            ],
-          },
-        ]
-      : []),
+    : [
+        {
+          label: 'Community',
+          href: site.forumUrl && !forumSoon ? site.forumUrl : site.mattermostUrl,
+          children: communityChildren,
+        },
+      ]),
   {
     label: 'About',
     href: '/about/',
