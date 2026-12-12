@@ -4,12 +4,12 @@ The default build deploys to GitHub Pages as before. It keeps the existing OSAI 
 
 ## Use the existing Zapto identity provider
 
-[Mattermost at osai-defense-chat.zapto.org](https://osai-defense-chat.zapto.org) is the existing identity provider and the place where community members create and manage their accounts. The [Mattermost integration and provisioning instructions](https://github.com/csaftoiu/mattermost/tree/main/osai) describe the trusted OAuth client and shared session flow. Deploy ForumMagnum with its matching client. For a fourth site, follow the [Rocket.Chat integration and deployment instructions](https://github.com/csaftoiu/Rocket.Chat/tree/main/osai).
+[Mattermost at osai-defense-chat.zapto.org](https://osai-defense-chat.zapto.org) is the existing identity provider and the place where community members create and manage their accounts. The [Mattermost operator guide](https://github.com/csaftoiu/mattermost/blob/osai/upstream-integration/osai/README.md) and [sign-in contract](https://github.com/csaftoiu/mattermost/blob/6a5e3493ce4a0ad473de25bae3ff9b101b7ab117/osai/SSO-CONTRACT.md) cover the trusted OAuth client and shared session flow. Deploy ForumMagnum with its matching client. For a fourth site, follow the [Rocket.Chat integration and deployment instructions](https://github.com/csaftoiu/Rocket.Chat/tree/main/osai).
 
 The shared sign-in plugin uses **one exact origin per role**. Changing `WWWOrigin`, `ForumOrigin`, or `RocketOrigin` changes the shared sign-in and sign-out trip for everyone using that provider. The Zapto provider currently serves the demo. To connect organization domains, agree on a coordinated replacement with its operator, or run an isolated Mattermost copy with its own clients and test accounts. Keep the existing demo's settings in place while preparing and testing a replacement.
 
 1. **Website owner.** Give the Mattermost operator the role (website), the exact browser origin `https://osaidefense.org`, and the callback `https://osaidefense.org/auth/osai/callback`. Agree on the exact forum and optional Rocket.Chat origins at the same time.
-2. **Mattermost operator.** Create a trusted OAuth application with that exact callback. Add its client ID to `ProfileClientIDs` so the website can read profile updates. Transfer the client ID and secret through a private secret-sharing channel. Keep the existing role origins until the app owners confirm readiness.
+2. **Mattermost operator.** In **System Console → Integrations → OAuth 2.0 Applications**, create a trusted application with that exact callback. In **System Console → Plugins → OSAI Defense sign-in**, add its client ID to **OAuth app ids allowed to read profiles** (`ProfileClientIDs`). Transfer the client ID and secret through a private secret-sharing channel. Keep the existing role origins until the app owners confirm readiness.
 3. **Website owner.** Build and start the Node service below. Check the callback, a valid deep-link return, rejection of a return outside the configured origins, and anonymous access before the coordinated switch.
 
 ## Build the enabled site
@@ -42,7 +42,7 @@ Provide these values at runtime through a private service configuration or secre
 | `OSAI_FORUM_URL` | `https://forum.osaidefense.org` |
 | `OSAI_CHAT_URL` | `https://osai-defense-chat.zapto.org` |
 | `OSAI_ROCKET_URL` | Same as `PUBLIC_ROCKET_URL` if enabled, otherwise unset |
-| `OSAI_CHAT_BACKEND_URL` | `https://osai-defense-chat.zapto.org`. This public HTTPS origin exposes native OAuth, REST and plugin routes. |
+| `OSAI_CHAT_BACKEND_URL` | `https://osai-defense-chat.zapto.org`. This public HTTPS origin exposes native OAuth, REST and the plugin profile feed at `/plugins/org.osaidefense.sso/api/v1/profiles`. |
 | `OSAI_SSO_CLIENT_ID`, `OSAI_SSO_CLIENT_SECRET` | The trusted website credentials supplied privately by the Mattermost operator |
 | `OSAI_ADMIN_MM_ID` | Optional immutable Mattermost user ID. Leave unset if the website needs no admin flag. |
 | `PORT` | Loopback port for Node, defaults to 8080 |
@@ -55,6 +55,6 @@ The website accepts return URLs only on the exact configured HTTPS website, foru
 
 On an isolated provider and staging origin, check that anonymous homepage and deep links return 200 without redirects. Register the trusted client for the exact staging HTTPS callback. With a synthetic account, sign in from a deep link with a query and fragment, confirm all other sites recognize the same profile, change the display name in Mattermost and verify the website shows it when revisited. Sign out and confirm every site returns to anonymous state.
 
-For the coordinated cutover, the app owners first make the new routes and callbacks reachable. Then the Mattermost operator sets `ForumOrigin` and `WWWOrigin` to the agreed origins. For a fourth site, first make Rocket.Chat publicly reachable and enable the website and forum return allowlists. Set `RocketOrigin` in Mattermost last. Repeat the browser checks against the new public origins.
+For the coordinated cutover, the app owners first make the new routes and callbacks reachable. Then the Mattermost operator sets `ForumOrigin` and `WWWOrigin` (**Website origin**) to the agreed origins. For a fourth site, first make Rocket.Chat publicly reachable and enable the website and forum return allowlists. Set `RocketOrigin` in Mattermost last. Repeat the browser checks against the new public origins.
 
-Keep the prior provider origin settings, trusted clients, app releases and reverse-proxy configuration. To roll back, have the Mattermost operator revert the affected origin settings first. For a four-site cutover, disable or restore the Rocket hop before reverting the app settings. Restore the previous website and forum releases and matching runtime configuration. To restore the original static site, point the origin back at the previous Pages deployment or release. The website has no database migration.
+Keep the prior provider origin settings, trusted clients, app releases and reverse-proxy configuration. To roll back, have the Mattermost operator revert the affected origin settings first. For a four-site cutover, disable or restore the Rocket hop before reverting the app settings. Restore the previous website and forum releases and matching runtime configuration. To restore the original static site, point the origin back at the previous Pages deployment or release. After restoring the sites, remove the replacement OAuth client if no site uses it. The website has no database migration.
