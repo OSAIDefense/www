@@ -33,7 +33,7 @@ const orgLd = {
   url: site.url,
   logo: new URL('/favicon.svg', site.url).toString(),
   description: site.description,
-  sameAs: [site.social.x, site.social.github, ...(site.forumUrl ? [site.forumUrl] : [])],
+  sameAs: [site.social.x, site.social.instagram, site.social.github, ...(site.forumUrl ? [site.forumUrl] : [])],
 };
 const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---

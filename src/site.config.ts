@@ -48,6 +48,7 @@ export const site = {
   social: {
     github: 'https://github.com/OSAIDefense',
     x: 'https://x.com/OSAIDefense',
+    instagram: 'https://www.instagram.com/osaidefense',
   },
 } as const;
 
