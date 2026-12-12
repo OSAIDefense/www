@@ -33,7 +33,7 @@ const orgLd = {
   url: site.url,
   logo: new URL('/favicon.svg', site.url).toString(),
   description: site.description,
-  sameAs: [site.social.github, ...(site.forumUrl ? [site.forumUrl] : [])],
+  sameAs: [site.social.x, site.social.github, ...(site.forumUrl ? [site.forumUrl] : [])],
 };
 const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
@@ -64,6 +64,7 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@OSAIDefense" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />

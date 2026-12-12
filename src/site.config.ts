@@ -47,6 +47,7 @@ export const site = {
 
   social: {
     github: 'https://github.com/OSAIDefense',
+    x: 'https://x.com/OSAIDefense',
   },
 } as const;
 

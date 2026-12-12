@@ -93,7 +93,8 @@ const cols = [
 
     <div class="site-footer__legal">
       <p>© {year} OSAI Defense. Illustrative stories on this site describe composite scenarios, not real individuals.</p>
-      <p>
+      <p class="site-footer__social">
+        <a href={site.social.x}>Follow us on X</a>
         <a href={site.social.github}>GitHub</a>
       </p>
     </div>
@@ -163,5 +164,9 @@ const cols = [
   }
   .site-footer__legal p {
     margin: 0;
+  }
+  .site-footer__social {
+    display: flex;
+    gap: 1.5rem;
   }
 </style>
