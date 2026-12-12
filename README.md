@@ -70,3 +70,5 @@ Check that the forum build reports the Zapto host and its current discussion and
 The user service in `deploy/osai-www.service` serves the release at `~/osai-www/current` on loopback port 8873. Install it under `~/.config/systemd/user/`. The edge config is in `deploy/nginx-www.conf`. It suppresses access and error logs for this vhost to keep authorization codes out of logs.
 
 Keep `~/osai-sso/www.env` mode 0600. Set `OSAI_SSO_CLIENT_ID` and `OSAI_SSO_CLIENT_SECRET` from the trusted Mattermost OAuth client. Its callback is `https://osai-defense.zapto.org/auth/osai/callback`. Set `OSAI_CHAT_BACKEND_URL=http://127.0.0.1:8872` for direct access to the Chat server and `OSAI_ADMIN_MM_ID` to the verified administrator's immutable Chat user ID. The separate `OSAI_WWW_URL`, `OSAI_FORUM_URL`, and `OSAI_CHAT_URL` origins allow isolated HTTPS bench deployments.
+
+When Rocket.Chat is ready, set `PUBLIC_ROCKET_URL=https://osai-defense-rocket.zapto.org` during the build to show both chat links. Set `OSAI_ROCKET_URL` to the same origin at runtime to permit OAuth returns to it. Until then, leave both unset.

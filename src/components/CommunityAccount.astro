@@ -8,7 +8,8 @@ const chat = site.chatUrl;
     <nav aria-label="OSAI Defense sites">
       <a href="/" aria-current="true">Website</a>
       {site.forumUrl && <a href={site.forumUrl}>Forum &amp; Wiki</a>}
-      <a href={chat}>Chat</a>
+      <a href={chat}>{site.rocketUrl ? 'Mattermost' : 'Chat'}</a>
+      {site.rocketUrl && <a href={site.rocketUrl}>Rocket.Chat</a>}
     </nav>
     <div data-osai-auth data-chat={chat}>
       <span data-osai-guest>

@@ -8,6 +8,7 @@ const {
   OSAI_WWW_URL = 'https://osai-defense.zapto.org',
   OSAI_FORUM_URL = 'https://osai-defenders.zapto.org',
   OSAI_CHAT_URL = 'https://osai-defense-chat.zapto.org',
+  OSAI_ROCKET_URL,
   OSAI_CHAT_BACKEND_URL = 'http://127.0.0.1:8872',
   OSAI_SSO_CLIENT_ID: clientId,
   OSAI_SSO_CLIENT_SECRET: clientSecret,
@@ -18,6 +19,7 @@ const {
 if (!clientId || !clientSecret) throw new Error('Website OAuth client credentials are required');
 
 const origins = new Set([OSAI_WWW_URL, OSAI_FORUM_URL, OSAI_CHAT_URL]);
+if (OSAI_ROCKET_URL) origins.add(OSAI_ROCKET_URL);
 const callback = OSAI_WWW_URL + '/auth/osai/callback';
 const key = createHash('sha256').update('osai-www-cookie-v1\0').update(clientSecret).digest();
 const flowCookie = '__Secure-osai-flow';

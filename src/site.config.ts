@@ -44,6 +44,7 @@ export const site = {
    * menus and the "From the community" panels show its latest discussions.
    */
   chatUrl: (import.meta.env.PUBLIC_CHAT_URL as string | undefined) || 'https://osai-defense-chat.zapto.org',
+  rocketUrl: (import.meta.env.PUBLIC_ROCKET_URL as string | undefined) || undefined,
   forumUrl: (import.meta.env.PUBLIC_FORUM_URL as string | undefined)?.replace(/\/+$/, '') || undefined,
 
   social: {
@@ -108,7 +109,8 @@ export const nav: NavItem[] = [
             href: site.forumUrl,
             children: [
               { label: 'Forum & Wiki', href: site.forumUrl },
-              { label: 'Chat', href: site.chatUrl },
+              { label: site.rocketUrl ? 'Mattermost' : 'Chat', href: site.chatUrl },
+              ...(site.rocketUrl ? [{ label: 'Rocket.Chat', href: site.rocketUrl }] : []),
             ],
           },
         ]
