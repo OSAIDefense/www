@@ -54,5 +54,9 @@
   "verifiedAt": "2026-12-12",
   "notes": "Text reviewed is the introduced version. BILLSTATUS last updated 2026-12-12.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": {
+    "text": "Contact your representative about this bill. We have a phone script and an email you can use.",
+    "campaign": "stop-the-trace-act",
+    "review": { "status": "draft" }
+  }
 }
