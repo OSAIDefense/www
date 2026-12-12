@@ -1,0 +1,36 @@
+export const OPENSTATES_JURISDICTIONS: string[];
+
+export interface StateOfficial {
+  name: string;
+  district: string;
+  party?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  office?: string;
+}
+
+export interface StateDirectory {
+  upper: Record<string, StateOfficial[]>;
+  lower: Record<string, StateOfficial[]>;
+}
+
+export type Chamber = 'upper' | 'lower';
+
+export function parseCsv(text: string): Record<string, string>[];
+export function normalizeParty(raw: string): string;
+export function pickPhone(row: Record<string, string>): string | undefined;
+export function pickOffice(row: Record<string, string>): string | undefined;
+export function pickEmail(row: Record<string, string>): string | undefined;
+export function pickOfficialWebsite(links: string): string | undefined;
+export function normalizeDistrictKey(label: string): string;
+export function parseStateOfficialsCsv(csvText: string): StateDirectory & { count: number };
+export function matchStateDistrict(stateDir: StateDirectory | undefined, chamber: Chamber, censusDistrictLabel: string): StateOfficial[];
+export function formatStateRole(
+  stateCode: string,
+  stateName: string,
+  chamber: Chamber,
+  censusLabel: string,
+  officialDistrict?: string,
+): string;
+export function formatChamberHeading(stateCode: string, chamber: Chamber): string;

@@ -12,6 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test scripts/test/*.test.mjs",
     "data:officials": "node scripts/build-officials.mjs",
     "data:federal": "node scripts/ingest/federal-feed.mjs",
     "data:states": "node scripts/ingest/state-feed.mjs",

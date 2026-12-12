@@ -1,33 +1,38 @@
 #!/usr/bin/env node
 /**
- * Builds the representative-lookup data from official government sources only:
+ * Builds the representative-lookup data from official government and open civic sources:
  *
- *   U.S. Senate   https://www.senate.gov/general/contact_information/senators_cfm.xml
- *   U.S. House    https://clerk.house.gov/xml/lists/MemberData.xml   (Office of the Clerk)
- *   ZIP→district  U.S. Census Bureau 2020 ZCTA relationship files for the
- *                 119th Congress and 2024 state legislative districts
+ *   U.S. Senate        https://www.senate.gov/general/contact_information/senators_cfm.xml
+ *   U.S. House         https://clerk.house.gov/xml/lists/MemberData.xml   (Office of the Clerk)
+ *   State legislators  https://data.openstates.org/people/current/<st>.csv (Open States)
+ *   ZIP→district       U.S. Census Bureau 2020 ZCTA relationship files for the
+ *                      119th Congress and 2024 state legislative districts
  *
  * Output (gitignored, rebuilt on every deploy):
- *   public/data/officials/meta.json     sources + fetch timestamps
- *   public/data/officials/senate.json   senators by state
- *   public/data/officials/house.json    House members by state+district
- *   public/data/zip/<3-digit>.json      ZCTA → districts, sharded by prefix
+ *   public/data/officials/meta.json          sources + fetch timestamps
+ *   public/data/officials/senate.json        senators by state
+ *   public/data/officials/house.json         House members by state+district
+ *   public/data/officials/state/<st>.json    state legislators by chamber+district
+ *   public/data/zip/<3-digit>.json           ZCTA → districts, sharded by prefix
  *
  * Nothing is typed in by hand: if a source fails, the build fails loudly
  * rather than publishing stale or invented contact details.
  */
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { noEmDash } from './lib/text.mjs';
+import { OPENSTATES_JURISDICTIONS, parseStateOfficialsCsv } from './lib/state-officials.mjs';
 import { join } from 'node:path';
 
 const OUT = join(process.cwd(), 'public', 'data');
 const UA = { 'user-agent': 'osaidefense-site-build (+https://osaidefense.org)' };
 const CENSUS = 'https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld';
+const OPENSTATES = 'https://data.openstates.org/people/current';
 
 const SOURCES = {
   senate: 'https://www.senate.gov/general/contact_information/senators_cfm.xml',
   house: 'https://clerk.house.gov/xml/lists/MemberData.xml',
   houseDirectory: 'https://www.house.gov/representatives',
+  openstates: 'https://open.pluralpolicy.com/data/legislator-csv/',
   cd: `${CENSUS}/tab20_cd11920_zcta520_natl.txt`,
   sldu: `${CENSUS}/tab20_sldu202420_zcta520_natl.txt`,
   sldl: `${CENSUS}/tab20_sldl202420_zcta520_natl.txt`,
@@ -176,16 +181,45 @@ function parseRel(text, kind) {
   return map;
 }
 
+/** Run an async worker over items with bounded concurrency. */
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const idx = next++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+/** Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR. */
+async function fetchStateOfficials() {
+  const entries = await mapLimit(OPENSTATES_JURISDICTIONS, 8, async (st) => {
+    const code = st.toLowerCase();
+    const csv = await get(`${OPENSTATES}/${code}.csv`);
+    const parsed = parseStateOfficialsCsv(csv);
+    if (parsed.count === 0) throw new Error(`Open States ${st} legislator CSV looks empty`);
+    return [code, parsed];
+  });
+  const total = entries.reduce((sum, [, d]) => sum + d.count, 0);
+  if (total < 6500) throw new Error(`Open States legislator directory looks incomplete (${total} officials)`);
+  return { entries, total };
+}
+
 async function main() {
   const fetchedAt = new Date().toISOString();
   console.log('Fetching official directories…');
-  const [senXml, houseXml, houseHtml, cdTxt, sluTxt, sllTxt] = await Promise.all([
+  const [senXml, houseXml, houseHtml, cdTxt, sluTxt, sllTxt, stateOfficials] = await Promise.all([
     get(SOURCES.senate),
     get(SOURCES.house),
     get(SOURCES.houseDirectory),
     get(SOURCES.cd),
     get(SOURCES.sldu),
     get(SOURCES.sldl),
+    fetchStateOfficials(),
   ]);
   const senate = parseSenate(senXml);
   const house = parseHouse(houseXml);
@@ -203,8 +237,9 @@ async function main() {
   const sldl = parseRel(sllTxt, 'sld');
 
   await rm(join(OUT, 'zip'), { recursive: true, force: true });
+  await rm(join(OUT, 'officials', 'state'), { recursive: true, force: true });
   await mkdir(join(OUT, 'zip'), { recursive: true });
-  await mkdir(join(OUT, 'officials'), { recursive: true });
+  await mkdir(join(OUT, 'officials', 'state'), { recursive: true });
 
   const shards = {};
   const all = new Set([...cd.keys(), ...sldu.keys(), ...sldl.keys()]);
@@ -216,6 +251,11 @@ async function main() {
     (shards[z.slice(0, 3)] ??= {})[z] = entry;
   }
   await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d, noEmDash))));
+  await Promise.all(
+    stateOfficials.entries.map(([code, { upper, lower }]) =>
+      writeFile(join(OUT, 'officials', 'state', `${code}.json`), JSON.stringify({ upper, lower }, noEmDash)),
+    ),
+  );
 
   await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate, noEmDash));
   await writeFile(join(OUT, 'officials', 'house.json'), JSON.stringify(house.seats, noEmDash));
@@ -229,6 +269,7 @@ async function main() {
           { label: 'U.S. Senate, Senators’ contact information (XML)', url: SOURCES.senate },
           { label: 'Office of the Clerk, U.S. House of Representatives, Member data (XML)', url: SOURCES.house },
           { label: 'U.S. House of Representatives, Directory of Representatives (member websites)', url: SOURCES.houseDirectory },
+          { label: 'Open States, Current state legislators (CSV)', url: SOURCES.openstates },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 119th Congressional District relationship file', url: SOURCES.cd },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 2024 State Legislative District (upper) relationship file', url: SOURCES.sldu },
           { label: 'U.S. Census Bureau, 2020 ZCTA to 2024 State Legislative District (lower) relationship file', url: SOURCES.sldl },
@@ -239,7 +280,7 @@ async function main() {
     ),
   );
   console.log(
-    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${all.size} ZCTAs in ${Object.keys(shards).length} shards.`,
+    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${stateOfficials.total} state legislators in ${stateOfficials.entries.length} jurisdictions, ${all.size} ZCTAs in ${Object.keys(shards).length} shards.`,
   );
 }
 

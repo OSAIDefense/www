@@ -14,7 +14,7 @@ The other data steps are optional locally. Every page that uses them shows a not
 
 | Command | What it builds | Source | Key |
 | --- | --- | --- | --- |
-| `npm run data:officials` | Senators, House members, ZIP → district shards | Senate.gov, House Clerk, house.gov, Census Bureau | none |
+| `npm run data:officials` | Senators, House members, state legislators, ZIP → district shards | Senate.gov, House Clerk, house.gov, Open States, Census Bureau | none |
 | `npm run data:federal` | Every AI bill in Congress | GovInfo search + BILLSTATUS | `GOVINFO_API_KEY` (api.data.gov) |
 | `npm run data:states` | AI bills in all 50 legislatures | Open States API v3 | `OPENSTATES_API_KEY` |
 | `npm run data:lobbying` | Federal lobbying reports that mention AI | LDA.gov | `LDA_API_KEY` (optional) |

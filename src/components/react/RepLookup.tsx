@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from './Icon';
 import { track } from '../../lib/forms';
+import {
+  formatChamberHeading,
+  formatStateRole,
+  matchStateDistrict,
+  type Chamber,
+  type StateDirectory,
+  type StateOfficial,
+} from '../../../scripts/lib/state-officials.mjs';
 import './RepLookup.css';
 
 interface Senator {
@@ -42,6 +50,21 @@ interface Props {
 
 const PARTY: Record<string, string> = { R: 'Republican', D: 'Democrat', I: 'Independent', ID: 'Independent' };
 
+type MatchedStateOfficial = {
+  official: StateOfficial;
+  districtLabel: string;
+  share: number;
+};
+
+type StateGroupResult = {
+  state: string;
+  upper: [string, number, string][];
+  lower: [string, number, string][];
+  upperMatched: MatchedStateOfficial[];
+  lowerMatched: MatchedStateOfficial[];
+  unmatched: [string, number, Chamber][];
+};
+
 type Result = {
   zip: string;
   states: string[];
@@ -49,7 +72,22 @@ type Result = {
   senators: Senator[];
   upper: [string, number, string][];
   lower: [string, number, string][];
+  stateGroups: StateGroupResult[];
 };
+
+function buildStateContact(official: StateOfficial, campaign?: Props['campaign']): string | undefined {
+  if (official.email) {
+    if (campaign) {
+      const params = new URLSearchParams({
+        subject: campaign.emailSubject,
+        body: campaign.emailBody.replace(/\[Lawmaker\]/g, official.name),
+      });
+      return `mailto:${official.email}?${params.toString().replace(/\+/g, '%20')}`;
+    }
+    return `mailto:${official.email}`;
+  }
+  return official.website;
+}
 
 export default function RepLookup({ stateNames, legislatures, campaign }: Props) {
   const [zip, setZip] = useState('');
@@ -59,6 +97,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
   const [meta, setMeta] = useState<Meta | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const dirs = useRef<{ senate?: Record<string, Senator[]>; house?: Record<string, HouseSeat> }>({});
+  const stateDirs = useRef<Record<string, StateDirectory | null>>({});
 
   useEffect(() => {
     fetch('/data/officials/meta.json')
@@ -84,6 +123,22 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
     return dirs.current as { senate: Record<string, Senator[]>; house: Record<string, HouseSeat> };
   }
 
+  async function loadStateDirs(states: string[]) {
+    const missing = states.filter((st) => !(st in stateDirs.current));
+    await Promise.all(
+      missing.map(async (st) => {
+        try {
+          const r = await fetch(`/data/officials/state/${st.toLowerCase()}.json`);
+          if (r.ok) stateDirs.current[st] = (await r.json()) as StateDirectory;
+          else if (r.status === 404) stateDirs.current[st] = null;
+        } catch {
+          // Keep uncached so a later lookup can retry; UI falls back to the district list.
+        }
+      }),
+    );
+    return stateDirs.current;
+  }
+
   async function lookup(z: string) {
     setStatus('loading');
     setError('');
@@ -102,14 +157,46 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
         return;
       }
       const cds = (entry.cd ?? []).filter(([, s]) => s >= 0.01);
-      const states = Array.from(new Set([...cds.map(([k]) => k.slice(0, 2)), ...(entry.u ?? []).map((u) => u[2]), ...(entry.l ?? []).map((l) => l[2])]));
+      const upper = (entry.u ?? []).filter(([, s]) => s >= 0.01);
+      const lower = (entry.l ?? []).filter(([, s]) => s >= 0.01);
+      const states = Array.from(new Set([...cds.map(([k]) => k.slice(0, 2)), ...upper.map((u) => u[2]), ...lower.map((l) => l[2])]));
+      const loadedStates = await loadStateDirs(states);
+
+      const stateGroups: StateGroupResult[] = states.map((st) => {
+        const up = upper.filter((u) => u[2] === st);
+        const lo = lower.filter((l) => l[2] === st);
+        const stateDir = loadedStates[st] ?? undefined;
+        const upperMatched: MatchedStateOfficial[] = [];
+        const lowerMatched: MatchedStateOfficial[] = [];
+        const unmatched: [string, number, Chamber][] = [];
+
+        for (const [label, share] of up) {
+          const hits = matchStateDistrict(stateDir, 'upper', label);
+          if (hits.length) {
+            for (const official of hits) upperMatched.push({ official, districtLabel: label, share });
+          } else {
+            unmatched.push([label, share, 'upper']);
+          }
+        }
+        for (const [label, share] of lo) {
+          const hits = matchStateDistrict(stateDir, 'lower', label);
+          if (hits.length) {
+            for (const official of hits) lowerMatched.push({ official, districtLabel: label, share });
+          } else {
+            unmatched.push([label, share, 'lower']);
+          }
+        }
+        return { state: st, upper: up, lower: lo, upperMatched, lowerMatched, unmatched };
+      });
+
       const res: Result = {
         zip: z,
         states,
         house: cds.map(([k, share]) => ({ seat: d.house[k] ?? { stateDistrict: k, vacant: true }, share })),
         senators: states.flatMap((s) => d.senate[s] ?? []),
-        upper: (entry.u ?? []).filter(([, s]) => s >= 0.01),
-        lower: (entry.l ?? []).filter(([, s]) => s >= 0.01),
+        upper,
+        lower,
+        stateGroups,
       };
       setResult(res);
       setStatus('done');
@@ -164,7 +251,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
           </button>
         </div>
         <p id="rl-help" className="rl__help">
-          We don’t store your ZIP code. Results come from official House, Senate and Census Bureau data.
+          We don’t store your ZIP code. Results come from official House, Senate, Census Bureau and Open States data.
         </p>
       </form>
 
@@ -258,39 +345,140 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
               <Icon name="pin" size={20} /> Your state legislature
             </h3>
             <p className="rl__note">
-              State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.
+              {result.stateGroups.some((g) => g.upperMatched.length > 0 || g.lowerMatched.length > 0)
+                ? 'State legislators write state AI laws. If your ZIP crosses district lines, confirm your exact district on your legislature’s site.'
+                : 'State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.'}
             </p>
-            <div className="rl__state">
-              {result.states.map((st) => {
-                const up = result.upper.filter((u) => u[2] === st);
-                const lo = result.lower.filter((l) => l[2] === st);
+            <div className="rl__stategroups">
+              {result.stateGroups.map((group) => {
+                const st = group.state;
+                const stName = stateNames[st] ?? st;
                 const leg = legislatures[st];
+                const hasMatched = group.upperMatched.length > 0 || group.lowerMatched.length > 0;
+                const splitUpper = group.upper.length > 1;
+                const splitLower = group.lower.length > 1;
+
+                if (!hasMatched) {
+                  return (
+                    <div className="rl__state" key={st}>
+                      <div className="rl__statecard">
+                        <p className="rl__statename">{stName}</p>
+                        <ul role="list">
+                          {group.upper.map(([n, s]) => (
+                            <li key={`u-${n}`}>
+                              <span>{n}</span>
+                              {splitUpper && <span className="rl__share">{Math.round(s * 100)}%</span>}
+                            </li>
+                          ))}
+                          {group.lower.map(([n, s]) => (
+                            <li key={`l-${n}`}>
+                              <span>{n}</span>
+                              {splitLower && <span className="rl__share">{Math.round(s * 100)}%</span>}
+                            </li>
+                          ))}
+                        </ul>
+                        {st === 'NE' && <p className="rl__small">Nebraska has a one-house (unicameral) legislature.</p>}
+                        {leg && (
+                          <a className="btn btn--ghost btn--sm" href={leg.url} target="_blank" rel="noopener">
+                            {leg.name} <Icon name="external" size={14} />
+                          </a>
+                        )}
+                        <a className="rl__trk" href={`/policy-tracker/state/${st.toLowerCase()}/`}>
+                          AI bills we track in {stName} →
+                        </a>
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
-                  <div className="rl__statecard" key={st}>
-                    <p className="rl__statename">{stateNames[st] ?? st}</p>
-                    <ul role="list">
-                      {up.map(([n, s]) => (
-                        <li key={n}>
-                          <span>{n}</span>
-                          {up.length > 1 && <span className="rl__share">{Math.round(s * 100)}%</span>}
-                        </li>
-                      ))}
-                      {lo.map(([n, s]) => (
-                        <li key={n}>
-                          <span>{n}</span>
-                          {lo.length > 1 && <span className="rl__share">{Math.round(s * 100)}%</span>}
-                        </li>
-                      ))}
-                    </ul>
-                    {st === 'NE' && <p className="rl__small">Nebraska has a one-house (unicameral) legislature.</p>}
-                    {leg && (
-                      <a className="btn btn--ghost btn--sm" href={leg.url} target="_blank" rel="noopener">
-                        {leg.name} <Icon name="external" size={14} />
-                      </a>
+                  <div className="rl__stategroup" key={st}>
+                    <div className="rl__statehead">
+                      <div>
+                        <p className="rl__statename">{stName}</p>
+                        {st === 'NE' && <p className="rl__small">Nebraska has a one-house (unicameral) legislature.</p>}
+                      </div>
+                      <div className="rl__statelinks">
+                        {leg && (
+                          <a className="btn btn--ghost btn--sm" href={leg.url} target="_blank" rel="noopener">
+                            {leg.name} <Icon name="external" size={14} />
+                          </a>
+                        )}
+                        <a className="rl__trk" href={`/policy-tracker/state/${st.toLowerCase()}/`}>
+                          AI bills we track in {stName} →
+                        </a>
+                      </div>
+                    </div>
+
+                    {group.upperMatched.length > 0 && (
+                      <div className="rl__chamber-block">
+                        <p className="rl__chamber">{formatChamberHeading(st, 'upper')}</p>
+                        <div className="rl__cards">
+                          {group.upperMatched.map(({ official, districtLabel, share }) => (
+                            <OfficialCard
+                              key={`u-${districtLabel}-${official.district}-${official.name}`}
+                              role={formatStateRole(st, stName, 'upper', districtLabel, official.district)}
+                              name={official.name}
+                              party={official.party}
+                              phone={official.phone}
+                              office={official.office}
+                              website={official.website}
+                              contact={buildStateContact(official, campaign)}
+                              share={splitUpper ? share : undefined}
+                              campaign={campaign}
+                            />
+                          ))}
+                        </div>
+                      </div>
                     )}
-                    <a className="rl__trk" href={`/policy-tracker/state/${st.toLowerCase()}/`}>
-                      AI bills we track in {stateNames[st] ?? st} →
-                    </a>
+
+                    {group.lowerMatched.length > 0 && (
+                      <div className="rl__chamber-block">
+                        <p className="rl__chamber">{formatChamberHeading(st, 'lower')}</p>
+                        <div className="rl__cards">
+                          {group.lowerMatched.map(({ official, districtLabel, share }) => (
+                            <OfficialCard
+                              key={`l-${districtLabel}-${official.district}-${official.name}`}
+                              role={formatStateRole(st, stName, 'lower', districtLabel, official.district)}
+                              name={official.name}
+                              party={official.party}
+                              phone={official.phone}
+                              office={official.office}
+                              website={official.website}
+                              contact={buildStateContact(official, campaign)}
+                              share={splitLower ? share : undefined}
+                              campaign={campaign}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {group.unmatched.length > 0 && (
+                      <div className="rl__state">
+                        <div className="rl__statecard">
+                          <p className="rl__small">
+                            No current legislator is listed for {group.unmatched.length === 1 ? 'this overlapping district' : 'these overlapping districts'}.
+                            The seat may be vacant; check your legislature’s site to confirm.
+                          </p>
+                          <ul role="list">
+                            {group.unmatched.map(([n, s, ch]) => (
+                              <li key={`${ch}-${n}`}>
+                                <span>{n}</span>
+                                {((ch === 'upper' && splitUpper) || (ch === 'lower' && splitLower)) && (
+                                  <span className="rl__share">{Math.round(s * 100)}%</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                          {leg && (
+                            <a className="btn btn--ghost btn--sm" href={leg.url} target="_blank" rel="noopener">
+                              {leg.name} <Icon name="external" size={14} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -360,8 +548,10 @@ function OfficialCard(p: {
     .map((w) => w[0])
     .slice(0, 2)
     .join('');
+  const partyMod = (p.party ?? 'x').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const isMailto = Boolean(p.contact?.startsWith('mailto:'));
   return (
-    <article className={`oc ${p.vacant ? 'oc--vacant' : ''} oc--${(p.party ?? 'x').toLowerCase()}`}>
+    <article className={`oc ${p.vacant ? 'oc--vacant' : ''} oc--${partyMod}`}>
       <div className="oc__top">
         <div className="oc__avatar" aria-hidden="true">
           {p.vacant ? '' : initials}
@@ -375,18 +565,37 @@ function OfficialCard(p: {
       </div>
       {!p.vacant ? (
         <>
-          <div className="oc__actions">
-            {p.phone && (
-              <a className="btn btn--sm" href={`tel:${p.phone.replace(/[^\d]/g, '')}`} onClick={() => track('call_click', { role: p.role })}>
-                <Icon name="phone" size={16} /> Call {p.phone}
-              </a>
-            )}
-            {p.contact && (
-              <a className="btn btn--ghost btn--sm" href={p.contact} target="_blank" rel="noopener" onClick={() => track('contact_click', { role: p.role })}>
-                <Icon name="mail" size={16} /> Write
-              </a>
-            )}
-          </div>
+          {(p.phone || p.contact || (isMailto && p.website)) && (
+            <div className="oc__actions">
+              {p.phone && (
+                <a className="btn btn--sm" href={`tel:${p.phone.replace(/[^\d]/g, '')}`} onClick={() => track('call_click', { role: p.role })}>
+                  <Icon name="phone" size={16} /> Call {p.phone}
+                </a>
+              )}
+              {p.contact && (
+                <a
+                  className={`btn btn--sm${p.phone ? ' btn--ghost' : ''}`}
+                  href={p.contact}
+                  target={isMailto ? undefined : '_blank'}
+                  rel={isMailto ? undefined : 'noopener'}
+                  onClick={() => track('contact_click', { role: p.role })}
+                >
+                  <Icon name="mail" size={16} /> Write
+                </a>
+              )}
+              {isMailto && p.website && (
+                <a
+                  className="btn btn--ghost btn--sm"
+                  href={p.website}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => track('website_click', { role: p.role })}
+                >
+                  Official page <Icon name="external" size={14} />
+                </a>
+              )}
+            </div>
+          )}
           {p.office && <p className="oc__office">{p.office}</p>}
           {p.campaign && (
             <div className="oc__script">
