@@ -3,9 +3,6 @@ name: Build and deploy
 on:
   push:
     branches: [main]
-  schedule:
-    # Every 6 hours, so the trackers, lawmaker data and hot forum threads stay current.
-    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -35,41 +32,41 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Lawmakers and ZIP lookup. Fails the build if an official source is incomplete,
-      # so the last good deploy stays live instead of shipping a broken lookup.
-      - name: Build lawmaker and ZIP data
-        run: npm run data:officials
+      # Official data comes from the last refresh (refresh-data.yml, every 6 hours),
+      # so publishing a text change doesn't wait for downloads.
+      - name: Saved official data
+        id: data
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data
+          key: site-data-${{ hashFiles('scripts/**', 'data/**') }}-${{ github.run_id }}
+          restore-keys: site-data-${{ hashFiles('scripts/**', 'data/**') }}-
 
-      # Feeds are best-effort: each page shows an honest notice if its data is missing.
-      - name: Federal AI bill feed (GovInfo)
-        continue-on-error: true
-        timeout-minutes: 20
+      # Only when there is no saved copy, such as after a change to the data scripts.
+      # Fails if the lawmaker or ZIP data is incomplete, so the last good deploy stays live.
+      - name: Download official data
+        if: steps.data.outputs.cache-matched-key == ''
         env:
           GOVINFO_API_KEY: ${{ secrets.GOVINFO_API_KEY }}
-        run: npm run data:federal
-      - name: State AI bill feed (Open States)
-        continue-on-error: true
-        timeout-minutes: 20
-        env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
-        run: npm run data:states
-      - name: Federal lobbying (LDA)
-        continue-on-error: true
-        timeout-minutes: 20
-        env:
           LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
-        run: npm run data:lobbying
-      - name: Campaign finance (FEC)
-        continue-on-error: true
-        timeout-minutes: 20
-        env:
           FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
-        run: npm run data:fec
+        run: npm run data
+      - name: Save official data
+        if: steps.data.outputs.cache-matched-key == ''
+        uses: actions/cache/save@v4
+        with:
+          path: public/data
+          key: ${{ steps.data.outputs.cache-primary-key }}
+
       - name: Community forum threads
         continue-on-error: true
         timeout-minutes: 5
         run: npm run data:forum
 
+      # House style: one typed in the editor becomes a comma, as in site-content.ts.
+      - name: No em dashes in articles and campaigns
+        run: perl -CSD -pi -e 's/\h*\x{2014}\h*/, /g' src/content/research/*.md src/content/campaigns/*.md
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:

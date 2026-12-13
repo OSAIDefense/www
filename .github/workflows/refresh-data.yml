@@ -1,0 +1,67 @@
+name: Refresh official data
+
+# Downloads lawmaker, bill, lobbying and campaign finance data, saves it for
+# deploy.yml to use, then publishes the site with it. Kept apart from deploy.yml
+# because it is slow and must never hold up someone publishing a change.
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # to start the deploy
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Fails if an official source is incomplete, so the last good data stays in use.
+      - name: Build lawmaker and ZIP data
+        run: npm run data:officials
+
+      # Feeds are best-effort: each page shows an honest notice if its data is missing.
+      - name: Federal AI bill feed (GovInfo)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          GOVINFO_API_KEY: ${{ secrets.GOVINFO_API_KEY }}
+        run: npm run data:federal
+      - name: State AI bill feed (Open States)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+        run: npm run data:states
+      - name: Federal lobbying (LDA)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          LDA_API_KEY: ${{ secrets.LDA_API_KEY }}
+        run: npm run data:lobbying
+      - name: Campaign finance (FEC)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+        run: npm run data:fec
+
+      - uses: actions/cache/save@v4
+        with:
+          path: public/data
+          key: site-data-${{ hashFiles('scripts/**', 'data/**') }}-${{ github.run_id }}
+      - name: Publish the site with the new data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
