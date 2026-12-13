@@ -249,6 +249,22 @@ collections:
           - { label: Reviewed by, name: reviewedBy, widget: string, required: false }
           - { label: Review date, name: reviewedAt, widget: string, required: false, hint: 'For example 2026-12-31' }
 
+  - name: newpages
+    label: New pages
+    label_singular: Page
+    folder: src/content/pages
+    create: true
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{slug}}'
+    summary: '{{title}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Short description, name: description, widget: text, required: false }
+      - { label: Menu, name: menu, widget: select, required: false, options: [The Issue, Policy Tracker, Take Action, Learn, Community, About], hint: Leave empty to keep the page out of the menus. }
+      - { label: Hide this page, name: draft, widget: boolean, required: false, default: false }
+      - { label: Page text, name: body, widget: markdown }
+
   - name: research
     label: Research and insights
     label_singular: Article

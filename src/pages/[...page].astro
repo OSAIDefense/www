@@ -1,0 +1,29 @@
+---
+/** Markdown pages from src/content/pages. */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages', (p) => !p.data.draft);
+  // A built-in page always wins over a Markdown one, so say so instead of hiding the new page.
+  const builtIn = Object.keys(import.meta.glob('./**/*.astro')).map((f) => f.slice(2).replace(/(\/?index)?\.astro$/, ''));
+  for (const p of pages) {
+    if (builtIn.includes(p.id)) throw new Error(`src/content/pages/${p.id}.md: osaidefense.org/${p.id}/ already exists. Rename the file.`);
+  }
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { title, description } = page.data;
+const { Content } = await render(page);
+---
+
+<Base title={title} description={description ?? undefined}>
+  <PageHero title={title} lede={description ?? undefined} />
+  <div class="section section--paper">
+    <div class="container container--narrow prose">
+      <Content />
+    </div>
+  </div>
+</Base>

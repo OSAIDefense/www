@@ -149,4 +149,17 @@ const campaigns = defineCollection({
   }),
 });
 
-export const collections = { legislation, research, campaigns };
+/** Plain pages. A file's name is its address: pages/faq.md is osaidefense.org/faq/. */
+const pages = defineCollection({
+  // Files that start with an underscore, like _example.md, are not published.
+  loader: glob({ pattern: ['**/*.md', '!**/_*.md'], base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().nullish(),
+    /** Menu to list the page under. Left out, the page is reachable by link only. */
+    menu: z.enum(['The Issue', 'Policy Tracker', 'Take Action', 'Learn', 'Community', 'About']).nullish(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { legislation, research, campaigns, pages };

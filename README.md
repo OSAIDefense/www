@@ -34,6 +34,8 @@ Most of the text on the site can be changed in the browser at [osaidefense.org/a
 
 **Saving publishes.** There is no draft or approval step: a save goes straight to `main` and is live a minute or two later. Every save is kept in the repository's history, so any change can be undone. If a change can't be built, the last good version of the site stays up.
 
+**To add a page,** put a Markdown file in `src/content/pages`. The file name is the address: `faq.md` becomes osaidefense.org/faq/. Copy `_example.md` to start.
+
 **Prefer files?** The same content is plain text in `src/content`: campaigns and articles are Markdown, page text is JSON. With write access, edit there and push to `main`; it publishes the same way.
 
 **Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both save, which publishes. The sign-in service is in `services/editor-auth`.

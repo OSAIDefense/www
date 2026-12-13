@@ -34,6 +34,7 @@ Every 6 hours, `refresh-data.yml` downloads fresh official data and then starts 
 | To change | Look in |
 | --- | --- |
 | Campaigns and articles (Markdown) | `src/content/campaigns`, `src/content/research` |
+| New pages (Markdown, file name is the address) | `src/content/pages` |
 | Front page, principles, explainers and stories (JSON) | `src/content/site` |
 | Tracked bills (JSON, each with an official source) | `src/content/legislation` |
 | Page layouts, menus and design | `src/pages`, `src/components`, `src/styles` |

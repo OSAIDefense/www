@@ -85,6 +85,10 @@ async function build() {
     });
   }
 
+  for (const p of await getCollection('pages', (p) => !p.data.draft)) {
+    cards.set(`/${p.id}/`, { kicker: 'OSAI Defense', title: p.data.title });
+  }
+
   for (const c of await getCollection('campaigns')) {
     if (!isPublishable(c.data.review)) continue;
     cards.set(`/campaigns/${c.id}/`, { kicker: 'Take action', title: c.data.title, footer: 'Two minutes. Your lawmakers. Your voice.' });
