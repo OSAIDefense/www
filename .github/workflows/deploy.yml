@@ -39,10 +39,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: public/data
-          key: site-data-${{ hashFiles('scripts/**', 'data/**') }}-${{ github.run_id }}
-          restore-keys: site-data-${{ hashFiles('scripts/**', 'data/**') }}-
+          key: site-data-${{ github.run_id }}
+          restore-keys: site-data-
 
-      # Only when there is no saved copy, such as after a change to the data scripts.
+      # Only when there is no saved copy at all, which should be rare.
       # Fails if the lawmaker or ZIP data is incomplete, so the last good deploy stays live.
       - name: Download official data
         if: steps.data.outputs.cache-matched-key == ''
