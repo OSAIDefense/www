@@ -160,7 +160,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   });
 
   function updateHeaderInset() {
-    if (header?.hasAttribute('data-shared-community')) header.style.setProperty('--header-inset', Math.max(0, header.getBoundingClientRect().top) + 'px');
+    if (header) header.style.setProperty('--header-inset', Math.max(0, header.getBoundingClientRect().top) + 'px');
   }
 
   const onScroll = () => {
@@ -169,7 +169,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  if (header?.hasAttribute('data-shared-community')) window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', onScroll);
 </script>
 
 <style>
@@ -316,7 +316,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .mobile-nav {
     border-top: 1px solid var(--rule);
     background: var(--ivory);
-    max-height: calc(100dvh - 72px);
     overflow-y: auto;
     padding-block: 1rem 2rem;
   }
@@ -350,13 +349,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   @media (max-width: 1080px) {
-    .site-header[data-shared-community] {
+    .site-header {
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
       max-height: calc(100dvh - var(--header-inset, 0px));
     }
-    .site-header[data-shared-community] .mobile-nav {
-      max-height: none;
+    .site-header[data-shared-community] {
+      grid-template-rows: auto auto minmax(0, 1fr);
     }
     .site-nav,
     .site-header__cta {
