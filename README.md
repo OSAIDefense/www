@@ -2,6 +2,8 @@
 
 The website for OSAI Defense, the public voice for keeping AI open. It is built with [Astro](https://astro.build) and React islands, and is published as static files.
 
+For how the website, forms, editor and forum fit together, and what to do if something breaks, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Run it locally
 
 ```sh
@@ -55,7 +57,7 @@ The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the
 - **Campaigns:** `src/content/campaigns/*.md`. Phone script, email text, talking points and related bills.
 - **FEC committees listed for review:** `data/fec-committees.json`.
 
-While `prelaunch` is `true` in `src/site.config.ts`, drafts render with a "Draft" badge and a preview banner shows on every page.
+While `prelaunch` is `true` in `src/site.config.ts`, entries marked `draft` are public too, with no label, and a "New site" banner shows on every page.
 
 ### Editorial rules
 
