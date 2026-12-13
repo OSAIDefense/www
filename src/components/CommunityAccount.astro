@@ -11,23 +11,20 @@ function httpsOrigin(value: string | undefined, name: string) {
 const forum = httpsOrigin(site.forumUrl, 'PUBLIC_FORUM_URL');
 const chat = httpsOrigin(import.meta.env.PUBLIC_CHAT_URL, 'PUBLIC_CHAT_URL');
 const rocket = site.rocketUrl && httpsOrigin(site.rocketUrl, 'PUBLIC_ROCKET_URL');
-const authOrigin = site.authUrl || chat;
-const direct = !site.authUrl && import.meta.env.PUBLIC_DIRECT_MM_AUTH === '1';
-const sessionUrl = site.authUrl ? new URL('/sso/v2/session', chat).href : '/auth/osai/session';
+const authOrigin = httpsOrigin(site.authUrl, 'PUBLIC_AUTH_URL');
+const sessionUrl = new URL('/sso/v2/session', chat).href;
 const returnTo = new URL(Astro.url.pathname, site.url).href;
 const authLink = (path: string) => {
-  const url = new URL(path, path.startsWith('/auth/') ? site.url : authOrigin);
+  const url = new URL(path, authOrigin);
   url.searchParams.set('return', returnTo);
   return url.href;
 };
 ---
-{site.authUrl && (
   <script is:inline>
     if (document.cookie.split(';').some((cookie) => cookie.trim().startsWith('osai_s='))) {
       document.documentElement.dataset.osaiSignedIn = '';
     }
   </script>
-)}
 <div class="community-bar">
   <div class="container community-bar__inner">
     <nav aria-label="OSAI Defense sites">
@@ -38,12 +35,11 @@ const authLink = (path: string) => {
     </nav>
     <div data-osai-auth data-session-url={sessionUrl}>
       <span data-osai-guest>
-        <a data-osai-signin data-osai-return href={authLink(direct ? '/auth/osai/login' : '/sso/signin')}>Sign in</a>
-        {!site.authUrl && <a data-osai-signup data-osai-return href={authLink('/sso/signup')}>Create account</a>}
+        <a data-osai-signin data-osai-return href={authLink('/sso/signin')}>Sign in</a>
       </span>
       <span data-osai-member>
-        <a data-osai-account data-osai-return href={authLink('/sso/account')}>{site.authUrl ? 'Account' : <span data-osai-name />}</a>
-        <a data-osai-signout data-osai-return href={authLink(direct ? '/auth/osai/logout' : '/sso/signout')}>{direct ? 'Sign out of this website' : 'Sign out'}</a>
+        <a data-osai-account data-osai-return href={authLink('/sso/account')}>Account</a>
+        <a data-osai-signout data-osai-return href={authLink('/sso/signout')}>Sign out</a>
       </span>
     </div>
   </div>
@@ -52,6 +48,7 @@ const authLink = (path: string) => {
 <script is:inline>
   (() => {
     const auth = document.querySelector('[data-osai-auth]');
+    if (!auth) return;
     const links = auth.querySelectorAll('[data-osai-return]');
     const updateReturn = () => {
       for (const link of links) {
@@ -69,62 +66,59 @@ const authLink = (path: string) => {
 </script>
 
 <script>
-  const auth = document.querySelector<HTMLElement>('[data-osai-auth]')!;
-  const root = document.documentElement;
-  const displayName = auth.querySelector<HTMLElement>('[data-osai-name]');
-  const sessionUrl = auth.dataset.sessionUrl!;
-  const shared = !sessionUrl.startsWith('/');
-  let pending: AbortController | undefined;
+  function watchSharedSession(auth: HTMLElement) {
+    const root = document.documentElement;
+    const sessionUrl = auth.dataset.sessionUrl!;
+    let pending: AbortController | undefined;
 
-  async function updateSession() {
-    pending?.abort();
-    const request = new AbortController();
-    pending = request;
-    try {
-      const response = await fetch(sessionUrl, {
-        credentials: shared ? 'include' : 'same-origin',
-        cache: 'no-store',
-        redirect: 'error',
-        signal: request.signal,
-      });
-      const session = response.ok ? await response.json() : null;
-      if (!request.signal.aborted) {
-        if (displayName) displayName.textContent = session?.user?.display_name || session?.user?.username || '';
-        root.toggleAttribute('data-osai-signed-in', shared ? session?.signed_in === true : Boolean(session?.user));
+    async function updateSession() {
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
+      try {
+        const response = await fetch(sessionUrl, {
+          credentials: 'include',
+          cache: 'no-store',
+          redirect: 'error',
+          signal: request.signal,
+        });
+        const session = response.ok ? await response.json() : null;
+        if (!request.signal.aborted) {
+          root.toggleAttribute('data-osai-signed-in', session?.signed_in === true);
+        }
+      } catch {
+        if (!request.signal.aborted) root.removeAttribute('data-osai-signed-in');
       }
-    } catch {
-      if (!request.signal.aborted) root.removeAttribute('data-osai-signed-in');
     }
-  }
 
-  void updateSession();
-  addEventListener('pageshow', (event) => {
-    if (event.persisted) void updateSession();
-  });
-  let refreshTimer: number | undefined;
-  function refreshWhenVisible() {
-    if (document.hidden) return;
-    if (!shared) {
-      void updateSession();
-      return;
-    }
-    // Returning to a tab can dispatch both focus and visibilitychange.
-    window.clearTimeout(refreshTimer);
-    refreshTimer = window.setTimeout(updateSession, 0);
-  }
-
-  document.addEventListener('visibilitychange', refreshWhenVisible);
-  if (shared) addEventListener('focus', refreshWhenVisible);
-  if (shared && 'cookieStore' in window) {
-    window.cookieStore.addEventListener('change', (event) => {
-      if (event.deleted.some((cookie) => cookie.name === 'osai_s')) {
-        root.removeAttribute('data-osai-signed-in');
-      }
-      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === 'osai_s')) {
-        void updateSession();
-      }
+    void updateSession();
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) void updateSession();
     });
+    let refreshTimer: number | undefined;
+    function refreshWhenVisible() {
+      if (document.hidden) return;
+      // Returning to a tab can dispatch both focus and visibilitychange.
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(updateSession, 0);
+    }
+
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    addEventListener('focus', refreshWhenVisible);
+    if ('cookieStore' in window) {
+      window.cookieStore.addEventListener('change', (event) => {
+        if (event.deleted.some((cookie) => cookie.name === 'osai_s')) {
+          root.removeAttribute('data-osai-signed-in');
+        }
+        if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === 'osai_s')) {
+          void updateSession();
+        }
+      });
+    }
   }
+
+  const account = document.querySelector<HTMLElement>('[data-osai-auth]');
+  if (account) watchSharedSession(account);
 </script>
 
 <style>

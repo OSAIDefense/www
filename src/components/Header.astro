@@ -4,11 +4,11 @@ import CommunityAccount from './CommunityAccount.astro';
 import { nav, site } from '../site.config';
 
 const path = Astro.url.pathname;
-const communitySso = site.authUrl || site.communitySso;
+const communitySso = Boolean(site.authUrl);
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
-<header class="site-header" data-header>
+<header class="site-header" data-header data-shared-community={communitySso ? "" : undefined}>
   <div class="container site-header__inner">
     <a href="/" class="site-header__brand" aria-label="OSAI Defense home">
       <Logo />
@@ -160,7 +160,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   });
 
   function updateHeaderInset() {
-    if (header) header.style.setProperty('--header-inset', Math.max(0, header.getBoundingClientRect().top) + 'px');
+    if (header?.hasAttribute('data-shared-community')) header.style.setProperty('--header-inset', Math.max(0, header.getBoundingClientRect().top) + 'px');
   }
 
   const onScroll = () => {
@@ -169,7 +169,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  if (header?.hasAttribute('data-shared-community')) window.addEventListener('resize', onScroll);
 </script>
 
 <style>
@@ -316,6 +316,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .mobile-nav {
     border-top: 1px solid var(--rule);
     background: var(--ivory);
+    max-height: calc(100dvh - 72px);
     overflow-y: auto;
     padding-block: 1rem 2rem;
   }
@@ -349,10 +350,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   @media (max-width: 1080px) {
-    .site-header {
+    .site-header[data-shared-community] {
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr);
       max-height: calc(100dvh - var(--header-inset, 0px));
+    }
+    .site-header[data-shared-community] .mobile-nav {
+      max-height: none;
     }
     .site-nav,
     .site-header__cta {

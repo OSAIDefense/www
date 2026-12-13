@@ -80,6 +80,5 @@ Set the API keys above as repository **secrets**.
 
 `.github/workflows/deploy.yml` builds the data and the site and publishes it to GitHub Pages on every push to `main`, daily at 10:00 UTC, and on demand. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.
 
-## Optional community sign-in
-
-See [community sign-in deployment and rollback](docs/community-sso.md) for running the website with shared community accounts.
+For the optional osaid.io Worker and shared Mattermost sign-in, see
+[Website shared sign-in](docs/community-sso.md).

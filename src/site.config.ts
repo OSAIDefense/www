@@ -45,7 +45,6 @@ export const site = {
    */
   chatUrl: (import.meta.env.PUBLIC_CHAT_URL as string | undefined) || 'https://chat.rockylinux.org/osai',
   authUrl: (import.meta.env.PUBLIC_AUTH_URL as string | undefined)?.replace(/\/+$/, ''),
-  communitySso: import.meta.env.PUBLIC_COMMUNITY_SSO === '1',
   rocketUrl: (import.meta.env.PUBLIC_ROCKET_URL as string | undefined) || undefined,
   forumUrl: (import.meta.env.PUBLIC_FORUM_URL as string | undefined)?.replace(/\/+$/, '') || undefined,
 

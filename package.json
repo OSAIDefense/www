@@ -18,8 +18,7 @@
     "data:lobbying": "node scripts/ingest/lobbying.mjs",
     "data:fec": "node scripts/ingest/fec.mjs",
     "data": "npm run data:officials && (npm run data:federal; npm run data:states; npm run data:lobbying; npm run data:fec; true)",
-    "data:forum": "node scripts/ingest/forum.mjs",
-    "start": "node server/index.mjs"
+    "data:forum": "node scripts/ingest/forum.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
@@ -30,8 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "astro": "^7.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "sirv": "3.0.2"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
