@@ -242,7 +242,7 @@ const more = [
       </div>
       <div class="card join__form">
         <h3>{t.join.formTitle}</h3>
-        <SignupForm client:visible compact source="home" forumUrl={forumJoinUrl} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+        <SignupForm client:visible compact source="home" forumUrl={forumJoinUrl} sharedForumAccount={Boolean(site.authUrl)} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
       </div>
     </div>
   </section>

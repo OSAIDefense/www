@@ -90,7 +90,7 @@ const cols = [
       <div class="site-footer__signup">
         <h2 class="h4">Policy updates, when they matter</h2>
         <p>Plain-English alerts when legislation affecting open models moves. No spam.</p>
-        <SignupForm client:visible compact source="footer" tone="dark" forumUrl={forumJoinUrl} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
+        <SignupForm client:visible compact source="footer" tone="dark" forumUrl={forumJoinUrl} sharedForumAccount={Boolean(site.authUrl)} endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} />
       </div>
     </div>
 

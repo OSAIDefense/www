@@ -605,7 +605,7 @@ tr:last-child td {
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal {
+  :root:not([data-osai-shared]) .reveal {
     opacity: 0;
     transform: translateY(14px);
     transition: opacity 0.7s ease, transform 0.7s ease;
