@@ -50,6 +50,12 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    {site.authUrl && (
+      <>
+        <link rel="preconnect" href={site.authUrl} />
+        <link rel="preconnect" href={site.chatUrl} crossorigin />
+      </>
+    )}
     <meta name="theme-color" content="#0a1730" />
 
     <meta property="og:site_name" content={site.name} />

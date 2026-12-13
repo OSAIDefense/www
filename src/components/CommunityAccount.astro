@@ -10,10 +10,24 @@ function httpsOrigin(value: string | undefined, name: string) {
 
 const forum = httpsOrigin(site.forumUrl, 'PUBLIC_FORUM_URL');
 const chat = httpsOrigin(import.meta.env.PUBLIC_CHAT_URL, 'PUBLIC_CHAT_URL');
-const rocket = import.meta.env.PUBLIC_ROCKET_URL
-  ? httpsOrigin(import.meta.env.PUBLIC_ROCKET_URL, 'PUBLIC_ROCKET_URL')
-  : undefined;
+const rocket = site.rocketUrl && httpsOrigin(site.rocketUrl, 'PUBLIC_ROCKET_URL');
+const authOrigin = site.authUrl || chat;
+const direct = !site.authUrl && import.meta.env.PUBLIC_DIRECT_MM_AUTH === '1';
+const sessionUrl = site.authUrl ? new URL('/sso/v2/session', chat).href : '/auth/osai/session';
+const returnTo = new URL(Astro.url.pathname, site.url).href;
+const authLink = (path: string) => {
+  const url = new URL(path, path.startsWith('/auth/') ? site.url : authOrigin);
+  url.searchParams.set('return', returnTo);
+  return url.href;
+};
 ---
+{site.authUrl && (
+  <script is:inline>
+    if (document.cookie.split(';').some((cookie) => cookie.trim().startsWith('osai_s='))) {
+      document.documentElement.dataset.osaiSignedIn = '';
+    }
+  </script>
+)}
 <div class="community-bar">
   <div class="container community-bar__inner">
     <nav aria-label="OSAI Defense sites">
@@ -22,86 +36,196 @@ const rocket = import.meta.env.PUBLIC_ROCKET_URL
       <a href={chat}>{rocket ? 'Mattermost' : 'Chat'}</a>
       {rocket && <a href={rocket}>Rocket.Chat</a>}
     </nav>
-    <div data-osai-auth data-chat={chat}>
+    <div data-osai-auth data-session-url={sessionUrl}>
       <span data-osai-guest>
-        <a data-osai-signin href={chat + '/sso/signin'}>Sign in</a>
-        <a data-osai-signup href={chat + '/sso/signup'}>Create account</a>
+        <a data-osai-signin data-osai-return href={authLink(direct ? '/auth/osai/login' : '/sso/signin')}>Sign in</a>
+        {!site.authUrl && <a data-osai-signup data-osai-return href={authLink('/sso/signup')}>Create account</a>}
       </span>
-      <span data-osai-member hidden>
-        <a data-osai-account href={chat + '/sso/account'}><span data-osai-name></span></a>
-        <a data-osai-signout href={chat + '/sso/signout'}>Sign out</a>
+      <span data-osai-member>
+        <a data-osai-account data-osai-return href={authLink('/sso/account')}>{site.authUrl ? 'Account' : <span data-osai-name />}</a>
+        <a data-osai-signout data-osai-return href={authLink(direct ? '/auth/osai/logout' : '/sso/signout')}>{direct ? 'Sign out of this website' : 'Sign out'}</a>
       </span>
     </div>
   </div>
 </div>
 
+<script is:inline>
+  (() => {
+    const auth = document.querySelector('[data-osai-auth]');
+    const links = auth.querySelectorAll('[data-osai-return]');
+    const updateReturn = () => {
+      for (const link of links) {
+        const url = new URL(link.href);
+        url.searchParams.set('return', location.href);
+        link.href = url.href;
+      }
+    };
+    updateReturn();
+    addEventListener('hashchange', updateReturn);
+    for (const event of ['click', 'auxclick', 'contextmenu']) {
+      auth.addEventListener(event, updateReturn, { capture: true });
+    }
+  })();
+</script>
+
 <script>
   const auth = document.querySelector<HTMLElement>('[data-osai-auth]')!;
-  const guest = auth.querySelector<HTMLElement>('[data-osai-guest]')!;
-  const member = auth.querySelector<HTMLElement>('[data-osai-member]')!;
-  const displayName = auth.querySelector<HTMLElement>('[data-osai-name]')!;
-
-  function updateLinks() {
-    for (const [action, endpoint] of [['signin', 'signin'], ['signup', 'signup'], ['signout', 'signout']]) {
-      const link = auth.querySelector<HTMLAnchorElement>('[data-osai-' + action + ']')!;
-      const url = new URL('/sso/' + endpoint, auth.dataset.chat);
-      url.searchParams.set('return', location.href);
-      link.href = url.href;
-    }
-  }
+  const root = document.documentElement;
+  const displayName = auth.querySelector<HTMLElement>('[data-osai-name]');
+  const sessionUrl = auth.dataset.sessionUrl!;
+  const shared = !sessionUrl.startsWith('/');
+  let pending: AbortController | undefined;
 
   async function updateSession() {
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
     try {
-      const response = await fetch('/auth/osai/session', { cache: 'no-store' });
-      if (!response.ok) return;
-      const { user } = await response.json();
-      displayName.textContent = user?.display_name || user?.username || '';
-      guest.hidden = Boolean(user);
-      member.hidden = !user;
+      const response = await fetch(sessionUrl, {
+        credentials: shared ? 'include' : 'same-origin',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: request.signal,
+      });
+      const session = response.ok ? await response.json() : null;
+      if (!request.signal.aborted) {
+        if (displayName) displayName.textContent = session?.user?.display_name || session?.user?.username || '';
+        root.toggleAttribute('data-osai-signed-in', shared ? session?.signed_in === true : Boolean(session?.user));
+      }
     } catch {
-      // The public page and the Chat sign-in links are still available.
+      if (!request.signal.aborted) root.removeAttribute('data-osai-signed-in');
     }
   }
 
-  updateLinks();
-  addEventListener('hashchange', updateLinks);
-  addEventListener('pageshow', updateSession);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) void updateSession();
+  void updateSession();
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) void updateSession();
   });
+  let refreshTimer: number | undefined;
+  function refreshWhenVisible() {
+    if (document.hidden) return;
+    if (!shared) {
+      void updateSession();
+      return;
+    }
+    // Returning to a tab can dispatch both focus and visibilitychange.
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(updateSession, 0);
+  }
+
+  document.addEventListener('visibilitychange', refreshWhenVisible);
+  if (shared) addEventListener('focus', refreshWhenVisible);
+  if (shared && 'cookieStore' in window) {
+    window.cookieStore.addEventListener('change', (event) => {
+      if (event.deleted.some((cookie) => cookie.name === 'osai_s')) {
+        root.removeAttribute('data-osai-signed-in');
+      }
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === 'osai_s')) {
+        void updateSession();
+      }
+    });
+  }
 </script>
 
 <style>
   .community-bar {
     background: var(--ivory);
     border-top: 1px solid var(--rule);
-    font-size: 0.88rem;
+    font-size: 14px;
   }
 
   .community-bar__inner,
   nav {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem 1rem;
+    gap: 16px;
   }
 
   .community-bar__inner {
     justify-content: space-between;
-    padding-block: 0.45rem;
   }
 
-  [data-osai-auth] a + a {
-    margin-inline-start: 0.7rem;
+  nav a:nth-child(1) { min-width: 64px; }
+  nav a:nth-child(2) { min-width: 107px; }
+  nav a:nth-child(3) { min-width: 93px; }
+  nav a:nth-child(4) { min-width: 96px; }
+
+  [data-osai-signin] { min-width: 55px; }
+  [data-osai-account] { min-width: 64px; }
+  [data-osai-signout] { min-width: 67px; }
+
+  [data-osai-guest],
+  [data-osai-member] {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+
+  [data-osai-member],
+  :global(html[data-osai-signed-in]) [data-osai-guest] {
+    display: none;
+  }
+
+  :global(html[data-osai-signed-in]) [data-osai-member] {
+    display: flex;
   }
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--navy-900);
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--ivory-2);
+    text-decoration: underline;
+  }
+
+  [aria-current] {
+    color: var(--blue-600);
   }
 
   [aria-current],
   [data-osai-signin],
   [data-osai-account] {
     font-weight: 700;
+  }
+
+  @media (min-width: 561px) and (max-width: 624px) {
+    .community-bar__inner,
+    nav,
+    [data-osai-guest],
+    [data-osai-member] {
+      column-gap: clamp(8px, 12.5vw - 62px, 16px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .community-bar__inner {
+      column-gap: clamp(4px, 30vw - 92px, 16px);
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: minmax(93px, max-content) max-content;
+      column-gap: 12px;
+      row-gap: 0;
+    }
+
+    [data-osai-signout] {
+      white-space: normal;
+    }
+
+    [data-osai-guest],
+    [data-osai-member] {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
   }
 </style>
