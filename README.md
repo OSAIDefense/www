@@ -30,9 +30,11 @@ Most of the text on the site can be changed in the browser at [osaidefense.org/a
 - **Pages:** the front page (including the "Key messages" block), principles, Open Models Explained and the Who This Affects stories
 - **Campaigns** and **Research and insights** articles
 
-Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.
+**Saving publishes.** There is no draft or approval step: a save goes straight to `main` and is live a minute or two later. Every save is kept in the repository's history, so any change can be undone. If a change can't be built, the last good version of the site stays up.
 
-**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both publish. The sign-in service is in `services/editor-auth`.
+**Prefer files?** The same content is plain text in `src/content`: campaigns and articles are Markdown, page text is JSON. With write access, edit there and push to `main`; it publishes the same way.
+
+**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both save, which publishes. The sign-in service is in `services/editor-auth`.
 
 **Not editable there, on purpose:** bills, laws and executive actions (`src/content/legislation`). Those records change only against an official government source.
 
@@ -78,7 +80,7 @@ Set the API keys above as repository **secrets**.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the data and the site and publishes it to GitHub Pages on every push to `main`, daily at 10:00 UTC, and on demand. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main` and on demand. It reuses the last saved copy of the official data, so a text change is live quickly. `.github/workflows/refresh-data.yml` downloads fresh data every 6 hours and then starts a deploy. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.
 
 For the optional osaid.io Worker and shared Mattermost sign-in, see
 [Website shared sign-in](docs/community-sso.md).

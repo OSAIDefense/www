@@ -33,7 +33,7 @@ const more = [
     <div class="container hero__grid">
       <div class="hero__copy">
         <p class="eyebrow">{t.hero.eyebrow}</p>
-        <h1>{t.hero.headline} <em>{t.hero.headlineAccent}</em></h1>
+        <h1 class:list={{ 'is-long': `${t.hero.headline} ${t.hero.headlineAccent}`.length > 48 }}>{t.hero.headline}{t.hero.headlineAccent && <> <em>{t.hero.headlineAccent}</em></>}</h1>
         <p class="hero__lede">{t.hero.lede}</p>
         {
           site.forumUrl && !forumSoon ? (
@@ -277,7 +277,13 @@ const more = [
     font-weight: 700;
     color: var(--blue);
   }
+  /* A long headline gets smaller type, so it never fills the screen. */
+  .hero h1.is-long {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.1;
+  }
   .hero__lede {
+    white-space: pre-line; /* keeps paragraph breaks typed in the editor */
     font-family: var(--font-serif);
     font-size: var(--step-1);
     line-height: 1.55;

@@ -1,5 +1,6 @@
 # Website editor (Sveltia CMS) for osaidefense.org/admin.
-# Every save opens a pull request; nothing is public until someone publishes it.
+# Saving publishes: the change goes straight to main and is live a minute or two later.
+# Every save is kept in the repository's history, so any of them can be undone.
 # Bills and laws are not editable here on purpose: those records change only
 # against an official government source.
 backend:
@@ -11,7 +12,7 @@ backend:
   auth_type: additions
   base_url: https://editor.osaidefense.org
 
-publish_mode: editorial_workflow
+publish_mode: simple
 site_url: https://osaidefense.org
 app_title: OSAI Defense
 logo:
@@ -37,7 +38,7 @@ collections:
             fields:
               - { label: Small line above the headline, name: eyebrow, widget: string }
               - { label: Headline, name: headline, widget: string, hint: The dark part of the headline. }
-              - { label: Headline ending (blue), name: headlineAccent, widget: string }
+              - { label: Headline ending (blue), name: headlineAccent, widget: string, required: false, hint: Optional. Leave it empty for a headline in one color. }
               - { label: Introduction, name: lede, widget: text }
           - label: Three key points under the introduction
             name: thirtySeconds
@@ -243,7 +244,7 @@ collections:
           - label: Review status
             name: status
             widget: select
-            options: [{ label: Draft (shows a Draft label), value: draft }, { label: Approved, value: approved }]
+            options: [{ label: Draft, value: draft }, { label: Approved, value: approved }]
             default: draft
           - { label: Reviewed by, name: reviewedBy, widget: string, required: false }
           - { label: Review date, name: reviewedAt, widget: string, required: false, hint: 'For example 2026-12-31' }
