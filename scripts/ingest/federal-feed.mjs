@@ -109,10 +109,12 @@ async function status(id) {
 
 async function main() {
   const ids = new Set();
+  const other = new Set(); // found by a term other than plain "AI"
   for (const t of TERMS) {
     try {
       const found = await search(t);
       found.forEach((i) => ids.add(i));
+      if (t !== '"AI"') found.forEach((i) => other.add(`us-${CONGRESS}-${i}`));
       console.log(`${t}: ${found.size} bills`);
     } catch (e) {
       console.warn(`search failed for ${t}: ${e.message}`);
@@ -123,7 +125,8 @@ async function main() {
   const list = [...ids];
   for (let i = 0; i < list.length; i += 8) {
     const batch = await Promise.all(list.slice(i, i + 8).map((id) => status(id).catch(() => null)));
-    out.push(...batch.filter(Boolean));
+    // "AI/AN" means American Indian and Alaska Native.
+    out.push(...batch.filter((b) => b && (other.has(b.id) || !/\bAI\/AN\b/.test(b.title))));
   }
   out.sort((a, b) => (b.latest.date ?? '').localeCompare(a.latest.date ?? ''));
   await mkdir(OUT, { recursive: true });
