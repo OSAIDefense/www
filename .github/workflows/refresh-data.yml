@@ -9,7 +9,8 @@ on:
     branches: [main]
     paths: ['scripts/**', 'data/**', '!scripts/ingest/forum.mjs', '!scripts/copy-editor.mjs']
   schedule:
-    - cron: '0 */6 * * *'
+    # Off the hour on purpose: GitHub delays or drops jobs set for busy times like :00.
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
