@@ -9,6 +9,7 @@ import homeJson from '../content/site/home.json';
 import principlesJson from '../content/site/principles.json';
 import storiesJson from '../content/site/stories.json';
 import explainersJson from '../content/site/explainers.json';
+import whoWeAreJson from '../content/site/who-we-are.json';
 
 // House style: no em dashes. One typed in the editor becomes a comma.
 const clean = (s: string) => s.trim().replace(/\s*\u2014\s*/g, ', ');
@@ -57,6 +58,12 @@ export const { pillars, principles } = z
     principles: z.array(z.object({ title: text, body: text })).min(1),
   })
   .parse(principlesJson);
+
+export const { biographies } = z
+  .object({
+    biographies: z.array(z.object({ name: text, title: optional, text })).min(1),
+  })
+  .parse(whoWeAreJson);
 
 export const { stories } = z
   .object({

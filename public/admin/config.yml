@@ -125,6 +125,22 @@ collections:
               - { label: Principle, name: title, widget: string }
               - { label: Explanation, name: body, widget: text }
 
+      - name: who-we-are
+        label: Who We Are
+        file: src/content/site/who-we-are.json
+        format: json
+        fields:
+          - label: Biographies
+            name: biographies
+            label_singular: Biography
+            widget: list
+            min: 1
+            summary: '{{fields.name}}'
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Title, name: title, widget: string, required: false }
+              - { label: Biography, name: text, widget: text, hint: Continue the paragraph after the name shown in bold. }
+
       - name: explainers
         label: Open Models Explained
         file: src/content/site/explainers.json

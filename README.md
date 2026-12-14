@@ -29,7 +29,7 @@ Generated data is written to `public/data/` and is not committed.
 
 Most of the text on the site can be changed in the browser at [osaidefense.org/admin](https://osaidefense.org/admin/), with no code:
 
-- **Pages:** the front page (including the "Key messages" block), principles, Open Models Explained and the Who This Affects stories
+- **Pages:** the front page (including the "Key messages" block), principles, Who We Are biographies, Open Models Explained and the Who This Affects stories
 - **Campaigns** and **Research and insights** articles
 
 **Saving publishes.** There is no draft or approval step: a save goes straight to `main` and is live a minute or two later. Every save is kept in the repository's history, so any change can be undone. If a change can't be built, the last good version of the site stays up.

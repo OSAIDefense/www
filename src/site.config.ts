@@ -118,6 +118,7 @@ export const nav: NavItem[] = [
     href: '/about/',
     children: [
       { label: 'About OSAI Defense', href: '/about/', blurb: 'Mission, approach and standards' },
+      { label: 'Who We Are', href: '/who-we-are/', blurb: 'The people behind OSAI Defense' },
       { label: 'Our Principles', href: '/principles/', blurb: 'The policy framework' },
       { label: 'Join the Coalition', href: '/join/', blurb: 'Organizations and supporters' },
       { label: 'Contact', href: '/contact/', blurb: 'Press, policy and general inquiries' },

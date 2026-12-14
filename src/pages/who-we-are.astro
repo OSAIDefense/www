@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { biographies } from '../lib/site-content';
+---
+
+<Base title="Who We Are" description="Meet the people behind OSAI Defense.">
+  <PageHero
+    eyebrow="About OSAI Defense"
+    title="Who we are"
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'Who We Are', href: '/who-we-are/' }]}
+  />
+
+  <section class="section section--tight section--paper">
+    <div class="container">
+      <div class="prose">
+        <ul>
+          {biographies.map(({ name, title, text }) => (
+            <li>
+              <p><strong>{name}</strong>{title && <span class="muted"> ({title})</span>} {text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  li::marker {
+    color: var(--blue);
+  }
+</style>

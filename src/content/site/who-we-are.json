@@ -1,0 +1,29 @@
+{
+  "biographies": [
+    {
+      "name": "Eric S. Raymond",
+      "title": "President",
+      "text": "has been a working programmer for 50 years. He helped found the open-source software movement, wrote down its theory, and is a past President of the Open Source Initiative."
+    },
+    {
+      "name": "Gregory Kurtzer",
+      "title": "Vice President",
+      "text": "co-founded CentOS and later founded Rocky Linux. At Lawrence Berkeley National Laboratory, he created Singularity to help scientists share software and reproduce one another’s experiments on different computers. As founder and CEO of CIQ, he launched OpenWALDO, an open-source project where anyone can contribute, review, and correct AI training data."
+    },
+    {
+      "name": "Sean Hastings",
+      "title": "Advisor",
+      "text": "is a programmer and entrepreneur who co-founded HavenCo and served as its first CEO. In 2000, the company set up servers on Sealand, a self-declared micronation off the English coast. The goal was to give people a place to publish online beyond the reach of government censors. Hastings later edited “If Nobody Builds It, Everybody Dies,” an AI-generated book arguing against a pause in AI development."
+    },
+    {
+      "name": "Brittany Kaiser",
+      "title": "Advisor",
+      "text": "is a digital rights activist and whistleblower. A leader of the data ownership movement, she has shaped legislation, regulation and case law on digital freedom, including the protection of code as expression. She is CEO of Alpha Compute, which builds infrastructure for open-source, sovereign AI, and sits on the boards of the Open Source AI Foundation and the Confidential Computing Consortium, a Linux Foundation project."
+    },
+    {
+      "name": "Cameron Emery",
+      "title": "Technical Staff",
+      "text": "is a self-taught embedded systems engineer with about 10 years of programming experience. Cameron works in automotive accessibility, reverse engineering cars to help differently abled people regain their independence. They contribute to open-source projects including Tenstorrent’s TT-Metalium, T3 Code, and Moonshot AI’s repositories. Outside of work, Cameron researches AI compute (silicon PDAs) and alignment."
+    }
+  ]
+}

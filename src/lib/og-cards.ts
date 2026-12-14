@@ -27,6 +27,7 @@ const PAGES: Record<string, Card> = {
   '/resources/glossary/': { kicker: 'Glossary', title: 'AI policy, in plain English.' },
   '/resources/press/': { kicker: 'Press kit', title: 'For journalists and partners.' },
   '/about/': { kicker: 'About OSAI Defense', title: 'The public voice for keeping AI open.' },
+  '/who-we-are/': { kicker: 'About OSAI Defense', title: 'Who we are' },
   '/join/': { kicker: 'Join the movement', title: 'AI is too important to be controlled by too few.', footer: 'Keep AI open. Keep innovation competitive.' },
   '/contact/': { kicker: 'Contact', title: 'Get in touch.' },
   '/privacy/': { kicker: 'Privacy', title: 'Your information, handled with care.' },
