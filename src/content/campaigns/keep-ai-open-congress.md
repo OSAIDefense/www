@@ -44,7 +44,7 @@ emailBody: |-
   [Your name]
   [Street address]
   [City, State ZIP]
-shareText: AI is too important to be controlled by too few. I just asked Congress to keep AI open. Takes two minutes.
+shareText: AI is too important to be controlled by the few. I just asked Congress to keep AI open. Takes two minutes.
 updated: 2026-12-11
 review:
   status: draft

@@ -19,6 +19,7 @@ These groups are independent of OSAI Defense. A link here isn't an endorsement o
 - **[EleutherAI](https://www.eleuther.ai)** is a nonprofit research lab that advances open science through models, datasets and tools.
 - **[LAION](https://laion.ai)** is a nonprofit that makes machine learning datasets, tools and models available to the public.
 - **[Nous Research](https://nousresearch.com)** trains open models and builds open-source AI tools.
+- **[OpenWALDO](https://openwaldo.org)**, founded by our advisor Gregory Kurtzer, lets anyone review and improve the code and data used to train open models.
 
 ## Running AI yourself
 

@@ -8,7 +8,7 @@ import forum from './data/forum.json';
 export const site = {
   name: 'OSAI Defense',
   url: 'https://osaidefense.org',
-  tagline: 'AI is too important to be controlled by too few.',
+  tagline: 'AI is too important to be controlled by the few.',
   description:
     'OSAI Defense defends open-weight AI, open-source software, fair competition and every American’s ability to build with and benefit from artificial intelligence.',
 
