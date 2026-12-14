@@ -22,6 +22,8 @@ import { join } from 'node:path';
 const KEY = process.env.OPENSTATES_API_KEY;
 const OUT = join(process.cwd(), 'public', 'data', 'feed');
 const FILE = join(OUT, 'states.json');
+const FORMAT = 2; // raise this when toItem or stage changes, so every bill is downloaded again
+const today = new Date().toISOString().slice(0, 10);
 const since = new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10);
 const TERMS = ['"artificial intelligence"', '"machine learning"', 'deepfake', '"automated decision"', '"algorithmic discrimination"', 'chatbot'];
 const QUERY = TERMS.join(' OR ');
@@ -59,6 +61,9 @@ async function get(cursor, page) {
   throw new Error('Open States kept refusing requests.');
 }
 
+// Laws Open States lists without saying so, in Hawaii and North Carolina's wording.
+const SIGNED = /^(act \d+, |signed by gov|ch\. sl )/i;
+
 /** Where a bill stands, from the action types Open States assigns. */
 function stage(b) {
   let result = 'introduced';
@@ -66,7 +71,7 @@ function stage(b) {
   const actions = [...(b.actions ?? [])].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
   for (const a of actions) {
     const types = a.classification ?? [];
-    if (types.includes('became-law') || types.includes('executive-signature') || types.includes('veto-override-passage')) result = 'enacted';
+    if (types.includes('became-law') || types.includes('executive-signature') || types.includes('veto-override-passage') || SIGNED.test(a.description ?? '')) result = 'enacted';
     else if (types.includes('executive-veto')) result = 'vetoed';
     else if (types.includes('failure') || types.includes('withdrawal')) result = 'failed';
     else if (types.includes('passage')) {
@@ -80,7 +85,10 @@ function stage(b) {
 function toItem(b, code) {
   const org = b.from_organization;
   const primary = (b.sponsorships ?? []).find((s) => s.primary) ?? b.sponsorships?.[0];
-  const official = (b.sources ?? []).find((s) => !/openstates/.test(s.url))?.url;
+  const official = (b.sources ?? []).find((s) => /^https?:/.test(s.url) && !/openstates/.test(s.url))?.url;
+  // Some states list a law's future effective date as an action. Show the last thing that has happened.
+  const past = (b.actions ?? []).filter((a) => a.date && a.date.slice(0, 10) <= today).sort((x, y) => (x.order ?? 0) - (y.order ?? 0)).at(-1);
+  const latest = b.latest_action_date?.slice(0, 10) > today && past ? past : { date: b.latest_action_date, description: b.latest_action_description };
   return {
     id: b.id,
     j: code,
@@ -92,7 +100,7 @@ function toItem(b, code) {
     sponsor: primary?.name ?? null,
     introduced: b.first_action_date?.slice(0, 10) || null,
     stage: stage(b),
-    latest: { date: b.latest_action_date?.slice(0, 10) || null, text: clip(b.latest_action_description, 240) },
+    latest: { date: latest.date?.slice(0, 10) || null, text: clip(latest.description, 240) },
     url: official ?? b.openstates_url,
     source: b.openstates_url,
   };
@@ -108,6 +116,7 @@ async function save(items, cursor, complete) {
         generatedAt: new Date().toISOString(),
         since,
         query: QUERY,
+        format: FORMAT,
         cursor,
         complete,
         method: `State bills with legislative action since ${since} whose text or title matches: ${TERMS.join(', ')}.`,
@@ -129,11 +138,11 @@ async function main() {
   }
 
   const last = await readFile(FILE, 'utf8').then(JSON.parse).catch(() => null);
-  const resume = last?.query === QUERY && last.cursor; // new search terms mean starting over
-  const items = new Map(resume ? last.items.map((i) => [i.id, i]) : []);
-  let cursor = resume ? last.cursor : '';
-  let complete = resume ? last.complete : false;
-  console.log(resume ? `Continuing from ${cursor} with ${items.size} bills.` : 'Starting a full download.');
+  const keep = last?.query === QUERY; // new search terms mean starting over
+  const items = new Map(keep ? last.items.map((i) => [i.id, i]) : []);
+  let cursor = keep && last.format === FORMAT ? last.cursor : '';
+  let complete = keep ? last.complete : false;
+  console.log(cursor ? `Continuing from ${cursor} with ${items.size} bills.` : `Starting a full download. ${items.size} saved bills stay up meanwhile.`);
 
   let page = 1;
   let requests = 0;

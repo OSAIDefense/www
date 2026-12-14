@@ -222,7 +222,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
             <div className="al__row" role="row" key={i.id}>
               <span role="cell" className="al__bill">
                 <span className={`al__j ${i.j === 'federal' ? 'is-fed' : ''}`}>{i.j === 'federal' ? 'US' : i.j}</span>
-                <a href={i.url} target="_blank" rel="noopener" className="al__num">
+                <a href={/^https?:/.test(i.url) ? i.url : i.source} target="_blank" rel="noopener" className="al__num">
                   {i.number}
                 </a>
                 {i.chamber && <span className="al__ch">{i.chamber}</span>}
