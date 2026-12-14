@@ -28,8 +28,9 @@ export const site = {
   /** Cloudflare Turnstile site key for the forms, if configured. */
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined,
 
-  /** Public contact email. Leave unset until a real inbox exists. */
-  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL as string | undefined,
+  /** Shown on the contact page and press kit. Both go to the team's Proton inbox. */
+  contactEmail: 'info@osaidefense.org',
+  pressEmail: 'press@osaidefense.org',
 
   /**
    * Privacy-friendly analytics (Plausible-compatible domain or Cloudflare

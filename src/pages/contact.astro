@@ -16,19 +16,13 @@ import { site } from '../site.config';
     <div class="container ct">
       <div class="card"><ContactForm client:visible source="contact" endpoint={site.formsEndpoint} turnstileSiteKey={site.turnstileSiteKey} /></div>
       <aside class="ct__side">
-        {
-          site.contactEmail && (
-            <div>
-              <h2 class="h4">Email</h2>
-              <p>
-                <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
-              </p>
-            </div>
-          )
-        }
+        <div>
+          <h2 class="h4">Email</h2>
+          <p><a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></p>
+        </div>
         <div>
           <h2 class="h4">Press</h2>
-          <p>Choose “Press and media” in the form. Our <a href="/resources/press/">press kit</a> has boilerplate, logos and our positions.</p>
+          <p>Email <a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a>. Our <a href="/resources/press/">press kit</a> has boilerplate, logos and our positions.</p>
         </div>
         <div>
           <h2 class="h4">Policymakers and staff</h2>

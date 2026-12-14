@@ -11,7 +11,7 @@ One page for whoever has to look after this next. Details are in the [README](RE
 | Editor sign-in | editor.osaidefense.org | Usernames and passwords for the web editor at osaidefense.org/admin. Optional: everything it edits is a file here. | `services/editor-auth` | Cloudflare Worker |
 | Forum and wiki | forum.osaidefense.org | A fork of ForumMagnum. | [OSAIDefense/ForumMagnum](https://github.com/OSAIDefense/ForumMagnum) (start with `OSAI.md`) | Vercel, with a Postgres database. Email goes through Resend. |
 
-The domain is registered at Cloudflare, which also runs its DNS.
+The domain is registered at Cloudflare, which also runs its DNS. Mail to press@, info@ and media@osaidefense.org goes to Proton Mail. The forum sends its own mail through Resend.
 
 ## How they connect
 

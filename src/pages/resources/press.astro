@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Logo from '../../components/Logo.astro';
 import { policyPrinciples } from '../../data/principles';
+import { site } from '../../site.config';
 ---
 
 <Base title="Press Kit" description="OSAI Defense press kit: boilerplate, logos, positions and media contact.">
@@ -75,7 +76,7 @@ import { policyPrinciples } from '../../data/principles';
         </div>
         <div class="card">
           <h2 class="h4">Media inquiries</h2>
-          <p class="small">Use our <a href="/contact/">contact form</a> and choose “Press and media.”</p>
+          <p class="small"><a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></p>
         </div>
       </aside>
     </div>
