@@ -27,5 +27,6 @@
 
 - [About OSAI Defense](https://osaidefense.org/about/), including editorial standards
 - [Who we are](https://osaidefense.org/who-we-are/)
+- [Friends and allies](https://osaidefense.org/allies/)
 - [Press kit](https://osaidefense.org/resources/press/)
 - [Contact](https://osaidefense.org/contact/)
