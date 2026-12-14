@@ -24,6 +24,7 @@ interface Feed {
   sources: { label: string; url: string }[];
   items: FeedItem[];
   pending?: boolean;
+  complete?: boolean;
 }
 
 const STAGE: Record<string, { label: string; tone: string; order: number }> = {
@@ -150,6 +151,15 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
           <p>
             <strong>State bills are being connected.</strong> This feed currently covers Congress. State legislation from all 50 legislatures will appear
             here once our state data source is switched on. Our <a href="/policy-tracker/state/">reviewed state tracker</a> is live now.
+          </p>
+        </div>
+      )}
+
+      {st?.complete === false && (
+        <div className="notice notice--blue al__note">
+          <p>
+            <strong>State bills are still loading in.</strong> We are collecting them from all 50 legislatures, so some are missing for now. Our{' '}
+            <a href="/policy-tracker/state/">reviewed state tracker</a> covers the most important ones.
           </p>
         </div>
       )}

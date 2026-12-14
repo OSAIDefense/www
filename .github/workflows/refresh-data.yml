@@ -32,6 +32,15 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # The state feed only downloads what changed, so it needs its last copy.
+      # Everything else is downloaded fresh.
+      - uses: actions/cache/restore@v4
+        with:
+          path: public/data
+          key: site-data-${{ github.run_id }}
+          restore-keys: site-data-
+      - run: mkdir -p public/data && find public/data -type f ! -name states.json -delete
+
       # Fails if an official source is incomplete, so the last good data stays in use.
       - name: Build lawmaker and ZIP data
         run: npm run data:officials
@@ -45,7 +54,7 @@ jobs:
         run: npm run data:federal
       - name: State AI bill feed (Open States)
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
         run: npm run data:states
