@@ -31,6 +31,7 @@ These groups are independent of OSAI Defense. A link here isn't an endorsement o
 - **[Hugging Face](https://huggingface.co)** is the best-known place to find and share open models, with more than two million of them.
 - **[Pirate Face](https://pirateface.co)** turns open AI models into torrents, so copies can survive if the original is taken down.
 - **[OpenFace](https://openface.co)** is an archive of open models and datasets, shared peer to peer.
+- **[NostrFace](https://nostrface.co)** uses Nostr to help people find open-weight AI models and datasets shared over BitTorrent.
 
 ## Same fight, different machines
 
