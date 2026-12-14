@@ -247,3 +247,48 @@
   font-size: 0.8rem;
   color: var(--ink-3);
 }
+
+/* Let the cards shrink to the screen instead of growing to fit the table. */
+.inf__grid > * {
+  min-width: 0;
+}
+.inf__bar-l {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  /* Client and amount on one line, lobbyists underneath. */
+  .inf__tbl tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .inf__tbl td,
+  .inf__tbl th {
+    padding: 0.1rem 0;
+    border: 0;
+    background: none;
+  }
+  .inf__tbl :is(td, th):nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.82rem;
+  }
+  /* The chart is drawn 720 wide and shrinks to fit, so its labels need to start bigger. */
+  .fchart svg {
+    margin-bottom: 0.75rem;
+  }
+  .fchart__tick,
+  .fchart__x,
+  .fchart__yr,
+  .fchart__val {
+    font-size: 24px;
+  }
+  .fchart__x {
+    transform: translateY(6px);
+  }
+  .fchart__yr {
+    transform: translateY(18px);
+  }
+}
