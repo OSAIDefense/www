@@ -13,8 +13,8 @@ export const site = {
     'OSAI Defense defends open-weight AI, open-source software, fair competition and every American’s ability to build with and benefit from artificial intelligence.',
 
   /**
-   * Pre-launch mode shows a slim notice on every page saying content is in
-   * editorial review. Turn it off once the team has signed off.
+   * While true, bills, articles and campaigns marked `draft` are public.
+   * Setting it to false hides every one that isn't marked `approved`.
    */
   prelaunch: true,
 

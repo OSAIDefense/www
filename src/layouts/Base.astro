@@ -82,15 +82,6 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {
-      site.prelaunch && (
-        <div class="prelaunch" role="note">
-          <div class="container">
-            <strong>New site:</strong> some content is still being reviewed. <a href="/contact/">Tell us what we got wrong</a>
-          </div>
-        </div>
-      )
-    }
     <Header />
     <main id="main" tabindex="-1">
       <slot />
@@ -134,20 +125,6 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       }
       .skip-link:focus {
         top: 1rem;
-        color: #fff;
-      }
-      .prelaunch {
-        background: var(--navy-950);
-        color: #c4cfe3;
-        font-size: 0.82rem;
-        padding-block: 0.45rem;
-        text-align: center;
-      }
-      .prelaunch a {
-        color: #fff;
-        text-underline-offset: 0.2em;
-      }
-      .prelaunch strong {
         color: #fff;
       }
       main:focus {

@@ -59,7 +59,7 @@ The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the
 - **Campaigns:** `src/content/campaigns/*.md`. Phone script, email text, talking points and related bills.
 - **FEC committees listed for review:** `data/fec-committees.json`.
 
-While `prelaunch` is `true` in `src/site.config.ts`, entries marked `draft` are public too, with no label, and a "New site" banner shows on every page.
+While `prelaunch` is `true` in `src/site.config.ts`, entries marked `draft` are public too, with no label. Setting it to `false` hides every entry that isn't marked `approved`.
 
 ### Editorial rules
 
