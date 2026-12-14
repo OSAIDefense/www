@@ -140,6 +140,8 @@ collections:
               - { label: Name, name: name, widget: string }
               - { label: Title, name: title, widget: string, required: false }
               - { label: Biography, name: text, widget: text, hint: Continue the paragraph after the name shown in bold. }
+              - { label: X link, name: x, widget: string, required: false, hint: 'Full address, like https://x.com/name' }
+              - { label: LinkedIn link, name: linkedin, widget: string, required: false, hint: 'Full address, like https://www.linkedin.com/in/name/' }
 
       - name: explainers
         label: Open Models Explained

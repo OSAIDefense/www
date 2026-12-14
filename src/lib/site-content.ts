@@ -61,7 +61,7 @@ export const { pillars, principles } = z
 
 export const { biographies } = z
   .object({
-    biographies: z.array(z.object({ name: text, title: optional, text })).min(1),
+    biographies: z.array(z.object({ name: text, title: optional, text, x: link, linkedin: link })).min(1),
   })
   .parse(whoWeAreJson);
 

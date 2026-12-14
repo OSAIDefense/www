@@ -3,12 +3,15 @@
     {
       "name": "Eric S. Raymond",
       "title": "President",
-      "text": "has been a working programmer for 50 years. He helped found the open-source software movement, wrote down its theory, and is a past President of the Open Source Initiative."
+      "text": "has been a working programmer for 50 years. He helped found the open-source software movement, wrote down its theory, and is a past President of the Open Source Initiative.",
+      "x": "https://x.com/esrtweet"
     },
     {
       "name": "Gregory Kurtzer",
       "title": "Advisor",
-      "text": "is an open source champion, computer scientist, biochemist, technologist, and entrepreneur with nearly three decades of experience building and leading companies, communities, and technologies. As the founder of Rocky Linux, CIQ, Warewulf, Singularity (Apptainer), OpenWALDO, and co-founder of CentOS, his open source contributions have powered hundreds of millions of systems worldwide, driving innovation across science, enterprise computing, and AI. Greg advocates for technological freedom/sovereignty, truly open source AI, and a science- and evidence-based approach to cybersecurity and responsible innovation grounded in transparency and human accountability."
+      "text": "is an open source champion, computer scientist, biochemist, technologist, and entrepreneur with nearly three decades of experience building and leading companies, communities, and technologies. As the founder of Rocky Linux, CIQ, Warewulf, Singularity (Apptainer), OpenWALDO, and co-founder of CentOS, his open source contributions have powered hundreds of millions of systems worldwide, driving innovation across science, enterprise computing, and AI. Greg advocates for technological freedom/sovereignty, truly open source AI, and a science- and evidence-based approach to cybersecurity and responsible innovation grounded in transparency and human accountability.",
+      "x": "https://x.com/gmkurtzer",
+      "linkedin": "https://www.linkedin.com/in/gmkurtzer/"
     },
     {
       "name": "Sean Hastings",
