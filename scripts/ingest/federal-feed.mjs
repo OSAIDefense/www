@@ -64,7 +64,11 @@ async function status(id) {
   const url = `https://www.govinfo.gov/bulkdata/BILLSTATUS/${CONGRESS}/${type}/BILLSTATUS-${CONGRESS}${id}.xml`;
   const res = await fetch(url);
   if (!res.ok) return null;
-  const x = await res.text();
+  // These come first in the file and have titles and actions of their own.
+  const x = ['relatedBills', 'amendments', 'cboCostEstimates', 'committeeReports', 'summaries'].reduce(
+    (xml, n) => xml.replace(new RegExp(`<${n}>[\\s\\S]*</${n}>`), ''),
+    await res.text(),
+  );
   const num = id.slice(type.length);
   const sponsorBlock = tag(x, 'sponsors') ?? '';
   const latest = tag(x, 'latestAction') ?? '';
