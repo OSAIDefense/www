@@ -12,6 +12,8 @@ These groups are independent of OSAI Defense. A link here isn't an endorsement o
 - **[AI Alliance](https://thealliance.ai)** brings together builders, researchers and advocates to support open AI technology and speak up for it.
 - **[The ATOM Project](https://atomproject.ai)** makes the case for building leading open models in America.
 - **[Right to Compute](https://righttocompute.ai)** argues that using a computer is part of freedom of thought, and should be protected like it.
+- **[Finney Foundation for Open Technology](https://finneyfoundation.org)** advocates for open-weight AI models that people can adapt and run privately on their own computers.
+- **[Alliance for the Future](https://www.affuture.org)** warns that holding developers liable for others’ misuse of AI could discourage them from sharing their models.
 
 ## Building open models
 
