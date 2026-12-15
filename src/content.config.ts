@@ -78,7 +78,7 @@ const legislation = defineCollection({
     /** OSAI Defense editorial layer: only rendered when review.status is approved. */
     analysis: z
       .object({
-        position: z.enum(['support', 'oppose', 'support-with-changes', 'oppose-unless-amended', 'monitoring']),
+        position: z.enum(['support', 'oppose', 'support-with-changes', 'oppose-unless-amended', 'monitoring', 'under-review']),
         summary: z.string(),
         review,
       })

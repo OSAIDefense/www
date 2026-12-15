@@ -86,6 +86,7 @@ export const POSITION_LABEL: Record<string, string> = {
   'support-with-changes': 'Support with changes',
   'oppose-unless-amended': 'Oppose unless amended',
   monitoring: 'Monitoring',
+  'under-review': 'Under review',
 };
 
 /** Flattened, serializable shape passed to the React tracker. */

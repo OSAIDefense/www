@@ -111,7 +111,9 @@ const ld = {
                 <p>
                   <span class="claim claim--position">Position: {POSITION_LABEL[analysis.position]}</span>
                 </p>
-                <p>{analysis.summary}</p>
+                {analysis.summary.split(/\n\n+/).map((p) => (
+                  <p>{p}</p>
+                ))}
               </>
             ) : (
               <p class="muted">

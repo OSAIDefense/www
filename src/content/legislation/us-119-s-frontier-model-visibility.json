@@ -1,0 +1,61 @@
+{
+  "jurisdiction": "federal",
+  "type": "bill",
+  "chamberOrigin": "Senate",
+  "number": "S. (number pending)",
+  "session": "119th Congress",
+  "title": "Frontier Model Visibility Act",
+  "officialTitle": "To require frontier model developers to provide information to the Secretary of Commerce about national security capabilities and emerging threats, and for other purposes.",
+  "sponsors": [
+    {
+      "name": "Sen. Jim Banks",
+      "party": "R",
+      "state": "IN",
+      "role": "sponsor"
+    },
+    {
+      "name": "Sen. Andy Kim",
+      "party": "D",
+      "state": "NJ",
+      "role": "cosponsor"
+    }
+  ],
+  "cosponsorCount": null,
+  "introducedDate": "2026-12-14",
+  "committees": [],
+  "status": "introduced",
+  "statusDetail": "Announced by the sponsors on 2026-12-14. Not yet on Congress.gov, so it has no bill number or committee. This summary is based on the draft text the sponsors published, a Senate Legislative Counsel draft dated 2026-12-09, which may change.",
+  "latestAction": {
+    "date": "2026-12-14",
+    "text": "Sponsors announced the bill and published draft text."
+  },
+  "topics": [
+    "frontier-safety",
+    "disclosure",
+    "open-weights"
+  ],
+  "factualSummary": "Applies to developers of AI models that the Commerce Department judges to be at or near the frontier, if the company (with its affiliates) had at least $500 million in revenue or spent at least $1 billion on model development in the past year, or if Commerce designates it. Covered developers must report to Commerce at least quarterly and on request about model weight security, insider threats, theft or attempted theft, and model evaluations, and must report serious national security events within 72 hours. Commerce may examine covered developers, place examiners on site for renewable 180-day periods, and issue temporary cease-and-desist orders of up to 30 days, renewable to 120 days, after which it must go to court. Civil penalties are up to $5,000,000 per violation, or for knowing and willful violations up to 1 percent of the company's yearly AI development spending, with each day a separate violation. The bill also protects whistleblowers and bars Commerce from requiring a license to develop or deploy a model.",
+  "openAIRelevance": "Section 10 says nothing in the Act authorizes Commerce to regulate the development, release, distribution, modification, or use of open-weight models. But the bill does not define \"open-weight model,\" and coverage is decided by company, not by model, so a large company that releases open models is still covered. A temporary order can reach \"providing or allowing access to models,\" and Section 10 exempts those orders from its limit on delaying a model's deployment. It is not clear whether a model's weights count as open-weight before they are released. Commerce can also designate a developer below the dollar thresholds if its models have \"comparable capabilities or risks,\" with no minimum size.",
+  "sources": [
+    {
+      "label": "Sen. Banks press release (2026-12-14)",
+      "url": "https://www.banks.senate.gov/news/press-releases/sen-banks-kim-introduce-bill-to-improve-visibility-into-frontier-models/"
+    },
+    {
+      "label": "Draft bill text published by the sponsors (Senate Legislative Counsel draft, 2026-12-09)",
+      "url": "https://www.dropbox.com/scl/fi/zy5135ob8q0bwb8p4x718/Frontier-Model-Visibility-Act.pdf?rlkey=pnqwp8zkwstd8ncfcskv99dtd&dl=0"
+    }
+  ],
+  "verifiedAt": "2026-12-14",
+  "notes": "The sponsors' press release says the bill \"only applies to closed models.\" The draft text does not say that; it applies to companies and protects open-weight models only through the Section 10 rule of construction. Endorsements listed in the press release include the Institute for Progress, Encode AI, the Foundation for American Innovation and American Compass.",
+  "analysis": {
+    "position": "under-review",
+    "summary": "These are our first thoughts on the draft text. We are not endorsing the rest of the bill, and our review continues.\n\nThe sponsors deserve credit for writing a protection for open-weight models into the bill, setting size thresholds, ruling out licensing, and keeping speech and diffuse social concerns out of scope. As drafted, these gaps could still reach open models and the people who build them:\n\n1. \"Open-weight model\" is never defined. The bill's only protection for open models depends on a term it leaves to interpretation.\n\n2. The bill covers companies, not just closed models. The press release says it applies only to closed models, but the text does not. A company that publishes open models can still face reporting, examinations, on-site examiners and penalties.\n\n3. Stop orders could block a release before it happens. A temporary order can target \"providing or allowing access to models,\" and the bill exempts those orders from its limit on delaying deployment. Until weights are published they are not yet open, so it is unclear whether the open-weight protection applies. One sentence would fix it: no order may prevent or delay the public release of model weights.\n\n4. Commerce can bring in smaller developers. Developers below the dollar thresholds can be designated if their models seem \"comparable,\" with no minimum size. That could reach well-funded open-source labs, universities and research groups. Court review exists, but only after the designation.\n\n5. The most important definitions are left to the agency. What counts as \"at or near the frontier\" will be set later by Commerce regulation and can change. Congress should set that line in the bill.\n\n6. Penalties add up quickly. Each day of a continuing violation counts separately, and a willful violation can reach 1 percent of a year's AI spending per violation.\n\n7. Little public accountability. Everything submitted is exempt from public records requests, and Commerce may share it widely across government and with contractors. Annual reports to Congress are required for only five years.\n\nWe would welcome the chance to discuss these points with both offices: info@osaidefense.org.",
+    "review": {
+      "status": "approved",
+      "reviewedBy": "John Weston",
+      "reviewedAt": "2026-12-14"
+    }
+  },
+  "recommendedAction": null
+}
