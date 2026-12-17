@@ -28,13 +28,13 @@ try {
 } catch {
   data = null;
 }
-// A list more than 3 days old means the feed has been failing: say so rather than show stale deadlines.
-if (data && Date.now() - Date.parse(data.fetchedAt) > 3 * 86400000) data = null;
+// A list more than 3 days old (or undated) means the feed has been failing: say so rather than show stale deadlines.
+if (data && !(Date.now() - Date.parse(data.fetchedAt) <= 3 * 86400000)) data = null;
 // The team's hide list applies here too, so a hidden notice disappears on the next deploy.
 const overrides: { hide?: string[] } = JSON.parse(await readFile(join(process.cwd(), 'src', 'data', 'comment-periods.json'), 'utf8'));
 const hidden = new Set(overrides.hide ?? []);
 
-// The site rebuilds at least every 6 hours, so a period that closed since the last data refresh moves to the closed list.
+// The site rebuilds after every data refresh and at least daily, so a period that closed since the last refresh moves to the closed list.
 // Deadlines are Eastern time (usually 11:59 pm), so "today" is the date in Washington.
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 // Regulations.gov docket ids look like NIST-2026-0232; agencies' own docket numbers don't.
@@ -141,7 +141,8 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
                         {p.docket && REGS_DOCKET.test(p.docket) && (
                           <>
                             {' Its docket there is '}
-                            <a href={`https://www.regulations.gov/docket/${p.docket}`} target="_blank" rel="noopener">{`${p.docket}.`}</a>
+                            <a href={`https://www.regulations.gov/docket/${p.docket}`} target="_blank" rel="noopener">{p.docket}</a>
+                            {'.'}
                           </>
                         )}
                       </p>

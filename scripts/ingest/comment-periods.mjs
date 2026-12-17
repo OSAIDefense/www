@@ -9,7 +9,9 @@
  *   that mention AI in passing).
  *
  *   src/data/comment-periods.json lets the team hide a document or add one
- *   the filter missed, by Federal Register document number.
+ *   the filter missed, by Federal Register document number. A hide shows on
+ *   the next deploy (the page applies it too); an add or an un-hide waits for
+ *   the next data refresh (every 6 hours, or run "Refresh official data").
  *
  * Writes public/data/comments.json. No key needed.
  */
@@ -38,7 +40,7 @@ const FIELDS = [
   'regulations_dot_gov_info',
 ];
 const TYPE = { 'Proposed Rule': 'Proposed rule', Rule: 'Rule open for comment', Notice: 'Notice' };
-const RFI = /request for information|\bRFI\b/i;
+const RFI = /requests? for information(?! collection)|\bRFI\b/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, tries = 4) {
@@ -70,8 +72,8 @@ function shape(r) {
     agencies: [...new Set((r.agencies ?? []).map((a) => a.name ?? a.raw_name).filter(Boolean))],
     published: r.publication_date,
     closes: r.comments_close_on,
-    // Drop Federal Register footnote markers (\1\) and rule lines of dashes.
-    summary: clip((r.abstract ?? '').replace(/\\\d+\\/g, '').replace(/-{5,}/g, ' ').replace(/\s{2,}/g, ' ').trim(), 700),
+    // Drop Federal Register footnote markers (\1\), and anything after a rule line of dashes (footnotes).
+    summary: clip((r.abstract ?? '').split(/-{5,}/)[0].replace(/\s*\\\d+\\/g, '').replace(/\s{2,}/g, ' ').trim(), 700),
     url: r.html_url,
     // Regulations.gov takes comments for most rules. Others say how to comment in the document's ADDRESSES section.
     commentUrl: r.comment_url ? r.comment_url.replace(/^http:/, 'https:') : null,
