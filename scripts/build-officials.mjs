@@ -317,7 +317,8 @@ async function writeStateFiles({ entries, officesOk }) {
   const written = [];
   const kept = [];
   const dropped = [];
-  const warn = (msg) => console.warn(`::warning title=State legislators::${msg}`);
+  // Plain log lines per state; one GitHub annotation summary at the end (GitHub shows at most 10 per step).
+  const warn = (msg) => console.warn(`Warning: ${msg}`);
   for (const code of OPENSTATES_JURISDICTIONS.map((st) => st.toLowerCase())) {
     const file = join(dir, `${code}.json`);
     // A missing or damaged file counts as no earlier copy.
