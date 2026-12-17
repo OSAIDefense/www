@@ -29,5 +29,6 @@ jobs:
             echo "::error::Replace the em dashes listed above with a comma, colon or period."
             exit 1
           fi
+      - run: npm test
       - run: npx astro check
       - run: npm run build
