@@ -69,7 +69,7 @@ const script = billCampaign
     }
   : {
       title: d.title,
-      phoneScript: `Hi, my name is [Your name] and I'm a constituent from [City/Town], ZIP code [ZIP].\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models, and I'd like to know where [Lawmaker] stands on this bill, and how it would affect people who build and share open models.\n\nThank you.`,
+      phoneScript: `Hi, my name is [Your name] and I'm a constituent from [City/Town], ZIP code [ZIP].\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models. I'd like to know where [Lawmaker] stands on this bill, and how it would affect people who build and share open models.\n\nThank you.`,
       emailSubject: `Where do you stand on ${hasNumber && d.title !== d.number ? d.number : billName}?`,
       emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and how it would affect people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[Street address]\n[City/Town, ZIP]`,
     };
