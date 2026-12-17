@@ -22,7 +22,7 @@ import { join } from 'node:path';
 const KEY = process.env.OPENSTATES_API_KEY;
 const OUT = join(process.cwd(), 'public', 'data', 'feed');
 const FILE = join(OUT, 'states.json');
-const FORMAT = 2; // raise this when toItem or stage changes, so every bill is downloaded again
+const FORMAT = 3; // raise this when toItem or stage changes, so every bill is downloaded again
 const today = new Date().toISOString().slice(0, 10);
 const since = new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10);
 const TERMS = ['"artificial intelligence"', '"machine learning"', 'deepfake', '"automated decision"', '"algorithmic discrimination"', 'chatbot'];
@@ -64,16 +64,17 @@ async function get(cursor, page) {
 // Laws Open States lists without saying so, in Hawaii and North Carolina's wording.
 const SIGNED = /^(act \d+, |signed by gov|ch\. sl )/i;
 
-/** Where a bill stands, from the action types Open States assigns. */
+/** Where a bill stands, from the action types Open States assigns. Actions don't always arrive in date order. */
 function stage(b) {
+  const actions = [...(b.actions ?? [])].sort((x, y) => (x.date ?? '').localeCompare(y.date ?? '') || (x.order ?? 0) - (y.order ?? 0));
+  const has = (a, t) => (a.classification ?? []).includes(t);
+  if (actions.some((a) => has(a, 'became-law') || has(a, 'executive-signature') || has(a, 'veto-override-passage') || SIGNED.test(a.description ?? ''))) return 'enacted';
+  if (actions.some((a) => has(a, 'executive-veto'))) return 'vetoed';
   let result = 'introduced';
   const passed = new Set();
-  const actions = [...(b.actions ?? [])].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
   for (const a of actions) {
     const types = a.classification ?? [];
-    if (types.includes('became-law') || types.includes('executive-signature') || types.includes('veto-override-passage') || SIGNED.test(a.description ?? '')) result = 'enacted';
-    else if (types.includes('executive-veto')) result = 'vetoed';
-    else if (types.includes('failure') || types.includes('withdrawal')) result = 'failed';
+    if (types.includes('failure') || types.includes('withdrawal')) result = 'failed';
     else if (types.includes('passage')) {
       passed.add(a.organization?.classification ?? a.organization?.name ?? 'legislature');
       result = passed.size > 1 ? 'passed-both' : 'passed-one';
