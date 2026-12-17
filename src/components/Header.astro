@@ -9,7 +9,7 @@ const nav = baseNav.map((item) => {
   const extra = pages
     .filter((p) => p.data.menu === item.label)
     .map((p) => ({ label: p.data.title, href: `/${p.id}/`, blurb: p.data.description ?? '' }));
-  return extra.length && item.children ? { ...item, children: [...item.children, ...extra] } : item;
+  return extra.length && 'children' in item ? { ...item, children: [...item.children, ...extra] } : item;
 });
 
 const path = Astro.url.pathname;
