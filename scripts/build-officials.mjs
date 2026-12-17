@@ -18,7 +18,7 @@
  * Nothing is typed in by hand: if a federal or Census source fails, the build fails loudly
  * rather than publishing stale or invented contact details.
  */
-import { access, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { noEmDash } from './lib/text.mjs';
 import { OPENSTATES_JURISDICTIONS, parseOfficesFromYaml, parseStateOfficialsCsv } from './lib/state-officials.mjs';
@@ -264,11 +264,10 @@ async function fetchOpenStatesOffices() {
 
 /**
  * Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR.
- * Never fails the build. A state that can't be fetched, or looks truncated, is left
- * out here, and main() keeps its last good file; with no file at all, the lookup page
- * falls back to listing that state's district numbers. `officesOk` is false when the
- * capitol phone and office backfill failed, so main() won't replace a good file with
- * one that lacks phones.
+ * Never fails the build. A state that can't be fetched, or has under 10 rows, is left
+ * out here; writeStateFiles() decides whether to keep its last good file. With no file,
+ * the lookup page falls back to listing that state's district numbers. `officesOk` is
+ * false when the capitol phone and office backfill failed.
  */
 async function fetchStateOfficials() {
   try {
@@ -297,6 +296,62 @@ async function fetchStateOfficials() {
     console.warn(`Warning: no state legislator cards this time (${err.message}).`);
     return { entries: [], total: 0, officesOk: false };
   }
+}
+
+/** How long a state's legislators may stay up after its downloads start failing, before the page falls back to the district list. */
+const STATE_STALE_DAYS = 21;
+const UNICAMERAL = new Set(['dc', 'ne']);
+const seats = (chamber) => Object.values(chamber ?? {}).reduce((n, list) => n + list.length, 0);
+
+/**
+ * Write each state's legislator file, keeping the last good one when this run's copy looks
+ * worse: download failed, no capitol phones (office backfill down), a chamber missing, or
+ * under 80% of the previous count (Open States mid-update). A file kept for more than
+ * STATE_STALE_DAYS is removed so nobody is shown departed lawmakers. Each kept or dropped
+ * state is a GitHub Actions warning, so it shows on the run.
+ */
+async function writeStateFiles({ entries, officesOk }) {
+  const dir = join(OUT, 'officials', 'state');
+  const fresh = new Map(entries);
+  const now = new Date();
+  const written = [];
+  const kept = [];
+  const dropped = [];
+  const warn = (msg) => console.warn(`::warning title=State legislators::${msg}`);
+  for (const code of OPENSTATES_JURISDICTIONS.map((st) => st.toLowerCase())) {
+    const file = join(dir, `${code}.json`);
+    const prev = await readFile(file, 'utf8').then(JSON.parse, () => null);
+    const next = fresh.get(code);
+    let why = null;
+    if (!next) why = 'download failed';
+    else if (!officesOk) why = 'capitol phone and office data unavailable';
+    else if (!UNICAMERAL.has(code) && (!seats(next.upper) || !seats(next.lower))) why = 'a chamber is missing';
+    else if (prev && seats(next.upper) + seats(next.lower) < 0.8 * (seats(prev.upper) + seats(prev.lower)))
+      why = `only ${seats(next.upper) + seats(next.lower)} legislators, down from ${seats(prev.upper) + seats(prev.lower)}`;
+    if (!why || !prev) {
+      if (next) {
+        await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), upper: next.upper, lower: next.lower }, noEmDash));
+        written.push(code);
+        if (why) warn(`${code.toUpperCase()}: published anyway (${why}), no earlier copy to keep.`);
+      }
+      continue;
+    }
+    // Files from before fetchedAt was recorded count as fresh from this run's start.
+    const age = prev.fetchedAt ? (now - new Date(prev.fetchedAt)) / 86400000 : 0;
+    if (age > STATE_STALE_DAYS) {
+      await rm(file, { force: true });
+      dropped.push(code);
+      warn(`${code.toUpperCase()}: ${why}; the last good copy is ${Math.floor(age)} days old, so it was removed.`);
+    } else {
+      if (!prev.fetchedAt) await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), ...prev }, noEmDash));
+      kept.push(code);
+      warn(`${code.toUpperCase()}: ${why}; kept the copy from ${(prev.fetchedAt ?? now.toISOString()).slice(0, 10)}.`);
+    }
+  }
+  // Remove files for any jurisdiction no longer in the list.
+  const known = new Set(OPENSTATES_JURISDICTIONS.map((st) => `${st.toLowerCase()}.json`));
+  for (const f of await readdir(dir)) if (!known.has(f)) await rm(join(dir, f), { force: true });
+  return { written, kept, dropped };
 }
 
 async function main() {
@@ -341,14 +396,7 @@ async function main() {
     (shards[z.slice(0, 3)] ??= {})[z] = entry;
   }
   await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d, noEmDash))));
-  await Promise.all(
-    stateOfficials.entries.map(async ([code, { upper, lower }]) => {
-      const file = join(OUT, 'officials', 'state', `${code}.json`);
-      // Without the office backfill the cards have no capitol phone: keep a previous complete file if there is one.
-      if (!stateOfficials.officesOk && (await access(file).then(() => true, () => false))) return;
-      await writeFile(file, JSON.stringify({ upper, lower }, noEmDash));
-    }),
-  );
+  const state = await writeStateFiles(stateOfficials);
 
   await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate, noEmDash));
   await writeFile(join(OUT, 'officials', 'house.json'), JSON.stringify(house.seats, noEmDash));
@@ -375,7 +423,7 @@ async function main() {
     ),
   );
   console.log(
-    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${stateOfficials.total} state legislators in ${stateOfficials.entries.length} jurisdictions, ${all.size} ZCTAs in ${Object.keys(shards).length} shards.`,
+    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${all.size} ZCTAs in ${Object.keys(shards).length} shards. State legislators: ${state.written.length} jurisdictions updated, ${state.kept.length} kept from an earlier run${state.kept.length ? ` (${state.kept.join(', ')})` : ''}, ${state.dropped.length} dropped${state.dropped.length ? ` (${state.dropped.join(', ')})` : ''}.`,
   );
 }
 

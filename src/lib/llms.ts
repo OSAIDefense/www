@@ -11,7 +11,7 @@ import { getLegislation } from './tracker-data';
 import { POSITION_LABEL, STATUS_LABEL, isPublishable, jurisdictionLabel, formatDate } from './legislation';
 import { pillars, principles, explainers } from './site-content';
 import { glossary } from '../data/resources';
-import { CLAIM_LABEL } from '../components/react/Explainers';
+import { CLAIM_LABEL } from '../data/explainers';
 
 /** Drop a trailing period so sentences can be joined without doubling it. */
 const bare = (t: string) => t.trim().replace(/\.+$/, '');
@@ -39,8 +39,9 @@ function unmark(md: string) {
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, (_, t, p) => `${t} (${u(p)})`)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?![\w*])/g, '$1$2')
+    // Bold and italics, on one line, not inside a word or a link (so URLs and file globs keep their * and _).
+    .replace(/(^|[\s(])(\*\*|__)([^*_\n]+?)\2(?=[\s.,;:!?)]|$)/gm, '$1$3')
+    .replace(/(^|[\s(])([*_])([^*_\s\n][^*_\n]*?)\2(?=[\s.,;:!?)]|$)/gm, '$1$3')
     .trim();
 }
 
@@ -48,7 +49,7 @@ export async function loadContent() {
   // Congress first, then the states in alphabetical order, each by bill number.
   const place = (l: { data: { jurisdiction: string } }) => (l.data.jurisdiction === 'federal' ? '' : jurisdictionLabel(l.data.jurisdiction));
   const legislation = (await getLegislation()).sort(
-    (a, b) => place(a).localeCompare(place(b)) || a.data.number.localeCompare(b.data.number, 'en', { numeric: true }),
+    (a, b) => place(a).localeCompare(place(b), 'en') || a.data.number.localeCompare(b.data.number, 'en', { numeric: true }),
   );
   const reviewed = legislation.filter((l) => l.data.analysis && isPublishable(l.data.analysis.review));
   const campaigns = (await getCollection('campaigns'))
@@ -66,7 +67,9 @@ type Leg = Content['legislation'][number];
 
 const billName = (l: Leg) =>
   `${l.data.jurisdiction === 'federal' ? '' : `${jurisdictionLabel(l.data.jurisdiction)} `}${l.data.number}${l.data.title === l.data.number ? '' : `, ${l.data.title}`}`;
-const position = (l: Leg) => (l.data.analysis && isPublishable(l.data.analysis.review) ? POSITION_LABEL[l.data.analysis.position] : null);
+/** A stated position: only from a review the team has approved, and not "Under review". */
+const position = (l: Leg) =>
+  l.data.analysis?.review?.status === 'approved' && l.data.analysis.position !== 'under-review' ? POSITION_LABEL[l.data.analysis.position] : null;
 
 export async function llmsTxt() {
   const { legislation, campaigns, research, pages } = await loadContent();
@@ -74,7 +77,7 @@ export async function llmsTxt() {
   const out: string[] = [
     `# ${site.name}`,
     `> ${site.description} Every bill and law on this site links to its official government source.`,
-    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", a bill shows "Our position" only where the team has published a review of it. Every other bill is one we track and explain without a formal position; a campaign page listing a bill as related legislation does not by itself mean we support or oppose it. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
+    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", a bill shows "Our position" only where the team has published a review of it. Every other bill is one we track and explain without a formal position; a campaign page listing a bill as related legislation does not by itself mean we support or oppose it. Campaigns marked (draft) have not been finally agreed by the team. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
 
     '## Bills we track',
     ...legislation.map((l) => {
@@ -173,7 +176,9 @@ export async function llmsFullTxt() {
         sponsors.length ? `Sponsors: ${sponsors.join(', ')}.${cosponsors.length ? ` Cosponsors: ${cosponsors.join(', ')}.` : ''}` : '',
         `What it does: ${d.factualSummary}`,
         `Why it matters for open models: ${d.openAIRelevance}`,
-        `Our position: ${position(l)}.\n\n${d.analysis!.summary}`,
+        position(l)
+          ? `Our position: ${position(l)}.\n\n${d.analysis!.summary}`
+          : `Our review (${d.analysis!.review?.status === 'approved' ? 'no formal position yet' : 'draft'}):\n\n${d.analysis!.summary}`,
         `Official sources:\n${d.sources.map((x) => `- ${x.label}: ${x.url}`).join('\n')}`,
         `Facts verified ${formatDate(d.verifiedAt)}.`,
       ]
