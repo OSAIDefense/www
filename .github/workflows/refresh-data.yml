@@ -70,6 +70,10 @@ jobs:
         env:
           FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
         run: npm run data:fec
+      - name: Federal comment periods (Federal Register)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: npm run data:comments
 
       - uses: actions/cache/save@v4
         with:

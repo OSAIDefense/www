@@ -1,0 +1,257 @@
+---
+/**
+ * Open federal comment periods on AI, from public/data/comments.json
+ * (scripts/ingest/comment-periods.mjs, refreshed every 6 hours with the other feeds).
+ */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { formatDate } from '../../lib/legislation';
+
+interface Period {
+  id: string;
+  title: string;
+  type: string;
+  agencies: string[];
+  published: string;
+  closes: string;
+  summary: string;
+  url: string;
+  commentUrl: string | null;
+  docket: string | null;
+}
+
+let data: { fetchedAt: string; open: Period[]; closed: Period[] } | null = null;
+try {
+  data = JSON.parse(await readFile(join(process.cwd(), 'public', 'data', 'comments.json'), 'utf8'));
+} catch {
+  data = null;
+}
+
+// The site rebuilds at least every 6 hours, so a period that closed since the last data refresh moves to the closed list.
+const today = new Date().toISOString().slice(0, 10);
+const open = (data?.open ?? []).filter((p) => p.closes >= today);
+const closed = [...(data?.open ?? []).filter((p) => p.closes < today), ...(data?.closed ?? [])];
+const daysLeft = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+// The Federal Register lists some agencies with the name turned around ("Industry and Security Bureau").
+const AGENCY_NAME: Record<string, string> = {
+  'Industry and Security Bureau': 'Bureau of Industry and Security',
+  'Labor Statistics Bureau': 'Bureau of Labor Statistics',
+  'Engraving and Printing Bureau': 'Bureau of Engraving and Printing',
+  'Alcohol, Tobacco, Firearms, and Explosives Bureau': 'Bureau of Alcohol, Tobacco, Firearms and Explosives',
+  'Consumer Financial Protection Bureau': 'Consumer Financial Protection Bureau',
+  'Commerce Department': 'Department of Commerce',
+  'Education Department': 'Department of Education',
+  'Health and Human Services Department': 'Department of Health and Human Services',
+  'Homeland Security Department': 'Department of Homeland Security',
+  'Labor Department': 'Department of Labor',
+  'Treasury Department': 'Department of the Treasury',
+  'Justice Department': 'Department of Justice',
+  'Defense Department': 'Department of Defense',
+  'Energy Department': 'Department of Energy',
+  'State Department': 'Department of State',
+  'Transportation Department': 'Department of Transportation',
+};
+const agency = (p: Period) => p.agencies.map((a) => AGENCY_NAME[a] ?? a).join(' · ') || 'Federal agency';
+const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S*$/, '')}…` : t);
+---
+
+<Base
+  title="Comment on Federal AI Rules"
+  description="Open public comment periods on federal AI rules and requests for information, with deadlines, plain links to comment, and tips for writing a comment that counts."
+>
+  <PageHero
+    eyebrow="Take action"
+    title="Comment on federal AI rules."
+    lede="When a federal agency proposes a rule or asks for information, anyone can comment, and the agency has to consider what it receives. Many decisions that affect open models are made this way, not in Congress."
+    tone="navy"
+    crumbs={[
+      { label: 'Take Action', href: '/take-action/' },
+      { label: 'Comment periods', href: '/take-action/comment-periods/' },
+    ]}
+  />
+
+  <section class="section section--tight">
+    <div class="container cp">
+      <div class="cp__main">
+        <h2>Open now</h2>
+        {
+          !data ? (
+            <div class="notice notice--amber">
+              <p>The list of comment periods is still loading in. Check back soon, or search the Federal Register directly.</p>
+            </div>
+          ) : open.length === 0 ? (
+            <div class="notice">
+              <p>No AI comment periods are open right now. We check the Federal Register every 6 hours.</p>
+            </div>
+          ) : (
+            <ol class="cp__list" role="list">
+              {open.map((p) => {
+                const left = daysLeft(p.closes);
+                return (
+                  <li class="card cp__item">
+                    <p class="cp__meta">
+                      <span>{agency(p)}</span>
+                      <span class="badge">{p.type}</span>
+                    </p>
+                    <h3>{p.title}</h3>
+                    <p class:list={['cp__due', { 'cp__due--soon': left <= 7 }]}>
+                      Comments due {formatDate(p.closes)}
+                      {left === 0 ? ' (today)' : left === 1 ? ' (tomorrow)' : ` (${left} days left)`}
+                    </p>
+                    {p.summary && <p class="cp__summary">{short(p.summary)}</p>}
+                    <div class="cp__btns">
+                      {p.commentUrl ? (
+                        <a class="btn" href={p.commentUrl} target="_blank" rel="noopener" data-track="comment_regs">
+                          Comment on Regulations.gov
+                        </a>
+                      ) : (
+                        <a class="btn" href={p.url} target="_blank" rel="noopener" data-track="comment_fr">
+                          How to comment
+                        </a>
+                      )}
+                      <a class="btn btn--ghost" href={p.url} target="_blank" rel="noopener">
+                        Read it in the Federal Register
+                      </a>
+                    </div>
+                    {!p.commentUrl && <p class="small muted">This one doesn’t take comments on Regulations.gov. The “Addresses” section near the top of the notice says where to send them.</p>}
+                    {p.docket && <p class="small muted">Docket {p.docket}</p>}
+                  </li>
+                );
+              })}
+            </ol>
+          )
+        }
+
+        {
+          closed.length > 0 && (
+            <details class="cp__closed">
+              <summary>Closed in the last 90 days ({closed.length})</summary>
+              <ul role="list">
+                {closed.map((p) => (
+                  <li>
+                    <a href={p.url} target="_blank" rel="noopener">
+                      {p.title}
+                    </a>
+                    <span class="muted">
+                      {' '}
+                      {agency(p)}, closed {formatDate(p.closes)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        }
+
+        <p class="small muted cp__source">
+          From the <a href="https://www.federalregister.gov/" target="_blank" rel="noopener">Federal Register</a>: proposed rules, rules and
+          notices about AI with a comment deadline.
+          {data && ` Updated ${new Date(data.fetchedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' })}.`}
+          {' '}Know of one we missed? <a href="/contact/">Tell us</a>.
+        </p>
+      </div>
+
+      <aside class="cp__side">
+        <div class="card">
+          <h2 class="h4">Write a comment that counts</h2>
+          <ol class="cp__tips">
+            <li><strong>Say who you are.</strong> A developer, researcher, teacher, business owner or user. Explain why the rule affects you.</li>
+            <li><strong>Be specific.</strong> Point to the section or question you are answering, and say what it would change in practice.</li>
+            <li><strong>Use your own experience.</strong> A real example or number is worth more than a form letter. Agencies weigh substance, not volume.</li>
+            <li><strong>Suggest a fix.</strong> If something would cause harm, say what wording or limit would solve it.</li>
+            <li><strong>Mind the deadline.</strong> The notice gives the exact time. Late comments may not be considered.</li>
+          </ol>
+          <p class="small muted">Comments are public. Don’t include anything you wouldn’t want published, such as your home address or phone number.</p>
+        </div>
+        <div class="card">
+          <h2 class="h4">Where we stand</h2>
+          <p class="small">If a rule could reach open models, our principles explain what we look for: clear definitions, rules aimed at conduct, and no permission needed to publish code or weights.</p>
+          <a class="link-arrow" href="/principles/">Our principles</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .cp__main > h2 {
+    margin-bottom: 1rem;
+  }
+  .cp__list {
+    list-style: none;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+  }
+  .cp__item h3 {
+    margin: 0.4rem 0 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  .cp__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .cp__due {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+  }
+  .cp__due--soon {
+    color: var(--red);
+  }
+  .cp__summary {
+    margin: 0 0 1rem;
+  }
+  .cp__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .cp__closed {
+    margin-top: 2rem;
+  }
+  .cp__closed summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .cp__closed ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .cp__source {
+    margin-top: 2rem;
+  }
+  .cp__side {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .cp__tips {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+  }
+  @media (max-width: 900px) {
+    .cp {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

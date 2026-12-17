@@ -87,6 +87,7 @@ export const nav: NavItem[] = [
       { label: 'Action Center', href: '/take-action/', blurb: 'Start here' },
       { label: 'Find Your Representatives', href: '/take-action/find-your-representatives/', blurb: 'Look up by ZIP code' },
       { label: 'Campaigns', href: '/campaigns/', blurb: 'Active calls to action' },
+      { label: 'Comment on Federal Rules', href: '/take-action/comment-periods/', blurb: 'Open comment periods on AI' },
     ],
   },
   {
