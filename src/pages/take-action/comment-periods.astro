@@ -28,14 +28,21 @@ try {
 } catch {
   data = null;
 }
+// A list more than 3 days old means the feed has been failing: say so rather than show stale deadlines.
+if (data && Date.now() - Date.parse(data.fetchedAt) > 3 * 86400000) data = null;
+// The team's hide list applies here too, so a hidden notice disappears on the next deploy.
+const overrides: { hide?: string[] } = JSON.parse(await readFile(join(process.cwd(), 'src', 'data', 'comment-periods.json'), 'utf8'));
+const hidden = new Set(overrides.hide ?? []);
 
 // The site rebuilds at least every 6 hours, so a period that closed since the last data refresh moves to the closed list.
 // Deadlines are Eastern time (usually 11:59 pm), so "today" is the date in Washington.
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 // Regulations.gov docket ids look like NIST-2026-0232; agencies' own docket numbers don't.
-const REGS_DOCKET = /^[A-Z][A-Z0-9]*-\d{4}-[A-Z0-9-]*\d$/;
-const open = (data?.open ?? []).filter((p) => p.closes >= today);
-const closed = [...(data?.open ?? []).filter((p) => p.closes < today), ...(data?.closed ?? [])];
+const REGS_DOCKET = /^[A-Z][A-Z0-9-]*-\d{4}-[A-Z0-9-]*\d$/;
+const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+const shown = (list: Period[] = []) => list.filter((p) => !hidden.has(p.id));
+const open = shown(data?.open).filter((p) => p.closes >= today);
+const closed = [...shown(data?.open).filter((p) => p.closes < today), ...shown(data?.closed)].filter((p) => p.closes >= since);
 const daysLeft = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 // The Federal Register lists some agencies with the name turned around ("Industry and Security Bureau").
 const AGENCY_NAME: Record<string, string> = {
@@ -63,6 +70,8 @@ const AGENCY_NAME: Record<string, string> = {
   'Navy Department': 'Department of the Navy',
   'Air Force Department': 'Department of the Air Force',
   'Science and Technology Policy Office': 'Office of Science and Technology Policy',
+  'Management and Budget Office': 'Office of Management and Budget',
+  'Personnel Management Office': 'Office of Personnel Management',
 };
 const agency = (p: Period) => p.agencies.map((a) => AGENCY_NAME[a] ?? a).join(' · ') || 'Federal agency';
 const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S*$/, '')}…` : t);
@@ -128,14 +137,11 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
                     </div>
                     {!p.commentUrl && (
                       <p class="small muted">
-                        The “Addresses” section near the top of the notice says how to comment, usually on Regulations.gov.
+                        The “Addresses” section near the top of the document says how to comment, usually on Regulations.gov.
                         {p.docket && REGS_DOCKET.test(p.docket) && (
                           <>
-                            {' '}
-                            <a href={`https://www.regulations.gov/docket/${p.docket}`} target="_blank" rel="noopener">
-                              Docket {p.docket} on Regulations.gov
-                            </a>
-                            .
+                            {' Its docket there is '}
+                            <a href={`https://www.regulations.gov/docket/${p.docket}`} target="_blank" rel="noopener">{`${p.docket}.`}</a>
                           </>
                         )}
                       </p>

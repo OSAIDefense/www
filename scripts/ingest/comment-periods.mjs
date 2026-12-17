@@ -22,7 +22,7 @@ const OUT = join(process.cwd(), 'public', 'data');
 const UA = { 'user-agent': 'osaidefense-site-build (+https://osaidefense.org)' };
 const TERMS = '"artificial intelligence" | "machine learning" | deepfake | "large language model" | "generative AI" | "foundation model" | "open-weight" | "super intelligence" | superintelligence';
 const ABOUT_AI =
-  /artificial intelligence|\bAI\b|machine learning|deep ?fakes?|large language models?|generative|foundation models?|frontier models?|open[- ]weights?|neural networks?|automated decision|algorithmic|synthetic media|chatbots?|super ?intelligence/i;
+  /artificial intelligence|\bAI\b|machine learning|deep ?fakes?|large language models?|generative|foundation models?|frontier models?|open[- ]weights?|neural networks?|automated decision|algorithmic|synthetic media|chatbots?|super[- ]?intelligence/i;
 const ROUTINE = /^Agency Information Collection Activities|Sunshine Act|^Meeting of|Charter Renewal/i;
 const FIELDS = [
   'document_number',
@@ -38,7 +38,7 @@ const FIELDS = [
   'regulations_dot_gov_info',
 ];
 const TYPE = { 'Proposed Rule': 'Proposed rule', Rule: 'Rule open for comment', Notice: 'Notice' };
-const RFI = /request for (information|comment)|\bRFI\b/i;
+const RFI = /request for information|\bRFI\b/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url, tries = 4) {
@@ -70,7 +70,8 @@ function shape(r) {
     agencies: [...new Set((r.agencies ?? []).map((a) => a.name ?? a.raw_name).filter(Boolean))],
     published: r.publication_date,
     closes: r.comments_close_on,
-    summary: clip(r.abstract, 700),
+    // Drop Federal Register footnote markers (\1\) and rule lines of dashes.
+    summary: clip((r.abstract ?? '').replace(/\\\d+\\/g, '').replace(/-{5,}/g, ' ').replace(/\s{2,}/g, ' ').trim(), 700),
     url: r.html_url,
     // Regulations.gov takes comments for most rules. Others say how to comment in the document's ADDRESSES section.
     commentUrl: r.comment_url ? r.comment_url.replace(/^http:/, 'https:') : null,

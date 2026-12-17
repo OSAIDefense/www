@@ -7,7 +7,7 @@ on:
   # A change to how data is downloaded. The forum feed isn't saved, so it doesn't count.
   push:
     branches: [main]
-    paths: ['scripts/**', 'data/**', 'src/data/comment-periods.json', '!scripts/ingest/forum.mjs', '!scripts/copy-editor.mjs']
+    paths: ['scripts/**', 'data/**', '!scripts/ingest/forum.mjs', '!scripts/copy-editor.mjs']
   schedule:
     # Off the hour on purpose: GitHub delays or drops jobs set for busy times like :00.
     - cron: '23 */6 * * *'
