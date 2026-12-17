@@ -13,8 +13,13 @@ import {
   legalForce,
   statusGroup,
   isPublishable,
+  STATES,
 } from '../../lib/legislation';
 import { wikiPage } from '../../lib/forum';
+import RepLookup from '../../components/react/RepLookup';
+import { EmailDraft } from '../../components/react/ActionKit';
+import { legislatures } from '../../data/legislatures';
+import { site } from '../../site.config';
 
 export async function getStaticPaths() {
   const items = await getCollection('legislation');
@@ -34,6 +39,34 @@ const slugify = (s: string) => s.toLowerCase().replace(/\./g, '').replace(/[^a-z
 const num = slugify(d.number);
 const community = wikiPage(d.jurisdiction === 'federal' ? num : `${d.jurisdiction.toLowerCase()}-${num}`, entry.id, slugify(d.title));
 const isBill = d.type === 'bill';
+
+// Contact your lawmakers about this bill: only while it can still be changed.
+const canContact = isBill && group === 'active';
+const contactScope = d.jurisdiction === 'federal' ? ('federal' as const) : { state: d.jurisdiction.toUpperCase() };
+const campaigns = (await getCollection('campaigns')).filter(
+  (c) => isPublishable(c.data.review) && c.data.status !== 'closed' && c.data.relatedLegislation.includes(entry.id),
+);
+// A campaign's script is used only when it is about this bill; otherwise the script asks where the lawmaker stands,
+// so a bill page never takes a position the team hasn't agreed on.
+const named = (t: string) => t.includes(d.number) || t.includes(d.title);
+const billCampaign = campaigns.find((c) => named(c.data.phoneScript + c.data.emailBody));
+const hasNumber = !/pending/i.test(d.number);
+const billName = d.title === d.number ? d.number : hasNumber ? `${d.number}, the ${d.title.replace(/^the /i, '')}` : `the ${d.title.replace(/^the /i, '')}`;
+const script = billCampaign
+  ? {
+      title: billCampaign.data.title,
+      phoneScript: billCampaign.data.phoneScript,
+      emailSubject: billCampaign.data.emailSubject,
+      emailBody: billCampaign.data.emailBody,
+    }
+  : {
+      title: d.title,
+      phoneScript: `Hi, my name is [Your name] and I live in [City/Town] in your district.\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models, and I'd like to know where [Lawmaker] stands on this bill. I'd also ask [Lawmaker] to make sure it protects the people who build and share open models.\n\nThank you.`,
+      emailSubject: `Where do you stand on ${hasNumber && d.title !== d.number ? d.number : billName}?`,
+      emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and I ask that you make sure it protects the people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[City/Town]`,
+    };
+const whoVotes =
+  d.jurisdiction === 'federal' ? 'your U.S. representative and both senators' : `your ${jurisdictionLabel(d.jurisdiction)} state legislators`;
 const stepIndex = STATUS_STEPS.indexOf(d.status);
 const reachedIdx =
   stepIndex >= 0 ? stepIndex : d.status === 'vetoed' ? 3 : d.status === 'failed' ? Math.max(0, STATUS_STEPS.length - 3) : 0;
@@ -122,6 +155,33 @@ const ld = {
             )
           }
         </article>
+
+        {
+          canContact && (
+            <section class="block block--contact" id="contact" aria-labelledby="contact-h">
+              <h2 id="contact-h">Contact your lawmakers about {hasNumber ? d.number : `the ${d.title.replace(/^the /i, '')}`}</h2>
+              <p class="muted">
+                Enter your ZIP code to reach {whoVotes}. Each card has their official phone number and contact page, plus what to say.
+                {!billCampaign && ' The script asks where they stand and asks them to protect people who build and share open models.'}
+              </p>
+              {campaigns.length > 0 && (
+                <p class="contact__campaigns">
+                  {campaigns.length === 1 ? 'Part of our campaign: ' : 'Part of our campaigns: '}
+                  {campaigns.map((c, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={`/campaigns/${c.id}/`}>{c.data.title}</a>
+                    </>
+                  ))}
+                </p>
+              )}
+              <RepLookup client:visible stateNames={STATES} legislatures={legislatures} campaign={script} scope={contactScope} />
+              <h3 class="contact__h">Writing instead?</h3>
+              <p class="muted">Many offices take messages through a contact form. Copy this into it, or into an email.</p>
+              <EmailDraft client:visible subject={script.emailSubject} body={script.emailBody} id={`${entry.id}-email`} />
+            </section>
+          )
+        }
 
         {
           action && (
@@ -240,7 +300,7 @@ const ld = {
             </a>
           )
         }
-        <a class="btn btn--ghost side-btn" href="/take-action/find-your-representatives/">Contact your lawmakers</a>
+        <a class="btn btn--ghost side-btn" href={canContact ? '#contact' : '/take-action/find-your-representatives/'}>Contact your lawmakers</a>
       </aside>
     </div>
   </section>
@@ -389,6 +449,17 @@ const ld = {
   }
   .block--analysis {
     border-top: 2px solid var(--navy-900);
+  }
+  .block--contact {
+    scroll-margin-top: 90px;
+  }
+  .contact__h {
+    margin: 1.75rem 0 0.25rem;
+    font-size: var(--step-1);
+  }
+  .contact__campaigns {
+    margin: 0 0 16px;
+    font-weight: 600;
   }
   .block--action {
     padding: 1.75rem;

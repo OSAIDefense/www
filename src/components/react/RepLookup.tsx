@@ -47,6 +47,11 @@ interface Props {
   legislatures: Record<string, { name: string; url: string }>;
   /** Optional campaign context: shows the script beside each official. */
   campaign?: { title: string; phoneScript: string; emailSubject: string; emailBody: string };
+  /**
+   * Optional: show only the lawmakers who vote on one bill. 'federal' shows the
+   * U.S. House and Senate; { state: 'CO' } shows that state's legislators.
+   */
+  scope?: 'federal' | { state: string };
 }
 
 const PARTY: Record<string, string> = { R: 'Republican', D: 'Democrat', I: 'Independent', ID: 'Independent' };
@@ -91,7 +96,9 @@ function buildStateContact(official: StateOfficial, campaign?: Props['campaign']
   return official.website;
 }
 
-export default function RepLookup({ stateNames, legislatures, campaign }: Props) {
+export default function RepLookup({ stateNames, legislatures, campaign, scope }: Props) {
+  const federalOnly = scope === 'federal';
+  const onlyState = typeof scope === 'object' ? scope.state : undefined;
   const [zip, setZip] = useState('');
   const [street, setStreet] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'done' | 'nodata'>('idle');
@@ -282,11 +289,12 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
     void lookup(zip);
   }
 
+  const stateGroups = result ? (onlyState ? result.stateGroups.filter((g) => g.state === onlyState) : result.stateGroups) : [];
   const splitHouse = Boolean(result && !result.matchedAddress && result.house.length > 1);
   const splitAny = Boolean(
     result &&
       !result.matchedAddress &&
-      (result.house.length > 1 || result.upper.length > 1 || result.lower.length > 1),
+      ((!onlyState && result.house.length > 1) || (!federalOnly && stateGroups.some((g) => g.upper.length > 1 || g.lower.length > 1))),
   );
 
   return (
@@ -388,6 +396,7 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
             </div>
           )}
 
+          {!onlyState && (<>
           <section className="rl__group" aria-labelledby="rl-house">
             <h3 id="rl-house">
               <Icon name="capitol" size={20} /> U.S. House of Representatives
@@ -446,6 +455,9 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
             )}
           </section>
 
+          </>)}
+
+          {!federalOnly && (
           <section className="rl__group" aria-labelledby="rl-state">
             <h3 id="rl-state">
               <Icon name="pin" size={20} /> Your state legislature
@@ -453,14 +465,14 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
             <p className="rl__note">
               {result.matchedAddress
                 ? 'State legislators write state AI laws. These are the lawmakers representing your matched street address.'
-                : result.stateGroups.some((g) => g.upperMatched.length > 0 || g.lowerMatched.length > 0)
+                : stateGroups.some((g) => g.upperMatched.length > 0 || g.lowerMatched.length > 0)
                   ? splitAny
                     ? 'State legislators write state AI laws. Add your street address above to pinpoint your exact districts.'
                     : 'State legislators write state AI laws. Contact your state lawmakers directly below.'
                   : 'State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.'}
             </p>
             <div className="rl__stategroups">
-              {result.stateGroups.map((group) => {
+              {stateGroups.map((group) => {
                 const st = group.state;
                 const stName = stateNames[st] ?? st;
                 const leg = legislatures[st];
@@ -593,7 +605,14 @@ export default function RepLookup({ stateNames, legislatures, campaign }: Props)
                 );
               })}
             </div>
+            {onlyState && !stateGroups.length && (
+              <p className="muted">
+                Only {stateNames[onlyState] ?? onlyState} legislators vote on this bill, and {result.zip} is outside {stateNames[onlyState] ?? onlyState}.
+                If you live there, enter that ZIP code instead.
+              </p>
+            )}
           </section>
+          )}
         </div>
       )}
 
