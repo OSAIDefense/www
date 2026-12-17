@@ -1,6 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
 import Logo from './Logo.astro';
-import { nav } from '../site.config';
+import { nav as baseNav } from '../site.config';
+
+// Markdown pages that name a menu go at the end of it.
+const pages = await getCollection('pages', (p) => !p.data.draft && !!p.data.menu);
+const nav = baseNav.map((item) => {
+  const extra = pages
+    .filter((p) => p.data.menu === item.label)
+    .map((p) => ({ label: p.data.title, href: `/${p.id}/`, blurb: p.data.description ?? '' }));
+  return extra.length && 'children' in item ? { ...item, children: [...item.children, ...extra] } : item;
+});
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));

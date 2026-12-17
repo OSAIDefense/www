@@ -24,6 +24,7 @@ interface Feed {
   sources: { label: string; url: string }[];
   items: FeedItem[];
   pending?: boolean;
+  complete?: boolean;
 }
 
 const STAGE: Record<string, { label: string; tone: string; order: number }> = {
@@ -154,6 +155,15 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
         </div>
       )}
 
+      {st?.complete === false && (
+        <div className="notice notice--blue al__note">
+          <p>
+            <strong>State bills are still loading in.</strong> We are collecting them from all 50 legislatures, so some are missing for now. Our{' '}
+            <a href="/policy-tracker/state/">reviewed state tracker</a> covers the most important ones.
+          </p>
+        </div>
+      )}
+
       <div className="al__filters">
         <label className="al__search">
           <span className="visually-hidden">Search</span>
@@ -212,7 +222,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
             <div className="al__row" role="row" key={i.id}>
               <span role="cell" className="al__bill">
                 <span className={`al__j ${i.j === 'federal' ? 'is-fed' : ''}`}>{i.j === 'federal' ? 'US' : i.j}</span>
-                <a href={i.url} target="_blank" rel="noopener" className="al__num">
+                <a href={/^https?:/.test(i.url) ? i.url : i.source} target="_blank" rel="noopener" className="al__num">
                   {i.number}
                 </a>
                 {i.chamber && <span className="al__ch">{i.chamber}</span>}

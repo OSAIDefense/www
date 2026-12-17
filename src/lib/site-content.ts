@@ -9,6 +9,7 @@ import homeJson from '../content/site/home.json';
 import principlesJson from '../content/site/principles.json';
 import storiesJson from '../content/site/stories.json';
 import explainersJson from '../content/site/explainers.json';
+import whoWeAreJson from '../content/site/who-we-are.json';
 
 // House style: no em dashes. One typed in the editor becomes a comma.
 const clean = (s: string) => s.trim().replace(/\s*\u2014\s*/g, ', ');
@@ -29,7 +30,7 @@ const section = heading.extend({ lede: text });
 
 export const home = z
   .object({
-    hero: z.object({ eyebrow: text, headline: text, headlineAccent: text, lede: text }),
+    hero: z.object({ eyebrow: text, headline: text, headlineAccent: optional, lede: text }),
     thirtySeconds: z.array(z.object({ lead: text, text })).length(3),
     /** Free-form key messages under the hero. Hidden while the list is empty. */
     messages: z.object({
@@ -57,6 +58,12 @@ export const { pillars, principles } = z
     principles: z.array(z.object({ title: text, body: text })).min(1),
   })
   .parse(principlesJson);
+
+export const { biographies } = z
+  .object({
+    biographies: z.array(z.object({ name: text, title: optional, text, x: link, linkedin: link })).min(1),
+  })
+  .parse(whoWeAreJson);
 
 export const { stories } = z
   .object({

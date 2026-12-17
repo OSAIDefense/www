@@ -11,7 +11,7 @@
  *
  * Writes src/data/forum.json, which pages read at build time.
  * Never fails the build: if the forum can't be reached, the last good file
- * is kept and the panels show only the "join the discussion" link.
+ * is kept and the panels show only the "join the conversation" link.
  *
  * Env: PUBLIC_FORUM_URL (e.g. https://forum.osaidefense.org; unset = feature off),
  *      FORUM_VIEW (magic = most active, new, top; default magic),

@@ -2,6 +2,8 @@
 
 The website for OSAI Defense, the public voice for keeping AI open. It is built with [Astro](https://astro.build) and React islands, and is published as static files.
 
+For how the website, forms, editor and forum fit together, and what to do if something breaks, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Run it locally
 
 ```sh
@@ -27,12 +29,16 @@ Generated data is written to `public/data/` and is not committed.
 
 Most of the text on the site can be changed in the browser at [osaidefense.org/admin](https://osaidefense.org/admin/), with no code:
 
-- **Pages:** the front page (including the "Key messages" block), principles, Open Models Explained and the Who This Affects stories
+- **Pages:** the front page (including the "Key messages" block), principles, Who We Are biographies, Open Models Explained and the Who This Affects stories
 - **Campaigns** and **Research and insights** articles
 
-Every save is a draft: it opens a pull request, and nothing is public until someone with write access publishes it, from the editor's workflow page or on GitHub. The live site updates a few minutes after that. Each draft is checked automatically (`.github/workflows/check.yml`), and a change that leaves out something required can never replace the live site.
+**Saving publishes.** There is no draft or approval step: a save goes straight to `main` and is live a minute or two later. Every save is kept in the repository's history, so any change can be undone. If a change can't be built, the last good version of the site stays up.
 
-**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both publish. The sign-in service is in `services/editor-auth`.
+**To add a page,** put a Markdown file in `src/content/pages`. The file name is the address: `faq.md` becomes osaidefense.org/faq/. Copy `_example.md` to start.
+
+**Prefer files?** The same content is plain text in `src/content`: campaigns and articles are Markdown, page text is JSON. With write access, edit there and push to `main`; it publishes the same way.
+
+**Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both save, which publishes. The sign-in service is in `services/editor-auth`.
 
 **Not editable there, on purpose:** bills, laws and executive actions (`src/content/legislation`). Those records change only against an official government source.
 
@@ -53,7 +59,7 @@ The forum and wiki are one ForumMagnum site, where a wiki page and a tag are the
 - **Campaigns:** `src/content/campaigns/*.md`. Phone script, email text, talking points and related bills.
 - **FEC committees listed for review:** `data/fec-committees.json`.
 
-While `prelaunch` is `true` in `src/site.config.ts`, drafts render with a "Draft" badge and a preview banner shows on every page.
+While `prelaunch` is `true` in `src/site.config.ts`, entries marked `draft` are public too, with no label. Setting it to `false` hides every entry that isn't marked `approved`.
 
 ### Editorial rules
 
@@ -71,11 +77,10 @@ Set these as GitHub repository **variables** (Settings → Secrets and variables
 | `PUBLIC_FORMS_ENDPOINT` | Where sign-up, coalition, story and contact forms POST: `https://forms.osaidefense.org` (see `services/forms`). Forms show a disabled notice until set. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the forms (public by design) |
 | `PUBLIC_FORUM_URL` | The community forum (ForumMagnum), e.g. `https://forum.osaidefense.org`. When set, the homepage hero shows the hottest threads, "Community" joins the menus and the community panels appear. Unset, all of it stays hidden |
-| `PUBLIC_CONTACT_EMAIL` | Shown on the contact page |
 | `PUBLIC_PLAUSIBLE_DOMAIN` or `PUBLIC_CF_ANALYTICS_TOKEN` | Optional cookieless analytics |
 
 Set the API keys above as repository **secrets**.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the data and the site and publishes it to GitHub Pages on every push to `main`, daily at 10:00 UTC, and on demand. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main` and on demand. It reuses the last saved copy of the official data, so a text change is live quickly. `.github/workflows/refresh-data.yml` downloads fresh data every 6 hours and then starts a deploy. In Settings → Pages, the source must be **GitHub Actions**. The custom domain comes from `public/CNAME`.

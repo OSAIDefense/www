@@ -74,7 +74,7 @@ export function formatDate(iso?: string | null) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-/** Editorial content is public once approved; in pre-launch mode drafts show with a label. */
+/** Editorial content is public once approved; in pre-launch mode drafts show too. */
 export function isPublishable(review?: { status: 'draft' | 'approved' } | null) {
   if (!review) return false;
   return review.status === 'approved' || site.prelaunch;
@@ -86,6 +86,7 @@ export const POSITION_LABEL: Record<string, string> = {
   'support-with-changes': 'Support with changes',
   'oppose-unless-amended': 'Oppose unless amended',
   monitoring: 'Monitoring',
+  'under-review': 'Under review',
 };
 
 /** Flattened, serializable shape passed to the React tracker. */

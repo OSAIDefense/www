@@ -661,14 +661,14 @@
     "lobbying": {
       "agency": "Washington State Public Disclosure Commission",
       "name": "Lobbyists",
-      "url": "https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/lobbyists/agents"
+      "url": "https://pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/lobbyists/agents"
     },
     "campaignFinance": {
       "agency": "Washington State Public Disclosure Commission",
       "name": "Candidates",
-      "url": "https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/candidates"
+      "url": "https://pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/candidates"
     },
-    "notes": "All PDC search tools listed at https://www.pdc.wa.gov/political-disclosure-reporting-data",
+    "notes": "All PDC search tools listed at https://pdc.wa.gov/political-disclosure-reporting-data",
     "botBlocked": false
   },
   "WI": {

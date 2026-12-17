@@ -227,3 +227,24 @@
   font-weight: 650;
   color: var(--navy-900);
 }
+@media (max-width: 860px) {
+  /* Stacked on a phone, the filters would cover half the list if they stuck. */
+  .al__filters {
+    position: static;
+  }
+  .al__num,
+  .al__cur {
+    padding-block: 0.4rem;
+  }
+}
+/* iPhones zoom the page when you tap a field with text under 16px. */
+@media (max-width: 860px) {
+  .al__filters select {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 600px) {
+  .al__filters select {
+    width: 100%;
+  }
+}

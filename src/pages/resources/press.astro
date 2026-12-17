@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Logo from '../../components/Logo.astro';
 import { policyPrinciples } from '../../data/principles';
+import { site } from '../../site.config';
 ---
 
 <Base title="Press Kit" description="OSAI Defense press kit: boilerplate, logos, positions and media contact.">
@@ -19,8 +20,8 @@ import { policyPrinciples } from '../../data/principles';
           <h2>Boilerplate</h2>
           <div class="copy">
             <p>
-              <strong>OSAI Defense</strong> is an advocacy and education organization that defends open-weight artificial intelligence, open-source
-              software, fair competition, and the ability of Americans to access, build, modify, deploy and benefit from AI. OSAI Defense advocates for
+              <strong>OSAI Defense</strong> is an advocacy and education organization that defends open-source and open-weight artificial intelligence, 
+              fair competition, and the ability of Americans to access, build, modify, deploy and benefit from AI. OSAI Defense advocates for
               policies that keep the AI ecosystem open, competitive and accessible, and publishes a policy tracker, plain-English explainers and tools that
               help the public reach their lawmakers. Learn more at OSAIDefense.org.
             </p>
@@ -34,7 +35,8 @@ import { policyPrinciples } from '../../data/principles';
         <section>
           <h2>Key messages</h2>
           <ul class="msgs">
-            <li>AI is too important to be controlled by too few.</li>
+            <li>AI should not spy on you, lie to you, or sabotage your work. Only open source can prevent this.</li>
+            <li>AI is too important to be controlled by the few.</li>
             <li>Open-weight models keep AI affordable and competitive for small businesses, developers, schools and hospitals.</li>
             <li>Rules should target harmful conduct and high-risk uses, not the act of publishing a model.</li>
             <li>We support sensible, evidence-based AI safety policy that small developers can comply with.</li>
@@ -74,7 +76,7 @@ import { policyPrinciples } from '../../data/principles';
         </div>
         <div class="card">
           <h2 class="h4">Media inquiries</h2>
-          <p class="small">Use our <a href="/contact/">contact form</a> and choose “Press and media.”</p>
+          <p class="small"><a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></p>
         </div>
       </aside>
     </div>
@@ -100,6 +102,9 @@ import { policyPrinciples } from '../../data/principles';
   }
   .pk__main h2 {
     font-size: var(--step-3);
+  }
+  .pk__main h3 {
+    margin-top: 1.75rem;
   }
   .copy {
     padding: 1.25rem 1.4rem;

@@ -27,7 +27,8 @@ const PAGES: Record<string, Card> = {
   '/resources/glossary/': { kicker: 'Glossary', title: 'AI policy, in plain English.' },
   '/resources/press/': { kicker: 'Press kit', title: 'For journalists and partners.' },
   '/about/': { kicker: 'About OSAI Defense', title: 'The public voice for keeping AI open.' },
-  '/join/': { kicker: 'Join the movement', title: 'AI is too important to be controlled by too few.', footer: 'Keep AI open. Keep innovation competitive.' },
+  '/who-we-are/': { kicker: 'About OSAI Defense', title: 'Who we are' },
+  '/join/': { kicker: 'Join the movement', title: 'AI is too important to be controlled by the few.', footer: 'Keep AI open. Keep innovation competitive.' },
   '/contact/': { kicker: 'Contact', title: 'Get in touch.' },
   '/privacy/': { kicker: 'Privacy', title: 'Your information, handled with care.' },
 };
@@ -83,6 +84,10 @@ async function build() {
       title: r.data.title,
       footer: `${r.data.author} · ${formatDate(r.data.published.toISOString())}`,
     });
+  }
+
+  for (const p of await getCollection('pages', (p) => !p.data.draft)) {
+    cards.set(`/${p.id}/`, { kicker: 'OSAI Defense', title: p.data.title });
   }
 
   for (const c of await getCollection('campaigns')) {

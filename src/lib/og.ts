@@ -99,7 +99,7 @@ export async function renderCard({ kicker, title, footer, chips = [] }: Card) {
           : []),
       ]),
       h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 24, fontWeight: 600, color: '#c4cfe3' }, [
-        h('div', {}, footer ?? 'AI is too important to be controlled by too few.'),
+        h('div', {}, footer ?? 'AI is too important to be controlled by the few.'),
         h('div', { color: '#ffffff', fontWeight: 700 }, 'osaidefense.org'),
       ]),
     ],

@@ -619,7 +619,6 @@ tr:last-child td {
 @media print {
   .site-header,
   .site-footer,
-  .prelaunch,
   .no-print {
     display: none !important;
   }

@@ -8,13 +8,13 @@ import forum from './data/forum.json';
 export const site = {
   name: 'OSAI Defense',
   url: 'https://osaidefense.org',
-  tagline: 'AI is too important to be controlled by too few.',
+  tagline: 'AI is too important to be controlled by the few.',
   description:
     'OSAI Defense defends open-weight AI, open-source software, fair competition and every American’s ability to build with and benefit from artificial intelligence.',
 
   /**
-   * Pre-launch mode shows a slim notice on every page saying content is in
-   * editorial review. Turn it off once the team has signed off.
+   * While true, bills, articles and campaigns marked `draft` are public.
+   * Setting it to false hides every one that isn't marked `approved`.
    */
   prelaunch: true,
 
@@ -28,8 +28,9 @@ export const site = {
   /** Cloudflare Turnstile site key for the forms, if configured. */
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined,
 
-  /** Public contact email. Leave unset until a real inbox exists. */
-  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL as string | undefined,
+  /** Shown on the contact page and press kit. Both go to the team's Proton inbox. */
+  contactEmail: 'info@osaidefense.org',
+  pressEmail: 'press@osaidefense.org',
 
   /**
    * Privacy-friendly analytics (Plausible-compatible domain or Cloudflare
@@ -118,6 +119,7 @@ export const nav: NavItem[] = [
     href: '/about/',
     children: [
       { label: 'About OSAI Defense', href: '/about/', blurb: 'Mission, approach and standards' },
+      { label: 'Who We Are', href: '/who-we-are/', blurb: 'The people behind OSAI Defense' },
       { label: 'Our Principles', href: '/principles/', blurb: 'The policy framework' },
       { label: 'Join the Coalition', href: '/join/', blurb: 'Organizations and supporters' },
       { label: 'Contact', href: '/contact/', blurb: 'Press, policy and general inquiries' },

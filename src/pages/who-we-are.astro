@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { biographies } from '../lib/site-content';
+---
+
+<Base title="Who We Are" description="Meet the people behind OSAI Defense.">
+  <PageHero
+    eyebrow="About OSAI Defense"
+    title="Who we are"
+    crumbs={[{ label: 'About', href: '/about/' }, { label: 'Who We Are', href: '/who-we-are/' }]}
+  />
+
+  <section class="section section--tight section--paper">
+    <div class="container">
+      <div class="prose">
+        <ul>
+          {biographies.map(({ name, title, text, x, linkedin }) => (
+            <li>
+              <p><strong>{name}</strong>{title && <span class="muted"> ({title})</span>} {text}</p>
+              {(x || linkedin) && (
+                <p class="social">
+                  {x && (
+                    <a href={x} rel="noopener" target="_blank">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+                      X<span class="visually-hidden"> profile of {name}</span>
+                    </a>
+                  )}
+                  {linkedin && (
+                    <a href={linkedin} rel="noopener" target="_blank">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM2.8 9.8h4.4V21H2.8zM9.7 9.8h4.2v1.5h.1c.6-1.1 2-1.9 3.6-1.9 3.5 0 4.4 2.2 4.4 5.2V21h-4.4v-5.7c0-1.4-.3-2.6-1.8-2.6-1.6 0-1.8 1.2-1.8 2.6V21H9.7z" /></svg>
+                      LinkedIn<span class="visually-hidden"> profile of {name}</span>
+                    </a>
+                  )}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  li::marker {
+    color: var(--blue);
+  }
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: -0.4rem;
+  }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    font: 600 0.85rem/1.2 var(--font-sans);
+    text-decoration: none;
+  }
+  .social a:hover {
+    border-color: var(--blue);
+  }
+</style>
