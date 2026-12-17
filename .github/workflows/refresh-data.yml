@@ -39,9 +39,12 @@ jobs:
           path: public/data
           key: site-data-${{ github.run_id }}
           restore-keys: site-data-
-      - run: mkdir -p public/data && find public/data -type f ! -name states.json -delete
+      # Start clean, but keep the state bill feed's progress, the comment periods and the state legislator files,
+      # so a feed or state whose download fails this run keeps its last good copy.
+      - run: mkdir -p public/data && find public/data -type f ! -name states.json ! -name comments.json ! -path 'public/data/officials/state/*' -delete
 
-      # Fails if an official source is incomplete, so the last good data stays in use.
+      # Fails if a federal or Census source is incomplete, so the last good data stays in use.
+      # State legislators never fail it: each state keeps its last good file instead.
       - name: Build lawmaker and ZIP data
         run: npm run data:officials
 

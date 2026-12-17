@@ -3,6 +3,10 @@ name: Build and deploy
 on:
   push:
     branches: [main]
+  # A daily rebuild from the cached data, so dates on the site (like comment deadlines) move on
+  # even when the data refresh fails. Off the hour on purpose.
+  schedule:
+    - cron: '41 11 * * *'
   workflow_dispatch:
 
 permissions:

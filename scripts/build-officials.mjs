@@ -15,10 +15,10 @@
  *   public/data/officials/state/<st>.json    state legislators by chamber+district
  *   public/data/zip/<3-digit>.json           ZCTA → districts, sharded by prefix
  *
- * Nothing is typed in by hand: if a source fails, the build fails loudly
+ * Nothing is typed in by hand: if a federal or Census source fails, the build fails loudly
  * rather than publishing stale or invented contact details.
  */
-import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { noEmDash } from './lib/text.mjs';
 import { OPENSTATES_JURISDICTIONS, parseOfficesFromYaml, parseStateOfficialsCsv } from './lib/state-officials.mjs';
@@ -264,8 +264,10 @@ async function fetchOpenStatesOffices() {
 
 /**
  * Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR.
- * Never fails the build: a state that can't be fetched is skipped, and the lookup
- * page falls back to listing that state's district numbers.
+ * Never fails the build. A state that can't be fetched, or has under 10 rows, is left
+ * out here; writeStateFiles() decides whether to keep its last good file. With no file,
+ * the lookup page falls back to listing that state's district numbers. `officesOk` is
+ * false when the capitol phone and office backfill failed.
  */
 async function fetchStateOfficials() {
   try {
@@ -283,16 +285,90 @@ async function fetchStateOfficials() {
     const entries = [];
     for (const [st, code, csv] of csvs.filter(Boolean)) {
       const parsed = parseStateOfficialsCsv(csv, officesById);
-      if (parsed.count === 0) console.warn(`Warning: skipping ${st} state legislators (the CSV looks empty).`);
+      // The smallest body here is the D.C. Council (13 members); fewer rows means a truncated download.
+      if (parsed.count < 10) console.warn(`Warning: skipping ${st} state legislators (only ${parsed.count} rows).`);
       else entries.push([code, parsed]);
     }
     const total = entries.reduce((sum, [, d]) => sum + d.count, 0);
     if (total < 6500) console.warn(`Warning: the state legislator directory looks incomplete (${total} officials).`);
-    return { entries, total };
+    return { entries, total, officesOk: officesById.size > 0 };
   } catch (err) {
     console.warn(`Warning: no state legislator cards this time (${err.message}).`);
-    return { entries: [], total: 0 };
+    return { entries: [], total: 0, officesOk: false };
   }
+}
+
+/** How long a state's legislators may stay up after its downloads start failing, before the page falls back to the district list. */
+const STATE_STALE_DAYS = 21;
+const UNICAMERAL = new Set(['dc', 'ne']);
+const seats = (chamber) => Object.values(chamber ?? {}).reduce((n, list) => n + list.length, 0);
+
+/**
+ * Write each state's legislator file, keeping the last good one when this run's copy looks
+ * worse: download failed, no capitol phones (office backfill down), a chamber missing, or
+ * under 80% of the previous count (Open States mid-update). A file kept for more than
+ * STATE_STALE_DAYS is removed so nobody is shown departed lawmakers. Each kept or dropped
+ * state is a GitHub Actions warning, so it shows on the run.
+ */
+async function writeStateFiles({ entries, officesOk }) {
+  const dir = join(OUT, 'officials', 'state');
+  const fresh = new Map(entries);
+  const now = new Date();
+  const written = [];
+  const kept = [];
+  const dropped = [];
+  // Plain log lines per state; one GitHub annotation summary at the end (GitHub shows at most 10 per step).
+  const warn = (msg) => console.warn(`Warning: ${msg}`);
+  for (const code of OPENSTATES_JURISDICTIONS.map((st) => st.toLowerCase())) {
+    const file = join(dir, `${code}.json`);
+    // A missing or damaged file counts as no earlier copy.
+    const prev = await readFile(file, 'utf8').then(
+      (t) => {
+        try {
+          return JSON.parse(t);
+        } catch {
+          return null;
+        }
+      },
+      () => null,
+    );
+    const next = fresh.get(code);
+    let why = null;
+    if (!next) why = 'download failed';
+    else if (!officesOk) why = 'capitol phone and office data unavailable';
+    else if (!UNICAMERAL.has(code) && (!seats(next.upper) || !seats(next.lower))) why = 'a chamber is missing';
+    else if (prev && ['upper', 'lower'].some((c) => seats(next[c]) < 0.8 * seats(prev[c])))
+      why = `only ${seats(next.upper)}+${seats(next.lower)} legislators, down from ${seats(prev.upper)}+${seats(prev.lower)}`;
+    if (!why || !prev) {
+      if (!next) {
+        warn(`${code.toUpperCase()}: download failed and there is no earlier copy; the page lists district numbers only.`);
+      } else {
+        await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), upper: next.upper, lower: next.lower }, noEmDash));
+        written.push(code);
+        if (why) warn(`${code.toUpperCase()}: published anyway (${why}), no earlier copy to keep.`);
+      }
+      continue;
+    }
+    // Files from before fetchedAt was recorded count as fresh from this run's start.
+    // A damaged or future date counts as too old, so it can't keep a file forever.
+    const raw = prev.fetchedAt ? (now - new Date(prev.fetchedAt)) / 86400000 : 0;
+    const age = Number.isFinite(raw) && raw >= 0 ? raw : STATE_STALE_DAYS + 1;
+    if (age > STATE_STALE_DAYS) {
+      await rm(file, { force: true });
+      dropped.push(code);
+      warn(`${code.toUpperCase()}: ${why}; the last good copy is ${Number.isFinite(raw) && raw >= 0 ? `${Math.floor(age)} days old` : 'undated'}, so it was removed.`);
+    } else {
+      if (!prev.fetchedAt) await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), ...prev }, noEmDash));
+      kept.push(code);
+      warn(`${code.toUpperCase()}: ${why}; kept the copy from ${(prev.fetchedAt ?? now.toISOString()).slice(0, 10)}.`);
+    }
+  }
+  // Remove files for any jurisdiction no longer in the list.
+  const known = new Set(OPENSTATES_JURISDICTIONS.map((st) => `${st.toLowerCase()}.json`));
+  for (const f of await readdir(dir)) if (f.endsWith('.json') && !known.has(f)) await rm(join(dir, f), { force: true });
+  if (kept.length || dropped.length)
+    console.warn(`::warning title=State legislators::Kept earlier copies for ${kept.length} and removed ${dropped.length}: ${[...kept, ...dropped].join(', ').toUpperCase()}.`);
+  return { written, kept, dropped };
 }
 
 async function main() {
@@ -323,7 +399,7 @@ async function main() {
   const sldl = parseRel(sllTxt, 'sld');
 
   await rm(join(OUT, 'zip'), { recursive: true, force: true });
-  await rm(join(OUT, 'officials', 'state'), { recursive: true, force: true });
+  // officials/state is not cleared: a state that failed this run keeps its last good file.
   await mkdir(join(OUT, 'zip'), { recursive: true });
   await mkdir(join(OUT, 'officials', 'state'), { recursive: true });
 
@@ -337,11 +413,7 @@ async function main() {
     (shards[z.slice(0, 3)] ??= {})[z] = entry;
   }
   await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d, noEmDash))));
-  await Promise.all(
-    stateOfficials.entries.map(([code, { upper, lower }]) =>
-      writeFile(join(OUT, 'officials', 'state', `${code}.json`), JSON.stringify({ upper, lower }, noEmDash)),
-    ),
-  );
+  const state = await writeStateFiles(stateOfficials);
 
   await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate, noEmDash));
   await writeFile(join(OUT, 'officials', 'house.json'), JSON.stringify(house.seats, noEmDash));
@@ -368,7 +440,7 @@ async function main() {
     ),
   );
   console.log(
-    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${stateOfficials.total} state legislators in ${stateOfficials.entries.length} jurisdictions, ${all.size} ZCTAs in ${Object.keys(shards).length} shards.`,
+    `Wrote ${Object.values(senate).flat().length} senators, ${Object.keys(house.seats).length} House seats, ${all.size} ZCTAs in ${Object.keys(shards).length} shards. State legislators: ${state.written.length} jurisdictions updated, ${state.kept.length} kept from an earlier run${state.kept.length ? ` (${state.kept.join(', ')})` : ''}, ${state.dropped.length} dropped${state.dropped.length ? ` (${state.dropped.join(', ')})` : ''}.`,
   );
 }
 

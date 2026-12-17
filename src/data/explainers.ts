@@ -4,7 +4,8 @@ import { explainers as data } from '../lib/site-content';
  * Plain-English first, technical second. Each answer carries a claim
  * label so readers can tell facts from arguments.
  */
-export type ClaimKind = 'fact' | 'research' | 'argument' | 'prediction' | 'hypothetical' | 'position';
+import type { ClaimKind } from './claim-labels';
+export type { ClaimKind } from './claim-labels';
 
 export interface Explainer {
   id: string;

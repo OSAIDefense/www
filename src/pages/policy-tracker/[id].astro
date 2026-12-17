@@ -48,9 +48,17 @@ const campaigns = (await getCollection('campaigns')).filter(
 );
 // A campaign's script is used only when it is about this bill; otherwise the script asks where the lawmaker stands,
 // so a bill page never takes a position the team hasn't agreed on.
-const named = (t: string) => t.includes(d.number) || t.includes(d.title);
-const billCampaign = campaigns.find((c) => named(c.data.phoneScript + c.data.emailBody));
+// It must name this bill by number (or by title, if it has no number yet) and name no other bill.
 const hasNumber = !/pending/i.test(d.number);
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const BILL_NUMBER = /(?<![\w.])(?:H\.R\.|S\.|H\.B\.|S\.B\.|HB|SB|AB|SF|HF|LB)\s?\d+(?:[A-Z]?-\d+)?[A-Z]?\b/g;
+const compact = (t: string) => t.replace(/\s/g, '');
+const named = (t: string) => {
+  const own = hasNumber ? new RegExp(`(?<![\\w.])${esc(d.number)}(?!\\d)`).test(t) : new RegExp(`\\b${esc(d.title)}\\b(?! of \\d)`).test(t);
+  const others = [...t.matchAll(BILL_NUMBER)].some(([m]) => compact(m) !== compact(d.number));
+  return own && !others;
+};
+const billCampaign = campaigns.find((c) => named(c.data.phoneScript + c.data.emailBody));
 const billName = d.title === d.number ? d.number : hasNumber ? `${d.number}, the ${d.title.replace(/^the /i, '')}` : `the ${d.title.replace(/^the /i, '')}`;
 const script = billCampaign
   ? {
@@ -61,12 +69,20 @@ const script = billCampaign
     }
   : {
       title: d.title,
-      phoneScript: `Hi, my name is [Your name] and I live in [City/Town] in your district.\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models, and I'd like to know where [Lawmaker] stands on this bill. I'd also ask [Lawmaker] to make sure it protects the people who build and share open models.\n\nThank you.`,
+      phoneScript: `Hi, my name is [Your name] and I'm a constituent from [City/Town], ZIP code [ZIP].\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models, and I'd like to know where [Lawmaker] stands on this bill. I'd also ask [Lawmaker] to make sure it protects the people who build and share open models.\n\nThank you.`,
       emailSubject: `Where do you stand on ${hasNumber && d.title !== d.number ? d.number : billName}?`,
-      emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and I ask that you make sure it protects the people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[City/Town]`,
+      emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and I ask that you make sure it protects the people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[Street address]\n[City/Town, ZIP]`,
     };
+// While a federal bill is still in the chamber where it started, that chamber's members act on it first.
+const inOrigin = hasNumber && ['introduced', 'in-committee'].includes(d.status);
 const whoVotes =
-  d.jurisdiction === 'federal' ? 'your U.S. representative and both senators' : `your ${jurisdictionLabel(d.jurisdiction)} state legislators`;
+  d.jurisdiction !== 'federal'
+    ? `your ${jurisdictionLabel(d.jurisdiction)} state legislators`
+    : inOrigin && /house/i.test(d.chamberOrigin ?? '')
+      ? 'your U.S. representative (the bill is in the House now) and both senators, who would vote on it later'
+      : inOrigin && /senate/i.test(d.chamberOrigin ?? '')
+        ? 'both your senators (the bill is in the Senate now) and your U.S. representative, who would vote on it later'
+        : 'your U.S. representative and both senators';
 const stepIndex = STATUS_STEPS.indexOf(d.status);
 const reachedIdx =
   stepIndex >= 0 ? stepIndex : d.status === 'vetoed' ? 3 : d.status === 'failed' ? Math.max(0, STATUS_STEPS.length - 3) : 0;
@@ -166,7 +182,7 @@ const ld = {
               </p>
               {campaigns.length > 0 && (
                 <p class="contact__campaigns">
-                  {campaigns.length === 1 ? 'Part of our campaign: ' : 'Part of our campaigns: '}
+                  {campaigns.length === 1 ? 'Related campaign: ' : 'Related campaigns: '}
                   {campaigns.map((c, i) => (
                     <>
                       {i > 0 && ', '}

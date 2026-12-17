@@ -28,11 +28,21 @@ try {
 } catch {
   data = null;
 }
+// A list more than 3 days old (or undated) means the feed has been failing: say so rather than show stale deadlines.
+if (data && !(Date.now() - Date.parse(data.fetchedAt) <= 3 * 86400000)) data = null;
+// The team's hide list applies here too, so a hidden notice disappears on the next deploy.
+const overrides: { hide?: string[] } = JSON.parse(await readFile(join(process.cwd(), 'src', 'data', 'comment-periods.json'), 'utf8'));
+const hidden = new Set(overrides.hide ?? []);
 
-// The site rebuilds at least every 6 hours, so a period that closed since the last data refresh moves to the closed list.
-const today = new Date().toISOString().slice(0, 10);
-const open = (data?.open ?? []).filter((p) => p.closes >= today);
-const closed = [...(data?.open ?? []).filter((p) => p.closes < today), ...(data?.closed ?? [])];
+// The site rebuilds after every data refresh and at least daily, so a period that closed since the last refresh moves to the closed list.
+// Deadlines are Eastern time (usually 11:59 pm), so "today" is the date in Washington.
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+// Regulations.gov docket ids look like NIST-2026-0232; agencies' own docket numbers don't.
+const REGS_DOCKET = /^[A-Z][A-Z0-9-]*-\d{4}-[A-Z0-9-]*\d$/;
+const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+const shown = (list: Period[] = []) => list.filter((p) => !hidden.has(p.id));
+const open = shown(data?.open).filter((p) => p.closes >= today);
+const closed = [...shown(data?.open).filter((p) => p.closes < today), ...shown(data?.closed)].filter((p) => p.closes >= since);
 const daysLeft = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 // The Federal Register lists some agencies with the name turned around ("Industry and Security Bureau").
 const AGENCY_NAME: Record<string, string> = {
@@ -52,6 +62,16 @@ const AGENCY_NAME: Record<string, string> = {
   'Energy Department': 'Department of Energy',
   'State Department': 'Department of State',
   'Transportation Department': 'Department of Transportation',
+  'Agriculture Department': 'Department of Agriculture',
+  'Interior Department': 'Department of the Interior',
+  'Veterans Affairs Department': 'Department of Veterans Affairs',
+  'Housing and Urban Development Department': 'Department of Housing and Urban Development',
+  'Army Department': 'Department of the Army',
+  'Navy Department': 'Department of the Navy',
+  'Air Force Department': 'Department of the Air Force',
+  'Science and Technology Policy Office': 'Office of Science and Technology Policy',
+  'Management and Budget Office': 'Office of Management and Budget',
+  'Personnel Management Office': 'Office of Personnel Management',
 };
 const agency = (p: Period) => p.agencies.map((a) => AGENCY_NAME[a] ?? a).join(' · ') || 'Federal agency';
 const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S*$/, '')}…` : t);
@@ -64,7 +84,7 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
   <PageHero
     eyebrow="Take action"
     title="Comment on federal AI rules."
-    lede="When a federal agency proposes a rule or asks for information, anyone can comment, and the agency has to consider what it receives. Many decisions that affect open models are made this way, not in Congress."
+    lede="When a federal agency proposes a rule or asks for information, anyone can comment, and for a proposed rule the agency has to consider the comments it receives. Many decisions that affect open models are made this way, not in Congress."
     tone="navy"
     crumbs={[
       { label: 'Take Action', href: '/take-action/' },
@@ -79,11 +99,11 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
         {
           !data ? (
             <div class="notice notice--amber">
-              <p>The list of comment periods is still loading in. Check back soon, or search the Federal Register directly.</p>
+              <p>The list of comment periods isn’t available right now. Check back soon, or search the Federal Register directly.</p>
             </div>
           ) : open.length === 0 ? (
             <div class="notice">
-              <p>No AI comment periods are open right now. We check the Federal Register every 6 hours.</p>
+              <p>No AI comment periods are open right now. We check the Federal Register about every 6 hours.</p>
             </div>
           ) : (
             <ol class="cp__list" role="list">
@@ -115,8 +135,19 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
                         Read it in the Federal Register
                       </a>
                     </div>
-                    {!p.commentUrl && <p class="small muted">This one doesn’t take comments on Regulations.gov. The “Addresses” section near the top of the notice says where to send them.</p>}
-                    {p.docket && <p class="small muted">Docket {p.docket}</p>}
+                    {!p.commentUrl && (
+                      <p class="small muted">
+                        The “Addresses” section near the top of the document says how to comment, usually on Regulations.gov.
+                        {p.docket && REGS_DOCKET.test(p.docket) && (
+                          <>
+                            {' Its docket there is '}
+                            <a href={`https://www.regulations.gov/docket/${p.docket}`} target="_blank" rel="noopener">{p.docket}</a>
+                            {'.'}
+                          </>
+                        )}
+                      </p>
+                    )}
+                    {p.docket && (p.commentUrl || !REGS_DOCKET.test(p.docket)) && <p class="small muted">Docket {p.docket}</p>}
                   </li>
                 );
               })}
@@ -251,7 +282,7 @@ const short = (t: string) => (t.length > 420 ? `${t.slice(0, 420).replace(/\s+\S
   }
   @media (max-width: 900px) {
     .cp {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

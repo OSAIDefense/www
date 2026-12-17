@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import type { Explainer, ClaimKind } from '../../data/explainers';
+import type { Explainer } from '../../data/explainers';
+import { CLAIM_LABEL } from '../../data/claim-labels';
 import './Explainers.css';
-
-const CLAIM_LABEL: Record<ClaimKind, string> = {
-  fact: 'Fact',
-  research: 'Research finding',
-  argument: 'Our argument',
-  prediction: 'Prediction',
-  hypothetical: 'Hypothetical',
-  position: 'OSAI Defense position',
-};
 
 /** Accordion of questions with a Plain English / Technical switch. */
 export default function Explainers({ items, openFirst = true }: { items: Explainer[]; openFirst?: boolean }) {
