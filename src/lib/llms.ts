@@ -94,6 +94,7 @@ export async function llmsTxt() {
 
     '## Take action',
     `- [Find your representatives](${u('/take-action/find-your-representatives/')}): U.S. House, Senate and state legislators by ZIP code or street address, with phone numbers and scripts`,
+    `- [Comment on federal AI rules](${u('/take-action/comment-periods/')}): open public comment periods on AI from the Federal Register, with deadlines and how to comment`,
     `- [All ways to take action](${u('/take-action/')})`,
     `- [Join the coalition](${u('/join/')})`,
 
