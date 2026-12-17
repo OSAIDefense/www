@@ -4,17 +4,8 @@ import { explainers as data } from '../lib/site-content';
  * Plain-English first, technical second. Each answer carries a claim
  * label so readers can tell facts from arguments.
  */
-export type ClaimKind = 'fact' | 'research' | 'argument' | 'prediction' | 'hypothetical' | 'position';
-
-/** The label each kind of claim shows (the explainers, and llms-full.txt). */
-export const CLAIM_LABEL: Record<ClaimKind, string> = {
-  fact: 'Fact',
-  research: 'Research finding',
-  argument: 'Our argument',
-  prediction: 'Prediction',
-  hypothetical: 'Hypothetical',
-  position: 'OSAI Defense position',
-};
+import type { ClaimKind } from './claim-labels';
+export type { ClaimKind } from './claim-labels';
 
 export interface Explainer {
   id: string;

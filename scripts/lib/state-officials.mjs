@@ -331,7 +331,7 @@ export function parseStateOfficialsCsv(csvText, officesById) {
 
   for (const bucket of [upper, lower]) {
     for (const members of Object.values(bucket)) {
-      members.sort((a, b) => a.name.localeCompare(b.name));
+      members.sort((a, b) => a.name.localeCompare(b.name, 'en'));
     }
   }
 

@@ -320,16 +320,28 @@ async function writeStateFiles({ entries, officesOk }) {
   const warn = (msg) => console.warn(`::warning title=State legislators::${msg}`);
   for (const code of OPENSTATES_JURISDICTIONS.map((st) => st.toLowerCase())) {
     const file = join(dir, `${code}.json`);
-    const prev = await readFile(file, 'utf8').then(JSON.parse, () => null);
+    // A missing or damaged file counts as no earlier copy.
+    const prev = await readFile(file, 'utf8').then(
+      (t) => {
+        try {
+          return JSON.parse(t);
+        } catch {
+          return null;
+        }
+      },
+      () => null,
+    );
     const next = fresh.get(code);
     let why = null;
     if (!next) why = 'download failed';
     else if (!officesOk) why = 'capitol phone and office data unavailable';
     else if (!UNICAMERAL.has(code) && (!seats(next.upper) || !seats(next.lower))) why = 'a chamber is missing';
-    else if (prev && seats(next.upper) + seats(next.lower) < 0.8 * (seats(prev.upper) + seats(prev.lower)))
-      why = `only ${seats(next.upper) + seats(next.lower)} legislators, down from ${seats(prev.upper) + seats(prev.lower)}`;
+    else if (prev && ['upper', 'lower'].some((c) => seats(next[c]) < 0.8 * seats(prev[c])))
+      why = `only ${seats(next.upper)}+${seats(next.lower)} legislators, down from ${seats(prev.upper)}+${seats(prev.lower)}`;
     if (!why || !prev) {
-      if (next) {
+      if (!next) {
+        warn(`${code.toUpperCase()}: download failed and there is no earlier copy; the page lists district numbers only.`);
+      } else {
         await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), upper: next.upper, lower: next.lower }, noEmDash));
         written.push(code);
         if (why) warn(`${code.toUpperCase()}: published anyway (${why}), no earlier copy to keep.`);
@@ -337,11 +349,13 @@ async function writeStateFiles({ entries, officesOk }) {
       continue;
     }
     // Files from before fetchedAt was recorded count as fresh from this run's start.
-    const age = prev.fetchedAt ? (now - new Date(prev.fetchedAt)) / 86400000 : 0;
+    // A damaged or future date counts as too old, so it can't keep a file forever.
+    const raw = prev.fetchedAt ? (now - new Date(prev.fetchedAt)) / 86400000 : 0;
+    const age = Number.isFinite(raw) && raw >= 0 ? raw : STATE_STALE_DAYS + 1;
     if (age > STATE_STALE_DAYS) {
       await rm(file, { force: true });
       dropped.push(code);
-      warn(`${code.toUpperCase()}: ${why}; the last good copy is ${Math.floor(age)} days old, so it was removed.`);
+      warn(`${code.toUpperCase()}: ${why}; the last good copy is ${Number.isFinite(raw) && raw >= 0 ? `${Math.floor(age)} days old` : 'undated'}, so it was removed.`);
     } else {
       if (!prev.fetchedAt) await writeFile(file, JSON.stringify({ fetchedAt: now.toISOString(), ...prev }, noEmDash));
       kept.push(code);
@@ -350,7 +364,9 @@ async function writeStateFiles({ entries, officesOk }) {
   }
   // Remove files for any jurisdiction no longer in the list.
   const known = new Set(OPENSTATES_JURISDICTIONS.map((st) => `${st.toLowerCase()}.json`));
-  for (const f of await readdir(dir)) if (!known.has(f)) await rm(join(dir, f), { force: true });
+  for (const f of await readdir(dir)) if (f.endsWith('.json') && !known.has(f)) await rm(join(dir, f), { force: true });
+  if (kept.length || dropped.length)
+    console.warn(`::warning title=State legislators::Kept earlier copies for ${kept.length} and removed ${dropped.length}: ${[...kept, ...dropped].join(', ').toUpperCase()}.`);
   return { written, kept, dropped };
 }
 

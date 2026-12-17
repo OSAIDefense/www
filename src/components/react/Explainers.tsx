@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Explainer } from '../../data/explainers';
-import { CLAIM_LABEL } from '../../data/explainers';
+import { CLAIM_LABEL } from '../../data/claim-labels';
 import './Explainers.css';
 
 /** Accordion of questions with a Plain English / Technical switch. */

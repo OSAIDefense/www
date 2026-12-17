@@ -11,7 +11,7 @@ import { getLegislation } from './tracker-data';
 import { POSITION_LABEL, STATUS_LABEL, isPublishable, jurisdictionLabel, formatDate } from './legislation';
 import { pillars, principles, explainers } from './site-content';
 import { glossary } from '../data/resources';
-import { CLAIM_LABEL } from '../data/explainers';
+import { CLAIM_LABEL } from '../data/claim-labels';
 
 /** Drop a trailing period so sentences can be joined without doubling it. */
 const bare = (t: string) => t.trim().replace(/\.+$/, '');
@@ -40,8 +40,9 @@ function unmark(md: string) {
     .replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, (_, t, p) => `${t} (${u(p)})`)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
     // Bold and italics, on one line, not inside a word or a link (so URLs and file globs keep their * and _).
-    .replace(/(^|[\s(])(\*\*|__)([^*_\n]+?)\2(?=[\s.,;:!?)]|$)/gm, '$1$3')
-    .replace(/(^|[\s(])([*_])([^*_\s\n][^*_\n]*?)\2(?=[\s.,;:!?)]|$)/gm, '$1$3')
+    .replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, '$1')
+    .replace(/(?<![\p{L}\p{N}_])__(?=\S)([^\n]*?\S)__(?![\p{L}\p{N}_])/gu, '$1')
+    .replace(/(?<![\p{L}\p{N}*\/\[`])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![\p{L}\p{N}*])/gu, '$1')
     .trim();
 }
 
@@ -54,11 +55,11 @@ export async function loadContent() {
   const reviewed = legislation.filter((l) => l.data.analysis && isPublishable(l.data.analysis.review));
   const campaigns = (await getCollection('campaigns'))
     .filter((c) => isPublishable(c.data.review))
-    .sort((a, b) => Number(b.data.status === 'active') - Number(a.data.status === 'active') || a.data.title.localeCompare(b.data.title));
+    .sort((a, b) => Number(b.data.status === 'active') - Number(a.data.status === 'active') || a.data.title.localeCompare(b.data.title, 'en'));
   const research = (await getCollection('research'))
     .filter((r) => isPublishable(r.data.review))
     .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
-  const pages = (await getCollection('pages', (p) => !p.data.draft)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+  const pages = (await getCollection('pages', (p) => !p.data.draft)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'));
   return { legislation, reviewed, campaigns, research, pages };
 }
 
@@ -77,7 +78,7 @@ export async function llmsTxt() {
   const out: string[] = [
     `# ${site.name}`,
     `> ${site.description} Every bill and law on this site links to its official government source.`,
-    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", a bill shows "Our position" only where the team has published a review of it. Every other bill is one we track and explain without a formal position; a campaign page listing a bill as related legislation does not by itself mean we support or oppose it. Campaigns marked (draft) have not been finally agreed by the team. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
+    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", a bill shows "Our position" only where the team has published a review of it. Every other bill is one we track and explain without a formal position; a campaign page listing a bill as related legislation does not by itself mean we support or oppose it. Campaigns and articles marked (draft) have not been finally agreed by the team. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
 
     '## Bills we track',
     ...legislation.map((l) => {
@@ -110,7 +111,10 @@ export async function llmsTxt() {
     `- [Money and influence](${u('/influence/')}): federal lobbying, FEC and state disclosure data`,
 
     '## Research and insights',
-    ...research.map((r) => `- [${r.data.title}](${u(`/research/${r.id}/`)}): ${r.data.kind}, ${formatDate(r.data.published.toISOString().slice(0, 10))}. ${r.data.dek}`),
+    ...research.map(
+      (r) =>
+        `- [${r.data.title}](${u(`/research/${r.id}/`)}): ${r.data.kind}, ${formatDate(r.data.published.toISOString().slice(0, 10))}${r.data.review.status === 'draft' ? ' (draft)' : ''}. ${r.data.dek}`,
+    ),
     `- [All research](${u('/research/')})`,
     `- [Glossary](${u('/resources/glossary/')})`,
     `- [Resources](${u('/resources/')}): official sources and guides`,
@@ -139,7 +143,7 @@ export async function llmsFullTxt() {
   const s: string[] = [
     `# ${site.name}: full text`,
     `> ${site.description}`,
-    `Source: ${site.url}. This file collects the site's own words so AI tools can quote us accurately. Our formal positions on bills are stated only in the bill reviews below. Campaigns marked draft have not been finally agreed by the team. Each reviewed bill lists its official government sources, and every tracked bill's page links to its official text. Index: ${u('/llms.txt')}.`,
+    `Source: ${site.url}. This file collects the site's own words so AI tools can quote us accurately. Our formal positions on bills are stated only in the bill reviews below. Campaigns, articles and bill reviews marked draft have not been finally agreed by the team. Each reviewed bill lists its official government sources, and every tracked bill's page links to its official text. Index: ${u('/llms.txt')}.`,
 
     '## What we stand for',
     ...pillars.map((p) => `### ${p.title}\n\n${p.body}\n\n${p.detail}`),
@@ -204,7 +208,7 @@ export async function llmsFullTxt() {
     '## Research and insights',
     ...research.map((r) =>
       [
-        `### ${r.data.title}`,
+        `### ${r.data.title}${r.data.review.status === 'draft' ? ' (draft)' : ''}`,
         `Page: ${u(`/research/${r.id}/`)}`,
         `${r.data.kind} by ${r.data.author}${r.data.authorRole ? `, ${r.data.authorRole}` : ''}. Published ${formatDate(r.data.published.toISOString().slice(0, 10))}.`,
         r.data.dek,
