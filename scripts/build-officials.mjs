@@ -15,10 +15,10 @@
  *   public/data/officials/state/<st>.json    state legislators by chamber+district
  *   public/data/zip/<3-digit>.json           ZCTA → districts, sharded by prefix
  *
- * Nothing is typed in by hand: if a source fails, the build fails loudly
+ * Nothing is typed in by hand: if a federal or Census source fails, the build fails loudly
  * rather than publishing stale or invented contact details.
  */
-import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { access, mkdir, writeFile, rm } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { noEmDash } from './lib/text.mjs';
 import { OPENSTATES_JURISDICTIONS, parseOfficesFromYaml, parseStateOfficialsCsv } from './lib/state-officials.mjs';
@@ -264,8 +264,11 @@ async function fetchOpenStatesOffices() {
 
 /**
  * Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR.
- * Never fails the build: a state that can't be fetched is skipped, and the lookup
- * page falls back to listing that state's district numbers.
+ * Never fails the build. A state that can't be fetched, or looks truncated, is left
+ * out here, and main() keeps its last good file; with no file at all, the lookup page
+ * falls back to listing that state's district numbers. `officesOk` is false when the
+ * capitol phone and office backfill failed, so main() won't replace a good file with
+ * one that lacks phones.
  */
 async function fetchStateOfficials() {
   try {
@@ -283,15 +286,16 @@ async function fetchStateOfficials() {
     const entries = [];
     for (const [st, code, csv] of csvs.filter(Boolean)) {
       const parsed = parseStateOfficialsCsv(csv, officesById);
-      if (parsed.count === 0) console.warn(`Warning: skipping ${st} state legislators (the CSV looks empty).`);
+      // The smallest body here is the D.C. Council (13 members); fewer rows means a truncated download.
+      if (parsed.count < 10) console.warn(`Warning: skipping ${st} state legislators (only ${parsed.count} rows).`);
       else entries.push([code, parsed]);
     }
     const total = entries.reduce((sum, [, d]) => sum + d.count, 0);
     if (total < 6500) console.warn(`Warning: the state legislator directory looks incomplete (${total} officials).`);
-    return { entries, total };
+    return { entries, total, officesOk: officesById.size > 0 };
   } catch (err) {
     console.warn(`Warning: no state legislator cards this time (${err.message}).`);
-    return { entries: [], total: 0 };
+    return { entries: [], total: 0, officesOk: false };
   }
 }
 
@@ -323,7 +327,7 @@ async function main() {
   const sldl = parseRel(sllTxt, 'sld');
 
   await rm(join(OUT, 'zip'), { recursive: true, force: true });
-  await rm(join(OUT, 'officials', 'state'), { recursive: true, force: true });
+  // officials/state is not cleared: a state that failed this run keeps its last good file.
   await mkdir(join(OUT, 'zip'), { recursive: true });
   await mkdir(join(OUT, 'officials', 'state'), { recursive: true });
 
@@ -338,9 +342,12 @@ async function main() {
   }
   await Promise.all(Object.entries(shards).map(([p, d]) => writeFile(join(OUT, 'zip', `${p}.json`), JSON.stringify(d, noEmDash))));
   await Promise.all(
-    stateOfficials.entries.map(([code, { upper, lower }]) =>
-      writeFile(join(OUT, 'officials', 'state', `${code}.json`), JSON.stringify({ upper, lower }, noEmDash)),
-    ),
+    stateOfficials.entries.map(async ([code, { upper, lower }]) => {
+      const file = join(OUT, 'officials', 'state', `${code}.json`);
+      // Without the office backfill the cards have no capitol phone: keep a previous complete file if there is one.
+      if (!stateOfficials.officesOk && (await access(file).then(() => true, () => false))) return;
+      await writeFile(file, JSON.stringify({ upper, lower }, noEmDash));
+    }),
   );
 
   await writeFile(join(OUT, 'officials', 'senate.json'), JSON.stringify(senate, noEmDash));

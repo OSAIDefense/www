@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Explainer, ClaimKind } from '../../data/explainers';
 import './Explainers.css';
 
-const CLAIM_LABEL: Record<ClaimKind, string> = {
+export const CLAIM_LABEL: Record<ClaimKind, string> = {
   fact: 'Fact',
   research: 'Research finding',
   argument: 'Our argument',

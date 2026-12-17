@@ -11,16 +11,7 @@ import { getLegislation } from './tracker-data';
 import { POSITION_LABEL, STATUS_LABEL, isPublishable, jurisdictionLabel, formatDate } from './legislation';
 import { pillars, principles, explainers } from './site-content';
 import { glossary } from '../data/resources';
-
-/** The labels the explainers show (src/components/react/Explainers.tsx). */
-const CLAIM_LABEL: Record<string, string> = {
-  fact: 'Fact',
-  research: 'Research finding',
-  argument: 'Our argument',
-  prediction: 'Prediction',
-  hypothetical: 'Hypothetical',
-  position: 'OSAI Defense position',
-};
+import { CLAIM_LABEL } from '../components/react/Explainers';
 
 /** Drop a trailing period so sentences can be joined without doubling it. */
 const bare = (t: string) => t.trim().replace(/\.+$/, '');
@@ -48,12 +39,17 @@ function unmark(md: string) {
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, (_, t, p) => `${t} (${u(p)})`)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
-    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?![\w*])/g, '$1$2')
     .trim();
 }
 
 export async function loadContent() {
-  const legislation = (await getLegislation()).sort((a, b) => a.data.number.localeCompare(b.data.number, 'en', { numeric: true }));
+  // Congress first, then the states in alphabetical order, each by bill number.
+  const place = (l: { data: { jurisdiction: string } }) => (l.data.jurisdiction === 'federal' ? '' : jurisdictionLabel(l.data.jurisdiction));
+  const legislation = (await getLegislation()).sort(
+    (a, b) => place(a).localeCompare(place(b)) || a.data.number.localeCompare(b.data.number, 'en', { numeric: true }),
+  );
   const reviewed = legislation.filter((l) => l.data.analysis && isPublishable(l.data.analysis.review));
   const campaigns = (await getCollection('campaigns'))
     .filter((c) => isPublishable(c.data.review))
@@ -74,23 +70,22 @@ const position = (l: Leg) => (l.data.analysis && isPublishable(l.data.analysis.r
 
 export async function llmsTxt() {
   const { legislation, campaigns, research, pages } = await loadContent();
-  const campaignFor = (l: Leg) => campaigns.find((c) => c.data.relatedLegislation.includes(l.id));
   const forum = site.forumUrl;
   const out: string[] = [
     `# ${site.name}`,
     `> ${site.description} Every bill and law on this site links to its official government source.`,
-    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", each bill shows our stated position or the campaign we run on it. A bill with neither is one we track and explain without a formal position. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
+    `${site.name} is a nonpartisan advocacy and education project. Under "Bills we track", a bill shows "Our position" only where the team has published a review of it. Every other bill is one we track and explain without a formal position; a campaign page listing a bill as related legislation does not by itself mean we support or oppose it. For the full text of our principles, explainers, bill reviews, campaigns and articles in one file, see ${u('/llms-full.txt')}.`,
 
     '## Bills we track',
     ...legislation.map((l) => {
       const p = position(l);
-      const c = campaignFor(l);
-      const stance = [p && `Our position: ${p}`, c && `Our campaign: ${c.data.title} (${u(`/campaigns/${c.id}/`)})`].filter(Boolean);
-      return `- [${billName(l)}](${u(`/policy-tracker/${l.id}/`)}): ${STATUS_LABEL[l.data.status]}${stance.length ? `. ${stance.join('. ')}` : ''}`;
+      return `- [${billName(l)}](${u(`/policy-tracker/${l.id}/`)}): ${STATUS_LABEL[l.data.status]}${p ? `. Our position: ${p}` : ''}`;
     }),
 
     '## Campaigns',
-    ...campaigns.map((c) => `- [${c.data.title}](${u(`/campaigns/${c.id}/`)}): ${c.data.short}${c.data.status === 'active' ? '' : ` (${c.data.status})`}`),
+    ...campaigns.map(
+      (c) => `- [${c.data.title}](${u(`/campaigns/${c.id}/`)}): ${c.data.short}${c.data.review.status === 'draft' ? ' (draft)' : ''}${c.data.status === 'active' ? '' : ` (${c.data.status})`}`,
+    ),
 
     '## Take action',
     `- [Find your representatives](${u('/take-action/find-your-representatives/')}): U.S. House, Senate and state legislators by ZIP code or street address, with phone numbers and scripts`,
@@ -141,14 +136,14 @@ export async function llmsFullTxt() {
   const s: string[] = [
     `# ${site.name}: full text`,
     `> ${site.description}`,
-    `Source: ${site.url}. This file collects the site's own words so AI tools can quote us accurately. Our stances on bills are stated in the bill reviews and campaigns below, in our own words. Official bill text and status are at the government sources linked for each bill. Index: ${u('/llms.txt')}.`,
+    `Source: ${site.url}. This file collects the site's own words so AI tools can quote us accurately. Our formal positions on bills are stated only in the bill reviews below. Campaigns marked draft have not been finally agreed by the team. Each reviewed bill lists its official government sources, and every tracked bill's page links to its official text. Index: ${u('/llms.txt')}.`,
 
     '## What we stand for',
     ...pillars.map((p) => `### ${p.title}\n\n${p.body}\n\n${p.detail}`),
 
     '## Our principles',
     `Page: ${u('/principles/')}`,
-    ...principles.map((p, i) => `${i + 1}. ${p.title}: ${p.body}`),
+    ...principles.map((p, i) => `${i + 1}. ${bare(p.title)}: ${p.body}`),
 
     '## Open models explained',
     `Page: ${u('/open-ai-explained/')}`,
@@ -190,7 +185,7 @@ export async function llmsFullTxt() {
     ...campaigns.map((c) => {
       const d = c.data;
       return [
-        `### ${d.title}${d.status === 'active' ? '' : ` (${d.status})`}`,
+        `### ${d.title}${d.review.status === 'draft' ? ' (draft)' : ''}${d.status === 'active' ? '' : ` (${d.status})`}`,
         `Page: ${u(`/campaigns/${c.id}/`)}`,
         d.short,
         `What is happening: ${d.whatIsHappening}`,
