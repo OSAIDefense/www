@@ -69,9 +69,9 @@ const script = billCampaign
     }
   : {
       title: d.title,
-      phoneScript: `Hi, my name is [Your name] and I'm a constituent from [City/Town], ZIP code [ZIP].\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models, and I'd like to know where [Lawmaker] stands on this bill. I'd also ask [Lawmaker] to make sure it protects the people who build and share open models.\n\nThank you.`,
+      phoneScript: `Hi, my name is [Your name] and I'm a constituent from [City/Town], ZIP code [ZIP].\n\nI'm calling about ${billName}. I care about open-source software and openly available AI models. I'd like to know where [Lawmaker] stands on this bill, and how it would affect people who build and share open models.\n\nThank you.`,
       emailSubject: `Where do you stand on ${hasNumber && d.title !== d.number ? d.number : billName}?`,
-      emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and I ask that you make sure it protects the people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[Street address]\n[City/Town, ZIP]`,
+      emailBody: `Dear [Lawmaker],\n\nAs a constituent, I'm writing about ${billName}.\n\nOpen-source software and openly available AI models let local businesses, schools, researchers and startups build with AI without depending on a few large providers. I'd like to know where you stand on this bill, and how it would affect people who build and share open models.\n\nA plain-English summary of the bill is at ${site.url}/policy-tracker/${entry.id}/\n\nThank you,\n[Your name]\n[Street address]\n[City/Town, ZIP]`,
     };
 // While a federal bill is still in the chamber where it started, that chamber's members act on it first.
 const inOrigin = hasNumber && ['introduced', 'in-committee'].includes(d.status);
@@ -178,7 +178,7 @@ const ld = {
               <h2 id="contact-h">Contact your lawmakers about {hasNumber ? d.number : `the ${d.title.replace(/^the /i, '')}`}</h2>
               <p class="muted">
                 Enter your ZIP code to reach {whoVotes}. Each card has their official phone number and contact page, plus what to say.
-                {!billCampaign && ' The script asks where they stand and asks them to protect people who build and share open models.'}
+                {!billCampaign && ' The script asks where they stand and how the bill would affect people who build and share open models.'}
               </p>
               {campaigns.length > 0 && (
                 <p class="contact__campaigns">
