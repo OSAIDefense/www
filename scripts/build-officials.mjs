@@ -262,24 +262,37 @@ async function fetchOpenStatesOffices() {
   }
 }
 
-/** Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR. */
+/**
+ * Fetch and parse Open States current state legislator CSVs for all 50 states, DC, and PR.
+ * Never fails the build: a state that can't be fetched is skipped, and the lookup
+ * page falls back to listing that state's district numbers.
+ */
 async function fetchStateOfficials() {
-  const [officesById, csvs] = await Promise.all([
-    fetchOpenStatesOffices(),
-    mapLimit(OPENSTATES_JURISDICTIONS, 8, async (st) => {
-      const code = st.toLowerCase();
-      const csv = await get(`${OPENSTATES}/${code}.csv`);
-      return [st, code, csv];
-    }),
-  ]);
-  const entries = csvs.map(([st, code, csv]) => {
-    const parsed = parseStateOfficialsCsv(csv, officesById);
-    if (parsed.count === 0) throw new Error(`Open States ${st} legislator CSV looks empty`);
-    return [code, parsed];
-  });
-  const total = entries.reduce((sum, [, d]) => sum + d.count, 0);
-  if (total < 6500) throw new Error(`Open States legislator directory looks incomplete (${total} officials)`);
-  return { entries, total };
+  try {
+    const [officesById, csvs] = await Promise.all([
+      fetchOpenStatesOffices(),
+      mapLimit(OPENSTATES_JURISDICTIONS, 8, async (st) => {
+        try {
+          return [st, st.toLowerCase(), await get(`${OPENSTATES}/${st.toLowerCase()}.csv`)];
+        } catch (err) {
+          console.warn(`Warning: skipping ${st} state legislators (${err.message}).`);
+          return null;
+        }
+      }),
+    ]);
+    const entries = [];
+    for (const [st, code, csv] of csvs.filter(Boolean)) {
+      const parsed = parseStateOfficialsCsv(csv, officesById);
+      if (parsed.count === 0) console.warn(`Warning: skipping ${st} state legislators (the CSV looks empty).`);
+      else entries.push([code, parsed]);
+    }
+    const total = entries.reduce((sum, [, d]) => sum + d.count, 0);
+    if (total < 6500) console.warn(`Warning: the state legislator directory looks incomplete (${total} officials).`);
+    return { entries, total };
+  } catch (err) {
+    console.warn(`Warning: no state legislator cards this time (${err.message}).`);
+    return { entries: [], total: 0 };
+  }
 }
 
 async function main() {
