@@ -1,12 +1,18 @@
 import { getCollection } from 'astro:content';
 import type { Card } from './og';
+import { taglines } from './site-content';
 import { isPublishable, formatDate, STATES } from './legislation';
 import { getTrackerItems } from './tracker-data';
 import { TILE } from '../data/legislatures';
 
+export const defaultCard: Card = {
+  kicker: 'Keep AI open',
+  title: /[.!?…]$/.test(taglines.title) ? taglines.title : `${taglines.title}.`,
+};
+
 /** Share cards for fixed pages, keyed by page path. */
 const PAGES: Record<string, Card> = {
-  '/': { kicker: 'Keep AI open', title: 'AI Shouldn’t Belong to Just a Few.' },
+  '/': defaultCard,
   '/why-open-ai/': { kicker: 'Why open models', title: 'The future of AI should not belong to two or three companies.' },
   '/open-ai-explained/': { kicker: 'Open models explained', title: 'Ten questions. Plain answers.', footer: 'Open weights, open source and why the difference matters.' },
   '/who-this-affects/': { kicker: 'Who this affects', title: 'This affects more than Silicon Valley.' },
@@ -28,7 +34,7 @@ const PAGES: Record<string, Card> = {
   '/resources/press/': { kicker: 'Press kit', title: 'For journalists and partners.' },
   '/about/': { kicker: 'About OSAI Defense', title: 'The public voice for keeping AI open.' },
   '/who-we-are/': { kicker: 'About OSAI Defense', title: 'Who we are' },
-  '/join/': { kicker: 'Join the movement', title: 'AI is too important to be controlled by the few.', footer: 'Keep AI open. Keep innovation competitive.' },
+  '/join/': { kicker: 'Join the movement', title: taglines.footer, footer: 'Keep AI open. Keep innovation competitive.' },
   '/contact/': { kicker: 'Contact', title: 'Get in touch.' },
   '/privacy/': { kicker: 'Privacy', title: 'Your information, handled with care.' },
 };

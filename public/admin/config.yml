@@ -95,9 +95,23 @@ collections:
             widget: object
             fields:
               - { label: Small line above the heading, name: eyebrow, widget: string }
-              - { label: Heading, name: title, widget: string }
+              - { label: Heading, name: title, widget: string, required: false, hint: Leave blank to use the footer tagline. }
               - { label: Introduction, name: lede, widget: text }
               - { label: Sign-up box heading, name: formTitle, widget: string }
+
+      - name: taglines
+        label: Taglines
+        file: src/content/site/taglines.json
+        format: json
+        fields:
+          - label: Title tagline
+            name: title
+            widget: string
+            hint: Used in the homepage title and default social previews. Share images add a period if needed.
+          - label: Footer tagline
+            name: footer
+            widget: string
+            hint: Used in the site footer, share images, Join page, homepage signup and press kit. Include final punctuation.
 
       - name: principles
         label: Principles and four ideas

@@ -5,6 +5,7 @@
  * version of the site stays live.
  */
 import { z } from 'astro/zod';
+import taglinesJson from '../content/site/taglines.json';
 import homeJson from '../content/site/home.json';
 import principlesJson from '../content/site/principles.json';
 import storiesJson from '../content/site/stories.json';
@@ -28,6 +29,10 @@ const link = z
 const heading = z.object({ eyebrow: text, title: text });
 const section = heading.extend({ lede: text });
 
+// site.config.ts reads the same JSON directly, so validate these strings without rewriting them.
+const tagline = z.string().regex(/\S/, 'A tagline cannot be blank');
+export const taglines = z.object({ title: tagline, footer: tagline }).parse(taglinesJson);
+
 export const home = z
   .object({
     hero: z.object({ eyebrow: text, headline: text, headlineAccent: optional, lede: text }),
@@ -46,7 +51,7 @@ export const home = z
     why: heading,
     washington: section,
     action: section,
-    join: section.extend({ formTitle: text }),
+    join: section.extend({ title: optional, formTitle: text }),
   })
   .parse(homeJson);
 

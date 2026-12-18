@@ -1,4 +1,5 @@
 import forum from './data/forum.json';
+import { footer as tagline } from './content/site/taglines.json';
 
 /**
  * Site-wide settings. Anything that talks to an outside service stays unset
@@ -8,7 +9,7 @@ import forum from './data/forum.json';
 export const site = {
   name: 'OSAI Defense',
   url: 'https://osaidefense.org',
-  tagline: 'AI is too important to be controlled by the few.',
+  tagline,
   description:
     'OSAI Defense defends open-weight AI, open-source software, fair competition and every American’s ability to build with and benefit from artificial intelligence.',
 

@@ -32,6 +32,8 @@ Most of the text on the site can be changed in the browser at [osaidefense.org/a
 - **Pages:** the front page (including the "Key messages" block), principles, Who We Are biographies, Open Models Explained and the Who This Affects stories
 - **Campaigns** and **Research and insights** articles
 
+Edit the shared slogans under **Pages → Taglines** or in [taglines.json](src/content/site/taglines.json). The title tagline appears in the homepage browser tab and default social previews. The footer tagline also appears on share images, the Join page and the press kit. Leave the front page's Join heading blank to use the footer tagline there. The main headline and campaign text are edited separately.
+
 **Saving publishes.** There is no draft or approval step: a save goes straight to `main` and is live a minute or two later. Every save is kept in the repository's history, so any change can be undone. If a change can't be built, the last good version of the site stays up.
 
 **To add a page,** put a Markdown file in `src/content/pages`. The file name is the address: `faq.md` becomes osaidefense.org/faq/. Copy `_example.md` to start.

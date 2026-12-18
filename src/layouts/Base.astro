@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../site.config';
+import { taglines } from '../lib/site-content';
 import { allCards, cardPath } from '../lib/og-cards';
 import serifFont from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2?url';
 import sansFont from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
@@ -21,8 +22,9 @@ const { title, description = site.description, image: imageProp, type = 'website
 const cards = await allCards();
 const card = cards.get(Astro.url.pathname);
 const image = imageProp ?? (card ? cardPath(Astro.url.pathname) : '/og/default.png');
-const imageAlt = card ? `${card.kicker}: ${card.title}` : `${site.name}: AI Shouldn’t Belong to Just a Few`;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: AI Shouldn’t Belong to Just a Few`;
+const defaultTitle = `${site.name}: ${taglines.title}`;
+const imageAlt = card ? `${card.kicker}: ${card.title}` : defaultTitle;
+const fullTitle = title ? `${title} | ${site.name}` : defaultTitle;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const ogImage = new URL(image, site.url).toString();
 

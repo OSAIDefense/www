@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import { taglines } from './site-content';
 
 const font = (pkg: string, file: string) => readFile(join(process.cwd(), 'node_modules', '@fontsource', pkg, 'files', file));
 
@@ -99,7 +100,7 @@ export async function renderCard({ kicker, title, footer, chips = [] }: Card) {
           : []),
       ]),
       h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 24, fontWeight: 600, color: '#c4cfe3' }, [
-        h('div', {}, footer ?? 'AI is too important to be controlled by the few.'),
+        h('div', {}, footer ?? taglines.footer),
         h('div', { color: '#ffffff', fontWeight: 700 }, 'osaidefense.org'),
       ]),
     ],

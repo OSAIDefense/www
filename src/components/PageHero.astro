@@ -28,7 +28,7 @@ const { eyebrow, title, lede, tone = 'ivory', crumbs } = Astro.props;
       )
     }
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 set:html={title} />
+    <h1>{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     <slot />
   </div>
