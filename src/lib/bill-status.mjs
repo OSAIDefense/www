@@ -40,17 +40,21 @@ export const openModelEffects = z
           })
           .strict(),
       )
-      .min(1),
+      .default([]),
     costs: z.array(z.object({ text: z.string().min(1) }).strict()).nullish(),
     /** Shown with the Our reading label. */
     notTouched: z.string().min(1).nullish(),
+    /** Where the text protects the freedom to use, download, fine-tune, share or deploy open models. */
+    protects: z.array(z.object({ text: z.string().min(1), cite: z.string().min(1).nullish(), basis: z.enum(['text', 'reading']).nullish() }).strict()).nullish(),
     /** basis 'reading' shows the Our reading label; otherwise the limit comes from the cited text. */
     limits: z
       .array(z.object({ text: z.string().min(1), cite: z.string().min(1).nullish(), basis: z.enum(['text', 'reading']).nullish() }).strict())
       .nullish(),
     verifiedAt: z.string(),
   })
-  .strict();
+  .strict()
+  // A bill that does not hurt open models says so in notTouched instead of listing harms.
+  .refine((e) => e.groups.length > 0 || !!e.notTouched, { message: 'Give at least one group, or say in notTouched why there is none.' });
 
 /* ------------------------------------------------------------------ *
  * Does a campaign's text name this bill (and no other)?

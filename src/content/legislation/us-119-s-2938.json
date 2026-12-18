@@ -57,5 +57,118 @@
   "verifiedAt": "2026-12-11",
   "notes": "Cosponsors: Blumenthal (2025-09-29), Blackburn (2026-03-19). The Secretary may propose a new definition of 'advanced artificial intelligence system' by rule, effective only if Congress enacts a joint resolution approving it.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The bill covers anyone who designs, codes, produces, owns or substantially modifies an AI system trained with more than 10²⁶ operations, for use in interstate or foreign commerce. Taking steps to start such a training run is enough.",
+            "cite": "3(1)(A); 3(7)",
+            "quote": "including by taking steps to initiate a training run"
+          },
+          {
+            "basis": "reading",
+            "text": "'Substantially modifies' is not defined, and the threshold looks at the computing power used to train the system, not what the modifier used. A small team that fine-tunes an open model above the line could be treated as a covered developer.",
+            "cite": "3(1)(A); 3(7)"
+          },
+          {
+            "basis": "text",
+            "text": "Every covered developer must take part in the Department of Energy's evaluation program and, on request, hand over the code, training data, model weights, the interface engine or other implementation, and detailed information on training and architecture.",
+            "cite": "4(a)",
+            "quote": "model weights or other adjustable parameters"
+          },
+          {
+            "basis": "text",
+            "text": "'Deploy' includes releasing an open-source advanced AI system. No person may deploy one unless they are in compliance with the duty to take part and hand over materials.",
+            "cite": "3(8); 4(b)",
+            "quote": "including by releasing an open-source advanced artificial intelligence system"
+          },
+          {
+            "basis": "text",
+            "text": "A violation brings a fine of at least $1,000,000 per day. The text sets no upper limit.",
+            "cite": "4(c)",
+            "quote": "not less than $1,000,000 per day of the violation"
+          },
+          {
+            "basis": "reading",
+            "text": "The text does not say what taking part requires, how long testing takes, or when a developer has done enough to release. An open release could be held up while that is worked out, and the size of the fine could deter small teams and nonprofits from releasing or fine-tuning near the line.",
+            "cite": "4(a)(1); 5(b)"
+          },
+          {
+            "basis": "text",
+            "text": "Within 360 days, the Secretary must recommend permanent federal oversight, including licensing requirements and proposals for automated, continuous monitoring of AI hardware use, computing inputs and cloud deployments. The program must also develop options, including potential nationalization, for managing the development of artificial superintelligence.",
+            "cite": "5(c)(2)(B), (C); 5(b)(8)",
+            "quote": "automated and continuous monitoring of AI hardware usage"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "If large open models above the line become rarer or are delayed, businesses that build on them could have fewer choices or have to wait for new releases.",
+            "cite": "4(b)"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The bill only asks for monitoring proposals. If Congress later adopts them, monitoring of hardware and computing use could reach people who run models on their own machines.",
+            "cite": "5(c)(2)(C)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "If releasing a large open model means handing over code and data and risking very large daily fines, fewer such models may be released free. People and small businesses could be left paying for closed services."
+      },
+      {
+        "text": "Developers that take part will spend money on testing and compliance, and may build those costs into the price of their AI products."
+      }
+    ],
+    "notTouched": "The duties fall on covered developers of systems above the 10²⁶ line. The bill puts no duties on people who only download or use models.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The 10²⁶ threshold can change only if the Secretary writes a rule and Congress passes a joint resolution approving it, so the line cannot be lowered to reach smaller open models without a vote of Congress.",
+        "cite": "3(1)(B)"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the bill restricts downloading, fine-tuning or sharing open models trained below the 10²⁶ line.",
+        "cite": "3(1)(A); 4"
+      }
+    ],
+    "limits": [
+      {
+        "text": "The text requires taking part and handing over materials. It does not let the Department block a release based on test results.",
+        "cite": "4(a), (b); 5(b)",
+        "basis": "reading"
+      },
+      {
+        "text": "'Deploy' is defined as an action by a covered developer, so hosts and downloaders who reshare weights are probably not reached. Section 4(b) says 'no person', which leaves some doubt.",
+        "cite": "3(8); 4(b)",
+        "basis": "reading"
+      },
+      {
+        "text": "'Computing power' is defined to include resources used to deploy and run models, but the threshold counts only computing power used in training. How fine-tuning compute is counted is unclear.",
+        "cite": "3(1)(A); 3(6)",
+        "basis": "reading"
+      },
+      {
+        "text": "The program ends 7 years after the bill becomes law unless Congress renews it.",
+        "cite": "5(d)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

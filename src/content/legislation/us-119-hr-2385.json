@@ -54,5 +54,97 @@
   "verifiedAt": "2026-12-11",
   "notes": "Senate companion S. 4441 (CREATE AI Act; Sen. Young [R-IN], introduced 2026-04-29, 7 cosponsors, referred to Senate Commerce; latest action 2026-04-29) was verified at https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4441.xml; its introduced text directs the NAIRR office to set policies encouraging NAIRR-developed software to be open-source. Summary based on CRS summary of the introduced version. Cosponsor count is as of BILLSTATUS update 2026-12-10.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo). Section 3(b) adds sections 5601 to 5605 to the National Artificial Intelligence Initiative Act of 2020; cites below use those new numbers. The committee substitute was not checked.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities can use the NAIRR. The entities are universities, nonprofits, federal agencies, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or other categories NSF and OSTP approve.",
+            "cite": "5604(a)(1), (2)",
+            "quote": "that has received funding from an Executive agency"
+          },
+          {
+            "basis": "reading",
+            "text": "Independent open-source developers, volunteer projects with no nonprofit behind them, and startups with no federal funding are not on the list. Unless NSF and OSTP add them, they may be shut out of free compute that university and funded teams can use.",
+            "cite": "5604(a)(2)"
+          },
+          {
+            "basis": "text",
+            "text": "The program office must set requirements, a review process for applications, and a process for auditing research done with NAIRR resources, on privacy, ethics, safety, security and trustworthiness of AI systems built with them.",
+            "cite": "5604(b)(1)(A)",
+            "quote": "a process for auditing resources of the NAIRR and research conducted using resources of the NAIRR"
+          },
+          {
+            "basis": "reading",
+            "text": "Those rules are left to be written. The text does not say whether they could limit publishing the weights of models trained on the NAIRR.",
+            "cite": "5604(b)(1)(A)"
+          },
+          {
+            "basis": "text",
+            "text": "A significant share of compute must go to projects focused on privacy, ethics, safety, security, risk mitigation or trustworthiness, or other topics showing public interest. When demand exceeds supply, those projects get priority.",
+            "cite": "5604(b)(3)",
+            "quote": "consider, on a priority basis, projects focusing on any of the topics"
+          },
+          {
+            "basis": "reading",
+            "text": "Projects that simply train or improve open models, without a safety or public-interest framing, could rank lower for scarce compute.",
+            "cite": "5604(b)(3)(C)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "A small company building on open models qualifies only if it has already received federal funding. Others could compete against funded peers that get free or subsidized compute.",
+            "cite": "5604(a)(2)(B)(v)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "The bill puts no duties on people who build, host, download or use AI models outside the NAIRR. Its rules apply only to those who choose to use NAIRR resources.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The NAIRR must offer an open source software environment and an AI open data commons for community sharing of data, code and models.",
+        "cite": "5603(b)(1)(C); 5603(b)(2)(D)"
+      },
+      {
+        "basis": "text",
+        "text": "The NAIRR must build a catalog of open AI testbeds and help researchers reach testbeds to measure, benchmark and test their work.",
+        "cite": "5603(b)(4)"
+      },
+      {
+        "basis": "text",
+        "text": "The fee schedule must include a free tier of access.",
+        "cite": "5604(e)(2)"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
+        "cite": "5603; 5604"
+      }
+    ],
+    "limits": [
+      {
+        "text": "NSF and OSTP may make other categories of entity eligible.",
+        "cite": "5604(a)(2)(B)(vi)"
+      },
+      {
+        "text": "The resource list also includes an interface for 'structured access' to AI models. The text does not require the models offered through the NAIRR to be open.",
+        "cite": "5603(b)(1)(D)",
+        "basis": "reading"
+      },
+      {
+        "text": "Every listed resource depends on Congress providing the money.",
+        "cite": "5603(b)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

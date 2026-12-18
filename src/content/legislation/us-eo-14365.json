@@ -43,5 +43,87 @@
   "verifiedAt": "2026-12-11",
   "notes": "Executive action, not legislation. introducedDate is not applicable (signing date is in statusDetail). Implementation status of the task force, Commerce evaluation, FCC proceeding and FTC statement was not checked.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The order as published in the Federal Register (90 FR 58499, December 16, 2025).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The FCC must start a proceeding on whether to adopt a federal reporting and disclosure standard for AI models that preempts conflicting state laws.",
+            "cite": "6",
+            "quote": "a Federal reporting and disclosure standard for AI models that preempts conflicting State laws"
+          },
+          {
+            "basis": "reading",
+            "text": "The order does not say what that standard would require or whether open-weight releases would be covered. A single federal rule could put new reporting duties on every model publisher, open or closed, in every state at once.",
+            "cite": "6"
+          },
+          {
+            "basis": "text",
+            "text": "The legislative recommendation for a federal law must not propose preempting otherwise lawful state AI laws on child safety, AI compute and data center infrastructure (other than general permitting reform), state purchase and use of AI, and other topics still to be determined.",
+            "cite": "8(b)",
+            "quote": "other topics as shall be determined"
+          },
+          {
+            "basis": "reading",
+            "text": "State laws in those areas, such as child safety rules aimed at AI models or limits on the AI a state will buy, could keep applying to open-model developers. The open-ended last item leaves the list unsettled.",
+            "cite": "8(b)"
+          },
+          {
+            "basis": "reading",
+            "text": "Lawsuits and funding pressure take time and may fail. Until a court rules or Congress acts, state laws stay in force, so developers may still need to follow them.",
+            "cite": "3; 5"
+          }
+        ]
+      },
+      {
+        "who": "users",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The order names Colorado's algorithmic discrimination law as an example of a problem law. Challenges like this could remove state protections that people who use AI tools rely on, including tools built on open models.",
+            "cite": "1; 3; 4"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "States with AI laws the order calls onerous are to be cut off from remaining federal broadband (BEAD) non-deployment funds, and agencies may tie other grants to the same test. Residents of those states could see less federal money for broadband and related programs, with the gap left unfilled or paid from state budgets."
+      }
+    ],
+    "notTouched": "An executive order directs federal agencies. This one puts no duties on people who build, host, download or use AI models, and says it creates no rights anyone can enforce in court (9(c)).",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "Commerce must list state AI laws that require models to alter truthful outputs, or that may compel AI developers or deployers to disclose or report information in a way that would violate the Constitution. The Attorney General's task force is to challenge laws that conflict with the order's policy.",
+        "cite": "3; 4"
+      },
+      {
+        "basis": "reading",
+        "text": "The order does not mention open models, but many state frontier-model laws put disclosure and reporting duties on developers who publish weights. Challenges to those laws could remove those duties for open-model developers.",
+        "cite": "3; 4"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the order restricts downloading, fine-tuning, sharing or deploying open models.",
+        "cite": "2 to 8"
+      }
+    ],
+    "limits": [
+      {
+        "text": "Commerce's review may also list state laws that promote AI innovation.",
+        "cite": "4"
+      },
+      {
+        "text": "The order cannot itself strike down a state law. Only Congress or a court can, and the order must be carried out consistent with applicable law.",
+        "cite": "9(b)",
+        "basis": "reading"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

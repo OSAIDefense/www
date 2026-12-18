@@ -59,5 +59,104 @@
   "verifiedAt": "2026-12-11",
   "notes": "Subcommittee names are from action text; the parent committees of those subcommittee referrals are not stated in the action text.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The pause does not reach any state rule whose violation carries a criminal penalty. Generally applicable state criminal laws are not preempted either.",
+            "cite": "6(a)(2)(B); 6(b)",
+            "quote": "carries a criminal penalty"
+          },
+          {
+            "basis": "reading",
+            "text": "A state could attach criminal penalties to an AI rule to keep it in force during the pause. Open-model developers could then face state criminal exposure, which is more serious than a civil fine.",
+            "cite": "6(a)(2)(B)"
+          },
+          {
+            "basis": "text",
+            "text": "The pause bars states from enforcing AI rules for 5 years. The federal action plan must recommend whether to change its scope or length, including extending it.",
+            "cite": "6(a)(1); 5(e)(2)",
+            "quote": "extension of the five-year moratorium"
+          },
+          {
+            "basis": "reading",
+            "text": "The bill stops enforcement, not passage. States could keep passing AI laws during the pause. If it is not extended, developers could face many state rules taking effect at once when it ends.",
+            "cite": "6(a)(1)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "States and localities keep the power to set performance, security and other requirements for their own purchase and use of AI, as long as these do not work as de facto rules for private parties.",
+            "cite": "6(c)",
+            "quote": "provided such requirements do not operate as de facto regulations of private parties"
+          },
+          {
+            "basis": "reading",
+            "text": "A state could use its buying rules to favor closed models, or to bar models from certain sources or with open weights. A business selling AI built on open models to state or local governments could lose that work.",
+            "cite": "6(c)"
+          }
+        ]
+      },
+      {
+        "who": "users",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A state rule survives the pause only if its main purpose is to remove barriers to AI and it puts no design, documentation, civil liability or similar requirement on AI, unless federal law imposes it or a general law treats AI the same as comparable non-AI systems.",
+            "cite": "6(a)(2)(A)",
+            "quote": "is imposed in the same manner on models and systems"
+          },
+          {
+            "basis": "reading",
+            "text": "For 5 years, people who use AI tools, including tools built on open models, could lose state protections written only for AI, such as notices or the right to appeal an automated decision, unless those rules carry criminal penalties.",
+            "cite": "6(a)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "The bill puts no duties on people who build, host, download or use AI models. Its main effect is to pause state AI rules, many of which put duties on open-model developers today.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "For 5 years, states and localities may not enforce laws or regulations that limit, restrict or otherwise regulate AI models, AI systems or automated decision systems in interstate commerce.",
+        "cite": "6(a)(1)"
+      },
+      {
+        "basis": "reading",
+        "text": "The pause covers state rules on AI models in general, so it would stop state frontier-model and open-weight rules from being enforced against people who build, share, fine-tune or run open models.",
+        "cite": "6(a)(1)"
+      },
+      {
+        "basis": "text",
+        "text": "The bill does not give federal agencies any new power to impose design, performance, data-handling, documentation or civil liability requirements on AI models.",
+        "cite": "7(1)"
+      },
+      {
+        "basis": "text",
+        "text": "The federal action plan must include steps to expand access to foundation models, computing resources, datasets and technical help, and to reduce compliance burdens on small businesses.",
+        "cite": "5(c)(5)"
+      }
+    ],
+    "limits": [
+      {
+        "text": "Whether a state law that protects open-source AI or the right to run models survives the pause depends on whether its main purpose is to remove barriers and whether it imposes any requirement on AI. The text does not settle this.",
+        "cite": "6(a)(2)(A)",
+        "basis": "reading"
+      },
+      {
+        "text": "State fees or bonds survive only if they are reasonable, cost-based and treat AI the same as comparable non-AI systems.",
+        "cite": "6(a)(2)(A)(iii)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

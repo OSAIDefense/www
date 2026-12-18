@@ -80,6 +80,9 @@ function effectsText(e: Effects) {
     ),
     e.costs?.length ? `Costs for everyday people:\n${e.costs.map((c) => `- [Prediction] ${c.text}`).join('\n')}` : '',
     e.notTouched ? `[Our reading] ${e.notTouched}` : '',
+    e.protects?.length
+      ? `Where it protects open models:\n${e.protects.map((l) => `- [${l.basis === 'reading' ? 'Our reading' : 'From the text'}] ${l.text}${cite(l.cite)}`).join('\n')}`
+      : '',
     e.limits?.length ? `What limits these effects:\n${e.limits.map((l) => `- ${l.basis === 'reading' ? '[Our reading] ' : ''}${l.text}${cite(l.cite)}`).join('\n')}` : '',
     `Checked against the text on ${formatDate(e.verifiedAt)}.`,
   ]

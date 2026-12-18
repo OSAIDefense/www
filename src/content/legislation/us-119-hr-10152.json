@@ -30,7 +30,7 @@
     "open-source",
     "competition"
   ],
-  "factualSummary": "Directs the Secretary of Commerce to support the adoption and use of 'qualified open models' (open models made available by U.S. persons and not by a 'covered nation' under 10 U.S.C. 4872(f), which the CRS summary identifies as China, Iran, North Korea and Russia, or entities they control), including by naming a single point of contact, addressing barriers and entering agreements with companies, agencies, states and foreign partners. It also requires Commerce to assess and publish risks of open models from covered nations, with an annual public report for 10 years.",
+  "factualSummary": "Directs the Secretary of Commerce to support the adoption and use of 'qualified open models' (open models developed and made available by a U.S. person, meaning one domiciled, headquartered and organized in the United States, and not by a 'covered nation' under 10 U.S.C. 4872(f), which the CRS summary identifies as China, Iran, North Korea and Russia, or entities they control), including by naming a single point of contact, addressing barriers and entering agreements with companies, agencies, states and foreign partners. It also requires Commerce to assess and publish risks of open models from covered nations, with an annual public report for 10 years.",
   "openAIRelevance": "Directly about open-weight distribution: an 'open artificial intelligence model' is one whose weights are publicly released for download or distribution, or that is distributed under an open license permitting use, modification and redistribution of source code and weights. A rule of construction states the Act does not authorize the Secretary to ban, restrict or otherwise make unavailable an open model.",
   "sources": [
     {
@@ -49,5 +49,99 @@
   "verifiedAt": "2026-12-11",
   "notes": "Text reviewed is the introduced version; the committee-reported version, if any, was not reviewed. BILLSTATUS last updated 2026-12-01.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo). The list of covered nations is in 10 U.S.C. 4872(f), which was not checked here.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Commerce's support covers only 'qualified open models'. A qualified open model must be developed and made available by a U.S. person, and not by a covered nation or an entity or individual under a covered nation's control.",
+            "cite": "2; 5(8)",
+            "quote": "developed and made available by a U.S. person"
+          },
+          {
+            "basis": "text",
+            "text": "A 'U.S. person' must meet all three tests: domiciled in the United States, headquartered in the United States, and organized under U.S. law.",
+            "cite": "5(11)",
+            "quote": "is headquartered in the United States"
+          },
+          {
+            "basis": "reading",
+            "text": "'Headquartered' and 'organized under the laws' fit companies better than people. An individual developer or an informal volunteer project may not count as a U.S. person, so its models may not get the support this bill offers. The text also does not say whether a U.S. fine-tune of a model first released abroad is a qualified open model.",
+            "cite": "5(8); 5(11)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Commerce must identify, assess and make publicly known the risks of open models from covered nations. That includes risks to the security and supply chain of any organization that uses them. Commerce must publish a report within 18 months and every year after.",
+            "cite": "3(a)(3); 3(b)",
+            "quote": "any risk that may result to the supply chain of such organization"
+          },
+          {
+            "basis": "reading",
+            "text": "After these reports, a business that builds on an open model from a covered nation could face questions from customers, insurers or government buyers, or feel pressure to switch models. The bill itself puts no duty on that business.",
+            "cite": "3(a); 3(b)"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Commerce must identify methods to monitor the adoption and use of qualified open models and foreign adversary models.",
+            "cite": "2(6)",
+            "quote": "to monitor the adoption and use of qualified open models and foreign adversary models"
+          },
+          {
+            "basis": "reading",
+            "text": "The text does not say what that monitoring involves or set privacy limits on it. Depending on the method chosen, it could involve data about who downloads or runs these models.",
+            "cite": "2(6)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "The bill's duties fall on the Secretary of Commerce. It puts no duties on people who build, host, download or use open models.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The bill says it does not authorize Commerce to ban, restrict or otherwise make unavailable any open model, including models from covered nations.",
+        "cite": "4"
+      },
+      {
+        "basis": "text",
+        "text": "Commerce must support the adoption and use of American open models: name a single point of contact, find and address barriers, and make agreements with startups, agencies, states and foreign partners.",
+        "cite": "2(1) to (5)"
+      },
+      {
+        "basis": "text",
+        "text": "The bill defines an open model broadly: one whose weights are publicly released for download, or that is shared under an open license allowing use, changes and redistribution of its code and weights.",
+        "cite": "5(6)"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying any open model.",
+        "cite": "4"
+      }
+    ],
+    "limits": [
+      {
+        "text": "The yearly public report on foreign adversary models ends 10 years after the bill becomes law.",
+        "cite": "3(d)"
+      },
+      {
+        "text": "Section 4 limits only what this bill authorizes. Other laws could still restrict open models.",
+        "cite": "4",
+        "basis": "reading"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }
