@@ -9,7 +9,7 @@ import { STATES, formatDate } from '../../../lib/legislation';
 import { getTrackerItems, latestVerified } from '../../../lib/tracker-data';
 import { stateCounts, mapStateNames } from '../../../lib/state-counts';
 import { loadStateFeed, feedDate } from '../../../lib/state-feed';
-import { STAGE } from '../../../lib/feed-bills.mjs';
+import { STAGE, billKey } from '../../../lib/feed-bills.mjs';
 
 export function getStaticPaths() {
   return Object.keys(TILE).map((st) => ({ params: { st: st.toLowerCase() } }));
@@ -30,7 +30,9 @@ const mine = feed ? (feed.states[st] ?? { bills: 0, aiLaws: 0, laws: [], recent:
 const reviewedLede = items.length
   ? `${items.length} item${items.length === 1 ? '' : 's'} reviewed by us: ${laws} enacted, ${active} active.`
   : `We have not reviewed any ${name} legislation by hand yet.`;
-const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills} AI-related bill${mine.bills === 1 ? '' : 's'} here.` : '';
+const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills} bill${mine.bills === 1 ? '' : 's'} here that mention AI.` : '';
+// Feed rows for bills we have reviewed link to our page instead of sitting under "not reviewed by us".
+const reviewedBy = new Map(items.map((i) => [billKey(i.number), `/policy-tracker/${i.id}/`]));
 ---
 
 <Base title={`${name} AI Legislation`} description={`AI legislation in ${name} affecting open-weight models, open-source software and AI competition.`}>
@@ -83,7 +85,8 @@ const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills}
         {
           mine && (
             <section class="st-feed" aria-labelledby="feed-h">
-              <h2 id="feed-h">From the legislative feed (not reviewed by us)</h2>
+              <h2 id="feed-h">From the legislative feed</h2>
+              <p class="small muted">Not reviewed by us, except bills marked Reviewed by us.</p>
               {mine.bills > 0 ? (
                 <>
                   <p class="small muted">
@@ -98,12 +101,22 @@ const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills}
                         {mine.laws.map((b) => (
                           <li>
                             <span class="st-feed__num">{b.url ? <a href={b.url} rel="noopener" target="_blank">{b.number}</a> : b.number}</span>
-                            <span class="st-feed__title">{b.title}</span>
+                            <span class="st-feed__title">
+                              {b.title}
+                              {reviewedBy.has(billKey(b.number)) && (
+                                <>
+                                  {' '}
+                                  <a class="st-feed__ours" href={reviewedBy.get(billKey(b.number))}>Reviewed by us</a>
+                                </>
+                              )}
+                            </span>
                             {b.date && <span class="st-feed__meta">{feedDate(b.date)}</span>}
                           </li>
                         ))}
                       </ul>
-                      {mine.aiLaws > mine.laws.length && <p class="small muted">And {mine.aiLaws - mine.laws.length} more in the full list.</p>}
+                      {mine.aiLaws > mine.laws.length && (
+                        <p class="small muted">The {mine.laws.length} most recent are shown; {mine.aiLaws - mine.laws.length} more are in the full list below.</p>
+                      )}
                     </>
                   )}
                   <h3>Latest activity</h3>
@@ -111,7 +124,15 @@ const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills}
                     {mine.recent.map((b) => (
                       <li>
                         <span class="st-feed__num">{b.url ? <a href={b.url} rel="noopener" target="_blank">{b.number}</a> : b.number}</span>
-                        <span class="st-feed__title">{b.title}</span>
+                        <span class="st-feed__title">
+                          {b.title}
+                          {reviewedBy.has(billKey(b.number)) && (
+                            <>
+                              {' '}
+                              <a class="st-feed__ours" href={reviewedBy.get(billKey(b.number))}>Reviewed by us</a>
+                            </>
+                          )}
+                        </span>
                         <span class="st-feed__meta">
                           {STAGE[b.stage]?.label ?? b.stage}
                           {b.date && `, ${feedDate(b.date)}`}
@@ -186,6 +207,10 @@ const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills}
   }
   .st-feed__title {
     overflow-wrap: anywhere;
+  }
+  .st-feed__ours {
+    font: 600 0.8rem/1 var(--font-sans);
+    white-space: nowrap;
   }
   .st-feed__meta {
     grid-column: 2;

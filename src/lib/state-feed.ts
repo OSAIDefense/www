@@ -13,8 +13,16 @@ let cached: Promise<StateFeedSummary | null> | undefined;
 
 export function loadStateFeed(): Promise<StateFeedSummary | null> {
   cached ??= readFile(join(process.cwd(), 'public', 'data', 'feed', 'states.json'), 'utf8')
-    .then((text) => summarizeStateFeed(JSON.parse(text)))
-    .catch(() => null);
+    .then((text) => {
+      const feed = JSON.parse(text);
+      const summary = summarizeStateFeed(feed);
+      if (!summary) console.warn(`State feed not used (pending, incomplete or older than 7 days; generated ${feed?.generatedAt ?? 'unknown'}). The map shows reviewed states only.`);
+      return summary;
+    })
+    .catch((e) => {
+      console.warn(`State feed not available (${e instanceof Error ? e.message : e}). The map shows reviewed states only.`);
+      return null;
+    });
   return cached;
 }
 

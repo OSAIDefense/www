@@ -6,10 +6,12 @@ export interface StageInfo {
 export declare const STAGE: Record<string, StageInfo>;
 export declare function isBill(i: { kind: string; number?: string | null }): boolean;
 export declare const AI_TITLE: RegExp;
+export declare function billKey(number: string | null | undefined): string;
 
 export interface FeedRow {
   number: string;
   title: string;
+  ai: boolean;
   stage: string;
   date: string | null;
   url: string | null;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeStateFeed, isBill, AI_TITLE } from '../../src/lib/feed-bills.mjs';
+import { summarizeStateFeed, isBill, AI_TITLE, billKey } from '../../src/lib/feed-bills.mjs';
 
 const NOW = Date.parse('2026-12-18T12:00:00Z');
 const item = (o) => ({ id: o.number, kind: 'bill', chamber: 'House', session: '2026', sponsor: null, introduced: null, source: 'https://openstates.org/x', url: 'https://leg.example.gov/b', latest: { date: '2026-03-01', text: 'x' }, stage: 'in-committee', title: 'A bill', ...o });
@@ -19,6 +19,10 @@ test('bills only: resolutions and Montana drafts are left out', () => {
   assert.equal(isBill({ kind: 'bill', number: 'HB 12' }), true);
   assert.equal(isBill({ kind: 'resolution', number: 'HCR 53' }), false);
   assert.equal(isBill({ kind: 'bill', number: 'LC 4372' }), false);
+  assert.equal(isBill({ kind: 'bill', number: 'HD 5719' }), false);
+  assert.equal(billKey('SB26-189'), billKey('SB 189'));
+  assert.equal(billKey('H.B. 149'), 'HB149');
+  assert.equal(billKey('S6953B'), billKey('S 6953'));
   const s = summarizeStateFeed(
     feed([item({ j: 'MT', number: 'HB 1' }), item({ j: 'MT', number: 'LC 4372' }), item({ j: 'MT', number: 'HJ 2', kind: 'resolution' })]),
     NOW,
@@ -40,6 +44,11 @@ test('AI laws count only enacted bills whose title is about AI', () => {
   assert.deepEqual(s.states.OH.laws.map((l) => l.number), ['HB 1']);
   assert.ok(AI_TITLE.test('Relates to requiring advertisements to disclose the use of a synthetic performer'));
   assert.ok(!AI_TITLE.test('RELATING TO HEALTH.'));
+  // Pinned from the live feed: intimate-image laws that don't mention AI stay out; AI-generated imagery counts.
+  assert.ok(!AI_TITLE.test('Uniform Civil Remedies for Unauthorized Disclosure of Intimate Images Act'));
+  assert.ok(AI_TITLE.test('computer-generated pictorial representations; unlawful disclosure'));
+  assert.ok(!AI_TITLE.test('Synthetic drugs; scheduling'));
+  assert.ok(!AI_TITLE.test('Algorithmic rent pricing'));
 });
 
 test('recent bills: newest action first, at most 8; bad items and links are skipped', () => {

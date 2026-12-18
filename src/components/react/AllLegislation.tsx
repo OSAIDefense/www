@@ -132,7 +132,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
           <dd>{stats.moving}</dd>
         </div>
         <div>
-          <dt>Enacted</dt>
+          <dt>Became law</dt>
           <dd>{stats.enacted}</dd>
         </div>
       </dl>
@@ -180,9 +180,9 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
           <option value="all">Any status</option>
           <option value="active">Still active</option>
           <option value="moving">Moving (past committee)</option>
-          <option value="enacted">Enacted</option>
+          <option value="enacted">Became law</option>
           <option value="vetoed">Vetoed</option>
-          <option value="failed">Failed</option>
+          <option value="failed">Did not pass</option>
         </select>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type">
           <option value="bill">Bills</option>

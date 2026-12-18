@@ -34,11 +34,11 @@ export default function StateMap({ counts, feed = null, names, current }: Props)
     if (!feed) return `${names[st]}: ${rev ? `${plural(rev, 'tracked item')}` : 'no tracked items yet'}`;
     const f = feed[st];
     if (!f || f.bills === 0) return `${names[st]}: no bills in the feed${reviewed}`;
-    return `${names[st]}: ${plural(f.bills, 'bill')} in the feed, ${f.aiLaws ? `${plural(f.aiLaws, 'AI law')} passed` : 'no AI law passed yet'}${reviewed}`;
+    return `${names[st]}: ${plural(f.bills, 'bill')} in the feed, ${f.aiLaws ? `${plural(f.aiLaws, 'AI law')} passed` : 'no enacted bill with AI in its title'}${reviewed}`;
   };
 
   const option = (st: string) => {
-    const rev = counts[st]?.total ? ', reviewed' : '';
+    const rev = counts[st]?.total ? ', reviewed by us' : '';
     if (!feed) return `${names[st]}${counts[st] ? ` (${counts[st].total} tracked)` : ''}`;
     const f = feed[st];
     if (!f || f.bills === 0) return `${names[st]}${rev}`;
@@ -54,7 +54,7 @@ export default function StateMap({ counts, feed = null, names, current }: Props)
             <li key={st} style={{ gridColumn: x + 1, gridRow: y + 1 }}>
               <a
                 href={`/policy-tracker/state/${st.toLowerCase()}/`}
-                className={`smap__tile smap__tile--${level(st)} ${counts[st] ? 'is-reviewed' : ''} ${current === st ? 'is-current' : ''}`}
+                className={`smap__tile smap__tile--${level(st)} ${feed && counts[st] ? 'is-reviewed' : ''} ${current === st ? 'is-current' : ''}`}
                 aria-label={label(st)}
                 aria-current={current === st ? 'page' : undefined}
               >
@@ -75,7 +75,7 @@ export default function StateMap({ counts, feed = null, names, current }: Props)
             <span className="sw sw--law" /> An AI law passed (its title mentions AI, deepfakes or similar)
           </li>
           <li>
-            <span className="sw sw--active" /> AI bills filed, no AI law passed yet
+            <span className="sw sw--active" /> Bills filed, none with AI in its title became law
           </li>
           <li>
             <span className="sw sw--none" /> No bills in the feed
