@@ -23,9 +23,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: No em dashes in articles, campaigns and pages
+      - name: No em dashes anywhere in the site source
         run: |
-          if grep -rnP '\x{2014}' src/content/research src/content/campaigns src/content/pages; then
+          if grep -rnP '\x{2014}' src; then
             echo "::error::Replace the em dashes listed above with a comma, colon or period."
             exit 1
           fi

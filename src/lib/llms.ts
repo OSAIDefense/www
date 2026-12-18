@@ -12,6 +12,7 @@ import { POSITION_LABEL, STATUS_LABEL, isPublishable, jurisdictionLabel, formatD
 import { pillars, principles, explainers } from './site-content';
 import { glossary } from '../data/resources';
 import { CLAIM_LABEL } from '../data/claim-labels';
+import { EFFECT_GROUP_LABEL } from './bill-status.mjs';
 
 /** Drop a trailing period so sentences can be joined without doubling it. */
 const bare = (t: string) => t.trim().replace(/\.+$/, '');
@@ -60,7 +61,30 @@ export async function loadContent() {
     .filter((r) => isPublishable(r.data.review))
     .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
   const pages = (await getCollection('pages', (p) => !p.data.draft)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en'));
-  return { legislation, reviewed, campaigns, research, pages };
+  const withEffects = legislation.filter((l) => l.data.openModelEffects);
+  return { legislation, reviewed, withEffects, campaigns, research, pages };
+}
+
+type Effects = NonNullable<Leg['data']['openModelEffects']>;
+
+/** Where a bill could hurt open models, as plain text with the same labels the page uses. */
+function effectsText(e: Effects) {
+  const cite = (c?: string | null) => (c ? ` (${c})` : '');
+  return [
+    `Based on: ${e.basedOn}`,
+    ...e.groups.map(
+      (g) =>
+        `${EFFECT_GROUP_LABEL[g.who]}:\n${g.points
+          .map((p) => `- [${p.basis === 'text' ? 'From the text' : 'Our reading'}] ${p.text}${cite(p.cite)}`)
+          .join('\n')}`,
+    ),
+    e.costs?.length ? `Costs for everyday people:\n${e.costs.map((c) => `- [Prediction] ${c.text}`).join('\n')}` : '',
+    e.notTouched ? `[Our reading] ${e.notTouched}` : '',
+    e.limits?.length ? `What limits these effects:\n${e.limits.map((l) => `- ${l.basis === 'reading' ? '[Our reading] ' : ''}${l.text}${cite(l.cite)}`).join('\n')}` : '',
+    `Checked against the text on ${formatDate(e.verifiedAt)}.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 type Content = Awaited<ReturnType<typeof loadContent>>;
@@ -139,7 +163,7 @@ export async function llmsTxt() {
 }
 
 export async function llmsFullTxt() {
-  const { reviewed, campaigns, research, pages } = await loadContent();
+  const { reviewed, withEffects, campaigns, research, pages } = await loadContent();
   const s: string[] = [
     `# ${site.name}: full text`,
     `> ${site.description}`,
@@ -189,6 +213,10 @@ export async function llmsFullTxt() {
         .filter(Boolean)
         .join('\n\n');
     }),
+
+    '## Where bills could hurt open models',
+    'Our analysis of how each bill or law could affect open-source and open-weight AI. This is not a formal position: positions appear only in the bill reviews above. [From the text] points cite the section they come from; [Our reading] is our interpretation; [Prediction] is our forecast.',
+    ...withEffects.map((l) => [`### ${billName(l)}`, `Page: ${u(`/policy-tracker/${l.id}/`)}`, effectsText(l.data.openModelEffects!)].join('\n\n')),
 
     '## Campaigns',
     ...campaigns.map((c) => {

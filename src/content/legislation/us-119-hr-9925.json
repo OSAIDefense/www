@@ -40,7 +40,7 @@
     "state-regulation"
   ],
   "factualSummary": "Establishes federal oversight of frontier AI under the Commerce Department, with an Under Secretary of Commerce for AI Security. Frontier models are foundation models trained with more than 10²⁶ operations; 'large' frontier developers (over $50 million revenue and at least $1 billion AI development spending over 36 months) and 'very large' developers ($5 billion / $10 billion) face tiered duties such as frontier AI frameworks, publication requirements, incident reporting and verification by licensed independent verification organizations (IVOs). Section 9 preempts state laws imposing new substantive obligations on AI developers in covered areas: frontier risk transparency, third-party auditing and verification, and incident reporting.",
-  "openAIRelevance": "Coverage turns on training compute and developer size, not on release method. 'Substantial modification' expressly includes 'releasing a model weight of' a frontier model, which triggers a new catastrophic-risk assessment, and framework duties include cybersecurity for 'nonpublic model weights'. The preemption section covers state requirements tied to the 'release of an AI model', including requirements to provide access to model weights.",
+  "openAIRelevance": "Coverage turns on training compute and developer size, not on release method. 'Substantial modification' expressly includes 'releasing a model weight of' a frontier model when that change necessitates a new catastrophic-risk assessment, and framework duties include cybersecurity for 'nonpublic model weights'. The preemption section covers state requirements tied to the 'release of an AI model', including requirements to provide access to model weights.",
   "sources": [
     {
       "label": "Congress.gov bill page",
@@ -58,5 +58,118 @@
   "verifiedAt": "2026-12-11",
   "notes": "Long short title: 'Frontier Risk Oversight, National Transparency, Independent Evaluation, and Reporting Act'. Per press coverage (not used as a source) it is one piece of the Obernolte-Trahan 'Great American AI Act' discussion draft, which I could not find as an introduced bill. I did not find a sunset in section 9 of the introduced text. Cosponsor count as of BILLSTATUS update 2026-10-02.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A 'substantial modification' includes releasing a model weight of a frontier model, when that change calls for a new catastrophic-risk assessment. Commerce sets the criteria by regulation.",
+            "cite": "2(20); 3(d)",
+            "quote": "releasing a model weight of"
+          },
+          {
+            "basis": "text",
+            "text": "Every frontier developer (more than 10²⁶ operations of training compute) must publish a report before or when it deploys a new or substantially modified frontier model. The report includes each catastrophic-risk assessment and its results. Violations can bring up to $1,000,000 per violation, with each day counted separately.",
+            "cite": "2(11), (12); 4(d)(1); 4(j)(1)",
+            "quote": "each day during which a violation continues constitutes a separate violation"
+          },
+          {
+            "basis": "reading",
+            "text": "So publishing the weights of a model that was first offered only through an app or API may require a new report and risk assessment, depending on the Commerce criteria.",
+            "cite": "2(20); 4(d)(1)"
+          },
+          {
+            "basis": "text",
+            "text": "Any unauthorized access to, change to, or copying out of a frontier model's weights is a critical safety incident, with no harm required. It must be reported within 72 hours.",
+            "cite": "2(7)(A); 4(h)(1)",
+            "quote": "exfiltration of, the model weights of a frontier model"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer (over $50 million in revenue and at least $1 billion in AI spending over 36 months) must publish a frontier AI framework, pay for a yearly outside audit, and file a disclosure statement with a fee. Operating without a current filing can cost $10,000 a day.",
+            "cite": "2(15); 4(a), (c), (k)"
+          },
+          {
+            "basis": "text",
+            "text": "A very large frontier developer (over $5 billion in revenue and at least $10 billion in AI spending over 36 months) must hire a licensed outside reviewer to assess risks, including risks arising from releasing its models for use by others. The reviewer must refer an imminent risk to Commerce for an emergency order within 72 hours. It is immune from suits over catastrophic harm from models it assessed, except for willful misconduct.",
+            "cite": "2(22); 5(b); 5(p)(1)(B); 5(q)",
+            "quote": "arising from the release of such frontier models for use by third parties"
+          },
+          {
+            "basis": "text",
+            "text": "Commerce can issue emergency orders suspending or restricting a frontier model's development, deployment or internal use. A provisional order can come before the formal finding, and without notice if the risk is judged too imminent. No court can review a provisional order before a final order, except on constitutional claims.",
+            "cite": "8(a)(1); 8(e)(1), (2); 8(k)(1), (7)"
+          },
+          {
+            "basis": "text",
+            "text": "Unless the order says otherwise, it also covers models made by changing the named model's weights, and later models trained in substantial part on its outputs or weights.",
+            "cite": "8(d)(3)",
+            "quote": "including by fine-tuning, reinforcement learning, quantization, pruning, or merging with another model"
+          },
+          {
+            "basis": "text",
+            "text": "Violating an order can bring civil penalties of up to $10,000,000 per violation, with each day counted separately. Willful violations can bring up to 10 years in prison.",
+            "cite": "8(m)(1), (3)",
+            "quote": "imprisoned not more than 10 years"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "An order binds the developer, its affiliates, and anyone who acts in concert or participation with them after actual notice. The text is silent on weights already published. People who fine-tune or share a named model could be argued to fall within that wording.",
+            "cite": "8(d)(2), (3)"
+          }
+        ]
+      },
+      {
+        "who": "platforms",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "A site that keeps hosting a model named in an order, after actual notice, could be argued to be acting 'in concert or participation' with the developer and so be bound by the order and its penalties.",
+            "cite": "8(d)(2); 8(m)(1)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Reports, audits, licensed reviewers, fees and legal risk cost developers money. Those costs may be built into the prices of AI products and services."
+      },
+      {
+        "text": "If developers decide open releases are too risky under these rules, fewer models could be released openly, leaving schools, small businesses and individuals with fewer free and low-cost choices."
+      }
+    ],
+    "limits": [
+      {
+        "text": "States could not adopt or enforce new duties on AI developers for frontier risk disclosure, outside audits (including state demands for access to model weights) or incident reporting. Some state powers are kept, such as general laws, rules on deployers and users, child safety, and state purchasing. The ban covers any entity that builds, trains or owns a model, not only frontier developers. 'New' is not defined, so whether existing California, New York or Illinois laws would be displaced is unclear.",
+        "cite": "9(a), (b), (c), (d)",
+        "basis": "reading"
+      },
+      {
+        "text": "Commerce can only raise the compute, revenue and spending thresholds, not lower them.",
+        "cite": "3(f)(1)"
+      },
+      {
+        "text": "A developer can ask for an expedited hearing within 10 days of a provisional order, and Commerce must show that adequate evidence supports the order. Provisional orders lapse within 45 days, and final orders after 90 days unless renewed.",
+        "cite": "8(e)(3); 8(f)(2), (3); 8(j)"
+      },
+      {
+        "text": "Section 8 is the only way a federal official may restrict a frontier model on the ground of imminent catastrophic risk.",
+        "cite": "8(l)"
+      },
+      {
+        "text": "Risk from model output that is publicly available in a similar form from another source is not a catastrophic risk, and making a model available to others mainly to develop or evaluate it is not deploying.",
+        "cite": "2(6)(B)(i); 2(8)(B)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

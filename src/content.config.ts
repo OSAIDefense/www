@@ -1,13 +1,16 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { openModelEffects } from './lib/bill-status.mjs';
 
 /* ------------------------------------------------------------------ *
  * Legislation and executive actions
  *
  * Every factual field must come from an official government record
  * listed in `sources`. Editorial fields (analysis, recommended action)
- * are gated by `review`: nothing marked draft is rendered publicly.
+ * are gated by `review` through isPublishable(): while site.prelaunch is
+ * true, drafts are shown too. `openModelEffects` (where a bill could hurt
+ * open models) is our analysis but not a position, so it has no review gate.
  * ------------------------------------------------------------------ */
 export const TOPICS = [
   'open-weights',
@@ -71,6 +74,11 @@ const legislation = defineCollection({
     topics: z.array(z.enum(TOPICS)).default([]),
     factualSummary: z.string(),
     openAIRelevance: z.string(),
+    /** A later law that amended, or repealed and reenacted, this one. */
+    supersededBy: z
+      .object({ id: reference('legislation'), relation: z.enum(['amended', 'repealed-and-reenacted']) })
+      .strict()
+      .nullish(),
     sources: z.array(source).min(1),
     verifiedAt: z.string(),
     notes: z.string().nullish(),
@@ -90,6 +98,7 @@ const legislation = defineCollection({
         review,
       })
       .nullish(),
+    openModelEffects: openModelEffects.nullish(),
   }),
 });
 

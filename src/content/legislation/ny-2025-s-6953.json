@@ -31,6 +31,10 @@
   ],
   "factualSummary": "Adds a RAISE Act article to the New York General Business Law governing developers of AI frontier models, with safety and transparency duties for large developers. It was substantially rewritten by chapter amendment S8828 before taking effect; see that record for the operative definitions and effective date.",
   "openAIRelevance": "Not determined from the text of S6953B as signed; see ny-2026-s-8828 for the amended definitions, which turn on compute and revenue rather than release method.",
+  "supersededBy": {
+    "id": "ny-2026-s-8828",
+    "relation": "amended"
+  },
   "sources": [
     {
       "label": "NY Senate bill page",

@@ -53,10 +53,135 @@
   ],
   "verifiedAt": "2026-12-12",
   "notes": "Text reviewed is the introduced version. BILLSTATUS last updated 2026-12-12.",
-  "analysis": null,
+  "analysis": {
+    "position": "oppose",
+    "summary": "We oppose H.R. 11301 as written.\n\nSecurity concerns about foreign AI models deserve a serious answer. This bill answers them by making people identify themselves before they download or upload certain open models. Sites that host a covered model would have to collect a name, country, affiliation and verified email and phone number before a download, and keep a record of who downloaded what. Individuals who upload a covered model would have to give a government ID.\n\nThe bill also reaches models built from a foreign-developed model by fine-tuning, distilling, merging or quantizing, whoever did the work. An American developer's own version could be covered if it meets the bill's size level, is designated by Commerce, or is declared for a covered use. AI agents from a covered source are covered with no size test at all. Small community hosts would carry the same duties as large platforms.\n\nRules should target harmful conduct, protect the right to publish, study and build on open models, and not make anonymous research or small hosts casualties of a rule aimed at foreign governments.",
+    "review": {
+      "status": "approved",
+      "reviewedAt": "2026-12-17"
+    }
+  },
   "recommendedAction": {
     "text": "Contact your representative about this bill. We have a phone script and an email you can use.",
     "campaign": "stop-the-trace-act",
-    "review": { "status": "draft" }
+    "review": {
+      "status": "approved",
+      "reviewedAt": "2026-12-17"
+    }
+  },
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo), read with 42 U.S.C. 18741(a) for the meaning of 'foreign entity of concern'.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A model 'derived from' a foundation model developed or provided by a foreign entity of concern can itself be covered. 'Derived from' includes fine-tuning, distilling, merging, quantizing or otherwise changing the weights. The definition does not depend on who does that work.",
+            "cite": "2(f)(5)(A)(ii); 2(f)(8)",
+            "quote": "fine-tuning, distilling, merging, quantizing, or otherwise modifying the weights"
+          },
+          {
+            "basis": "text",
+            "text": "AI agents and tools can be covered too. An AI agent developed or provided by a foreign entity of concern, or derived from such an entity's foundation model, is covered with no size, designation or declaration test; that test applies only to foundation models. A tool (software, a dataset or another component) is covered if it is designed or marketed to help a model or agent perform a covered use, or to remove a covered model's safety training.",
+            "cite": "2(f)(2), (5), (15)"
+          },
+          {
+            "basis": "text",
+            "text": "'Foreign entity of concern' comes from an existing law. It includes a foreign entity owned by, controlled by, or subject to the jurisdiction or direction of the government of a 'covered nation', as well as groups on federal terrorist and sanctions lists and certain others named in that law. The list of covered nations is in another law that was not checked here.",
+            "cite": "2(f)(11); 42 U.S.C. 18741(a)(5)",
+            "quote": "subject to the jurisdiction or direction of a government of a foreign country that is a covered nation"
+          },
+          {
+            "basis": "reading",
+            "text": "Commerce sets the parameter size that makes a model covered, must update it at least yearly, and may designate models at any time. A developer may not know in advance whether a fine-tune or a merge will need registration to share.",
+            "cite": "2(c)(1), (2)"
+          },
+          {
+            "basis": "text",
+            "text": "Before uploading a covered model, a person must give a government ID. An organization must give formation papers, its tax ID if it has one, and verified identities of its beneficial owners.",
+            "cite": "2(a)(2)",
+            "quote": "for an individual, a government ID"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Before downloading a covered model, a person must give a name, country, affiliation, verified email and phone number, and payment details if applicable. 'Download' includes a website, a command-line tool or an API.",
+            "cite": "2(a)(1); 2(f)(9)",
+            "quote": "name, country, affiliation, and verified email and phone"
+          },
+          {
+            "basis": "text",
+            "text": "The site keeps a record of each download, including date, time and IP address. Those records can be given to Commerce or law enforcement under a warrant, court order or subpoena.",
+            "cite": "2(f)(13); 2(b)(7)(A)",
+            "quote": "internet protocol address"
+          }
+        ]
+      },
+      {
+        "who": "users",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A user who knowingly gives false registration information can be fined up to $10,000 per violation.",
+            "cite": "2(d)(2)"
+          }
+        ]
+      },
+      {
+        "who": "platforms",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Any online service based in the United States, or serving users there, that hosts or distributes a covered model for download is covered. The text sets no size floor, so a small or volunteer-run host has the same duties as a large one. A violation can bring a fine of up to $50,000.",
+            "cite": "2(f)(6); 2(d)(1)",
+            "quote": "any online service that hosts or distributes a covered model"
+          },
+          {
+            "basis": "text",
+            "text": "To avoid liability for a model it missed or a user's false information, a host needs a written compliance program meeting Commerce rules and registration for each covered model. Within 10 business days of a user report, or of the model's own description showing it is covered, the host must require registration or remove the model. It must also rely in good faith on what users tell it.",
+            "cite": "2(d)(3)",
+            "quote": "not later than 10 business days after the platform receives a report from a user"
+          },
+          {
+            "basis": "reading",
+            "text": "Facing a 10-day clock and fines per violation, a host may gate or remove a model after a single report rather than check it carefully. That could lead to legitimate models being taken down.",
+            "cite": "2(d)(3)(C)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Identity checks, secure record keeping and compliance programs cost hosting sites money. Those costs may come back to users as fees, paywalls or fewer free hosts."
+      },
+      {
+        "text": "If hosts drop covered models rather than comply, people could lose free and low-cost access to those models and to fine-tunes built from them."
+      }
+    ],
+    "limits": [
+      {
+        "text": "A derived foundation model is covered only if it also meets the Commerce parameter level, is designated by Commerce, or its uploader declares it was trained, tuned or marketed for offensive cyber operations or chemical, biological, radiological or nuclear weapons.",
+        "cite": "2(f)(5)(B); 2(f)(7)"
+      },
+      {
+        "text": "As the definition is drafted, Commerce can designate only models that also meet the foreign-origin or derived-from test.",
+        "cite": "2(c)(2); 2(f)(5)(A)",
+        "basis": "reading"
+      },
+      {
+        "text": "The bill does not require registration for models that are not covered, and does not require review or approval of a model before upload. The bill does not authorize denying access to a user who complies.",
+        "cite": "2(e)"
+      },
+      {
+        "text": "Hosts may use registration data only to comply, may not sell it, and may not use it for ads, profiling or training AI models. They must delete it within 2 years after the user's account was last accessed.",
+        "cite": "2(b)(1) to (6)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
   }
 }

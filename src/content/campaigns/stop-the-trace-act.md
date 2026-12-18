@@ -59,5 +59,6 @@ emailBody: |-
 shareText: The TRACE Act would make people register before downloading certain open AI models. I asked my representative to oppose it as written. It takes two minutes.
 updated: 2026-12-12
 review:
-  status: draft
+  status: approved
+  reviewedAt: '2026-12-17'
 ---
