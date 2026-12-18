@@ -21,14 +21,6 @@ export interface StateDirectory {
   lower: Record<string, StateOfficial[]>;
 }
 
-export interface CensusAddressMatch {
-  matchedAddress: string;
-  state: string;
-  cd: string | null;
-  upper: string | null;
-  lower: string | null;
-}
-
 export type Chamber = 'upper' | 'lower';
 
 export function parseCsv(text: string): Record<string, string>[];
@@ -44,7 +36,6 @@ export function parseStateOfficialsCsv(
   officesById?: Map<string, StateOfficeRecord[]>,
 ): StateDirectory & { count: number };
 export function matchStateDistrict(stateDir: StateDirectory | undefined, chamber: Chamber, censusDistrictLabel: string): StateOfficial[];
-export function parseCensusGeographies(payload: unknown): CensusAddressMatch | null;
 export function formatStateRole(
   stateCode: string,
   stateName: string,

@@ -1,5 +1,5 @@
 import { exports, env } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const SITE = "https://osaidefense.org";
 let n = 0;
@@ -154,5 +154,209 @@ describe("forms service", () => {
 		const res = await exports.default.fetch("https://forms.osaidefense.org/submit/signup", { method: "OPTIONS", headers: { origin: SITE } });
 		expect(res.status).toBe(204);
 		expect(res.headers.get("access-control-allow-methods")).toContain("POST");
+	});
+
+	describe("address geocode relay", () => {
+		const geocode = (body: unknown, init: { origin?: string | null; ip?: string; method?: string } = {}) => {
+			const headers: Record<string, string> = { "content-type": "application/json", "cf-connecting-ip": init.ip ?? `203.0.113.${++n}` };
+			if (init.origin !== null) headers.origin = init.origin ?? SITE;
+			const method = init.method ?? "POST";
+			return exports.default.fetch("https://forms.osaidefense.org/geocode", {
+				method,
+				headers,
+				...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}),
+			});
+		};
+
+		const okCensusResponse = {
+			result: {
+				addressMatches: [
+					{
+						matchedAddress: "6500 NORTHWEST EXPY, OKLAHOMA CITY, OK, 73132",
+						geographies: {
+							States: [{ STATE: "40", STUSAB: "OK" }],
+							"119th Congressional Districts": [{ GEOID: "4005", STATE: "40", NAME: "Congressional District 5" }],
+							"2024 State Legislative Districts - Upper": [{ STATE: "40", NAME: "State Senate District 40" }],
+							"2024 State Legislative Districts - Lower": [{ STATE: "40", NAME: "State House District 100" }],
+						},
+					},
+				],
+			},
+		};
+
+		const jsonRes = (data: unknown, status = 200) => () =>
+			Promise.resolve(new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } }));
+
+		const urlOf = (arg: unknown) => (typeof arg === "string" ? arg : arg instanceof URL ? arg.href : arg instanceof Request ? arg.url : "");
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it("relays a street address and ZIP to Census and returns only matched districts", async () => {
+			const spy = vi.spyOn(globalThis, "fetch").mockImplementationOnce(jsonRes(okCensusResponse));
+			const res = await geocode({ street: "6500 NW Expressway", zip: "73132" });
+			expect(res.status).toBe(200);
+			expect(res.headers.get("access-control-allow-origin")).toBe(SITE);
+			expect(res.headers.get("cache-control")).toBe("no-store");
+			expect(await res.json()).toEqual({
+				match: {
+					matchedAddress: "6500 NORTHWEST EXPY, OKLAHOMA CITY, OK, 73132",
+					state: "OK",
+					cd: "OK05",
+					upper: "State Senate District 40",
+					lower: "State House District 100",
+				},
+			});
+			expect(spy).toHaveBeenCalledOnce();
+			const calledUrl = urlOf(spy.mock.calls[0][0]);
+			expect(calledUrl).toContain("https://geocoding.geo.census.gov/geocoder/geographies/address?");
+			expect(calledUrl).toContain("vintage=ACS2025_Current");
+			expect(calledUrl).toContain("format=json");
+			expect(await rows("SELECT id FROM submissions WHERE zip = '73132'")).toHaveLength(0);
+		});
+
+		it("falls back to onelineaddress when structured lookup returns no matches", async () => {
+			const spy = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementationOnce(jsonRes({ result: { addressMatches: [] } }))
+				.mockImplementationOnce(jsonRes(okCensusResponse));
+			const res = await geocode({ street: "6500 NW Expressway", zip: "73132" });
+			expect(res.status).toBe(200);
+			expect((await res.json()) as { match: { cd: string } }).toMatchObject({ match: { cd: "OK05" } });
+			expect(spy).toHaveBeenCalledTimes(2);
+			expect(urlOf(spy.mock.calls[1][0])).toContain("/onelineaddress?");
+		});
+
+		it("uses onelineaddress directly with comma inputs and appends ZIP unless already trailing", async () => {
+			const spy = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementationOnce(jsonRes(okCensusResponse))
+				.mockImplementationOnce(jsonRes(okCensusResponse))
+				.mockImplementationOnce(jsonRes(okCensusResponse))
+				.mockImplementationOnce(jsonRes(okCensusResponse))
+				.mockImplementationOnce(jsonRes(okCensusResponse));
+
+			expect((await geocode({ street: "6500 NW Expressway, Oklahoma City, OK", zip: "73132" })).status).toBe(200);
+			expect(new URL(urlOf(spy.mock.calls[0][0])).searchParams.get("address")).toBe("6500 NW Expressway, Oklahoma City, OK 73132");
+
+			expect((await geocode({ street: "10000 Santa Monica Blvd, Apt 101", zip: "90067" })).status).toBe(200);
+			expect(new URL(urlOf(spy.mock.calls[1][0])).searchParams.get("address")).toBe("10000 Santa Monica Blvd, Apt 101 90067");
+
+			expect((await geocode({ street: "6500 NW Expressway, Suite 10001", zip: "73132" })).status).toBe(200);
+			expect(new URL(urlOf(spy.mock.calls[2][0])).searchParams.get("address")).toBe("6500 NW Expressway, Suite 10001 73132");
+
+			expect((await geocode({ street: "123 Main St, Rm 10001", zip: "73132" })).status).toBe(200);
+			expect(new URL(urlOf(spy.mock.calls[3][0])).searchParams.get("address")).toBe("123 Main St, Rm 10001 73132");
+
+			expect((await geocode({ street: "6500 NW Expressway, Oklahoma City, OK 73132", zip: "73132" })).status).toBe(200);
+			expect(new URL(urlOf(spy.mock.calls[4][0])).searchParams.get("address")).toBe("6500 NW Expressway, Oklahoma City, OK 73132");
+		});
+
+		it("returns match: null when Census finds no address match", async () => {
+			vi.spyOn(globalThis, "fetch")
+				.mockImplementationOnce(jsonRes({ result: { addressMatches: [] } }))
+				.mockImplementationOnce(jsonRes({ result: { addressMatches: [] } }));
+			const res = await geocode({ street: "99999 Nowhere Ln", zip: "73132" });
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({ match: null });
+		});
+
+		it("normalizes DC/ZZ delegates, FIPS state fallback, and undefined chambers", async () => {
+			const edgeCensusResponse = {
+				result: {
+					addressMatches: [
+						{
+							matchedAddress: "901 G ST NW, WASHINGTON, DC, 20001",
+							geographies: {
+								States: [{ STATE: "11", STUSAB: "" }],
+								"119th Congressional Districts": [{ GEOID: "11ZZ", STATE: "11", NAME: "Congressional Districts not defined" }],
+								"2024 State Legislative Districts - Upper": [{ STATE: "11", NAME: "Ward 2" }],
+								"2024 State Legislative Districts - Lower": [{ STATE: "11", NAME: "State Legislative Districts not defined" }],
+							},
+						},
+					],
+				},
+			};
+			vi.spyOn(globalThis, "fetch").mockImplementationOnce(jsonRes(edgeCensusResponse));
+			const res = await geocode({ street: "901 G St NW", zip: "20001" });
+			expect(res.status).toBe(200);
+			expect(await res.json()).toEqual({
+				match: {
+					matchedAddress: "901 G ST NW, WASHINGTON, DC, 20001",
+					state: "DC",
+					cd: "DC00",
+					upper: "Ward 2",
+					lower: null,
+				},
+			});
+		});
+
+		it("accepts a trailing slash on /geocode/ and answers preflight checks", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementationOnce(jsonRes(okCensusResponse));
+			const preflight = await exports.default.fetch("https://forms.osaidefense.org/geocode", { method: "OPTIONS", headers: { origin: SITE } });
+			expect(preflight.status).toBe(204);
+			expect(preflight.headers.get("access-control-allow-origin")).toBe(SITE);
+			expect(preflight.headers.get("access-control-allow-methods")).toContain("POST");
+
+			const res = await exports.default.fetch("https://forms.osaidefense.org/geocode/", {
+				method: "POST",
+				headers: { "content-type": "application/json", origin: SITE, "cf-connecting-ip": `203.0.113.${++n}` },
+				body: JSON.stringify({ street: "6500 NW Expressway", zip: "73132" }),
+			});
+			expect(res.status).toBe(200);
+		});
+
+		it("returns 502 on upstream HTTP, JSON, payload, or network errors without logging PII", async () => {
+			vi.spyOn(globalThis, "fetch")
+				.mockImplementationOnce(() => Promise.resolve(new Response("upstream error", { status: 503 })))
+				.mockImplementationOnce(() => Promise.resolve(new Response("not json", { status: 200 })))
+				.mockImplementationOnce(jsonRes({ errors: ["Benchmark not found"] }))
+				.mockImplementationOnce(() =>
+					Promise.reject(new Error("fetch failed for https://geocoding.geo.census.gov/?street=6500+NW+Expressway&zip=73132")),
+				);
+			const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+			expect((await geocode({ street: "6500 NW Expressway", zip: "73132" })).status).toBe(502);
+			expect((await geocode({ street: "6500 NW Expressway", zip: "73132" })).status).toBe(502);
+			expect((await geocode({ street: "6500 NW Expressway", zip: "73132" })).status).toBe(502);
+			expect((await geocode({ street: "6500 NW Expressway", zip: "73132" })).status).toBe(502);
+
+			const logged = errSpy.mock.calls.flat().join(" ");
+			expect(logged).toContain("http_503");
+			expect(logged).toContain("invalid_json");
+			expect(logged).toContain("bad_payload");
+			expect(logged).toContain("network_error");
+			expect(logged).not.toContain("6500");
+			expect(logged).not.toContain("73132");
+			expect(logged).not.toContain("geocoding.geo.census.gov");
+		});
+
+		it("validates method, origin, JSON body, street and ZIP", async () => {
+			expect((await geocode({}, { method: "GET" })).status).toBe(405);
+			const missingOrigin = await geocode({ street: "6500 NW Expressway", zip: "73132" }, { origin: null });
+			expect(missingOrigin.status).toBe(403);
+			const badOrigin = await geocode({ street: "6500 NW Expressway", zip: "73132" }, { origin: "https://evil.example" });
+			expect(badOrigin.status).toBe(403);
+			expect(badOrigin.headers.get("access-control-allow-origin")).toBeNull();
+			expect((await geocode("{not json")).status).toBe(400);
+			expect((await geocode("null")).status).toBe(400);
+			expect((await geocode("[]")).status).toBe(400);
+			expect((await geocode({ street: "", zip: "73132" })).status).toBe(400);
+			expect((await geocode({ street: "x".repeat(201), zip: "73132" })).status).toBe(400);
+			expect((await geocode({ street: "6500 NW Expressway", zip: "7313" })).status).toBe(400);
+			expect((await geocode({ street: "x".repeat(1200), zip: "73132" })).status).toBe(413);
+		});
+
+		it("rate-limits geocode separately from form submissions at 20 per minute", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+				Promise.resolve(new Response(JSON.stringify(okCensusResponse), { status: 200 })),
+			);
+			const ip = "198.51.100.88";
+			const statuses: number[] = [];
+			for (let i = 0; i < 22; i++) statuses.push((await geocode({ street: "6500 NW Expressway", zip: "73132" }, { ip })).status);
+			expect(statuses.slice(0, 20).every((s) => s === 200)).toBe(true);
+			expect(statuses.slice(20)).toEqual([429, 429]);
+			expect((await submit("signup", { email: "after-geo@example.org", consent: "yes" }, { ip })).status).toBe(200);
+		});
 	});
 });

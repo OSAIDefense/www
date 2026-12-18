@@ -52,6 +52,8 @@ interface Props {
    * U.S. House and Senate; { state: 'CO' } shows that state's legislators.
    */
   scope?: 'federal' | { state: string };
+  /** Base URL of the forms Worker (hosts `POST /geocode`). When unset, street-address narrowing is hidden. */
+  formsEndpoint?: string;
 }
 
 const PARTY: Record<string, string> = { R: 'Republican', D: 'Democrat', I: 'Independent', ID: 'Independent' };
@@ -96,7 +98,7 @@ function buildStateContact(official: StateOfficial, campaign?: Props['campaign']
   return official.website;
 }
 
-export default function RepLookup({ stateNames, legislatures, campaign, scope }: Props) {
+export default function RepLookup({ stateNames, legislatures, campaign, scope, formsEndpoint }: Props) {
   const federalOnly = scope === 'federal';
   const onlyState = typeof scope === 'object' ? scope.state : undefined;
   const [zip, setZip] = useState('');
@@ -108,6 +110,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
   const [result, setResult] = useState<Result | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const reqSeq = useRef(0);
   const dirs = useRef<{ senate?: Record<string, Senator[]>; house?: Record<string, HouseSeat> }>({});
   const stateDirs = useRef<Record<string, StateDirectory | null>>({});
 
@@ -202,6 +205,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
   }
 
   async function lookup(z: string) {
+    const seq = ++reqSeq.current;
     setStatus('loading');
     setError('');
     setStreet('');
@@ -212,6 +216,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
         fetch(`/data/zip/${z.slice(0, 3)}.json`).then((r) => (r.ok ? r.json() : {})),
         loadDirs(),
       ]);
+      if (seq !== reqSeq.current) return;
 
       const entry: ZipEntry | undefined = (shard as Record<string, ZipEntry>)[z];
       if (!entry || (!entry.cd && !entry.u && !entry.l)) {
@@ -226,6 +231,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
       const upper = (entry.u ?? []).filter(([, s]) => s >= 0.01);
       const lower = (entry.l ?? []).filter(([, s]) => s >= 0.01);
       const res = await assembleResult(z, cds, upper, lower, d);
+      if (seq !== reqSeq.current) return;
       setResult(res);
       setStatus('done');
       track('rep_lookup', { states: res.states.join(',') });
@@ -234,6 +240,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
       history.replaceState(null, '', url);
       requestAnimationFrame(() => resultsRef.current?.focus());
     } catch {
+      if (seq !== reqSeq.current) return;
       setStatus('error');
       setError('The lookup data could not be loaded. Please try again, or use the official directories below.');
     }
@@ -241,29 +248,38 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
 
   async function narrowByAddress(e: FormEvent) {
     e.preventDefault();
-    if (!result) return;
+    if (!result || !formsEndpoint) return;
     const trimmed = street.trim();
     if (!trimmed) {
       setAddressStatus('error');
       setAddressError('Enter your street address (for example, 6500 NW Expressway).');
       return;
     }
+    const seq = ++reqSeq.current;
     setAddressStatus('loading');
     setAddressError('');
     try {
-      const [geo, d] = await Promise.all([geocodeStreetAddress(trimmed, result.zip), loadDirs()]);
-      if (!geo) {
+      const [geo, d] = await Promise.all([geocodeStreetAddress(trimmed, result.zip, formsEndpoint), loadDirs()]);
+      if (seq !== reqSeq.current) return;
+      if (geo.kind === 'error') {
+        setAddressStatus('error');
+        setAddressError(geo.message);
+        return;
+      }
+      if (geo.kind === 'not_found') {
         setAddressStatus('error');
         setAddressError(
           'We couldn’t pinpoint that street address in the Census directory. Try adding your city and state (for example, 1600 Farnam St, Omaha, NE).',
         );
         return;
       }
-      const matchedZip = geo.matchedAddress.match(/,\s*(\d{5})(?:-\d{4})?$/)?.[1] ?? result.zip;
-      const cds: [string, number][] = geo.cd ? [[geo.cd, 1]] : [];
-      const upper: [string, number, string][] = geo.upper ? [[geo.upper, 1, geo.state]] : [];
-      const lower: [string, number, string][] = geo.lower ? [[geo.lower, 1, geo.state]] : [];
-      const exactRes = await assembleResult(matchedZip, cds, upper, lower, d, geo.matchedAddress);
+      const { match } = geo;
+      const matchedZip = match.matchedAddress.match(/,\s*(\d{5})(?:-\d{4})?$/)?.[1] ?? result.zip;
+      const cds: [string, number][] = match.cd ? [[match.cd, 1]] : [];
+      const upper: [string, number, string][] = match.upper ? [[match.upper, 1, match.state]] : [];
+      const lower: [string, number, string][] = match.lower ? [[match.lower, 1, match.state]] : [];
+      const exactRes = await assembleResult(matchedZip, cds, upper, lower, d, match.matchedAddress);
+      if (seq !== reqSeq.current) return;
       setResult(exactRes);
       setAddressStatus('idle');
       if (matchedZip !== result.zip) {
@@ -274,14 +290,18 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
       }
       track('rep_lookup', { states: exactRes.states.join(','), exact: '1' });
     } catch {
+      if (seq !== reqSeq.current) return;
       setAddressStatus('error');
-      setAddressError('The Census address lookup didn’t respond right now. Please try again, or use the official tools below.');
+      setAddressError('The lookup data could not be loaded. Please try again, or use the official tools below.');
     }
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!/^\d{5}$/.test(zip)) {
+      ++reqSeq.current;
+      setAddressStatus('idle');
+      setAddressError('');
       setStatus('error');
       setError('Enter a five-digit ZIP code.');
       return;
@@ -289,6 +309,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
     void lookup(zip);
   }
 
+  const canGeocode = Boolean(formsEndpoint);
   const stateGroups = result ? (onlyState ? result.stateGroups.filter((g) => g.state === onlyState) : result.stateGroups) : [];
   const splitHouse = Boolean(result && !result.matchedAddress && result.house.length > 1);
   const splitAny = Boolean(
@@ -365,33 +386,39 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
             <div className="notice notice--blue rl__split">
               <p>
                 <strong>Your ZIP code crosses district lines.</strong> We show every district that overlaps it, with the share of the ZIP’s land
-                area in each. Add your street address below to pinpoint your exact U.S. House and state legislative districts.
+                area in each.
+                {canGeocode && ' Add your street address below to pinpoint your exact U.S. House and state legislative districts.'}
               </p>
-              <form className="rl__narrow" onSubmit={narrowByAddress}>
-                <label htmlFor="rl-narrow-street" className="visually-hidden">
-                  Street address in {result.zip}
-                </label>
-                <input
-                  id="rl-narrow-street"
-                  className="rl__narrow-input"
-                  type="text"
-                  autoComplete="street-address"
-                  placeholder="e.g. 6500 NW Expressway"
-                  value={street}
-                  onChange={(e) => setStreet(e.target.value)}
-                  aria-describedby="rl-narrow-note"
-                />
-                <button className="btn btn--sm rl__narrow-btn" type="submit" disabled={addressStatus === 'loading'}>
-                  {addressStatus === 'loading' ? 'Checking address…' : 'Pinpoint my districts'}
-                </button>
-              </form>
-              <p id="rl-narrow-note" className="rl__narrow-note">
-                Optional: your street address is checked directly with the U.S. Census Bureau Geocoder and is not stored by us.
-              </p>
-              {addressStatus === 'error' && addressError && (
-                <p className="rl__narrow-err" role="alert">
-                  {addressError}
-                </p>
+              {canGeocode && (
+                <>
+                  <form className="rl__narrow" onSubmit={narrowByAddress}>
+                    <label htmlFor="rl-narrow-street" className="visually-hidden">
+                      Street address in {result.zip}
+                    </label>
+                    <input
+                      id="rl-narrow-street"
+                      className="rl__narrow-input"
+                      type="text"
+                      autoComplete="street-address"
+                      maxLength={200}
+                      placeholder="e.g. 6500 NW Expressway"
+                      value={street}
+                      onChange={(e) => setStreet(e.target.value)}
+                      aria-describedby="rl-narrow-note"
+                    />
+                    <button className="btn btn--sm rl__narrow-btn" type="submit" disabled={addressStatus === 'loading'}>
+                      {addressStatus === 'loading' ? 'Checking address…' : 'Pinpoint my districts'}
+                    </button>
+                  </form>
+                  <p id="rl-narrow-note" className="rl__narrow-note">
+                    Optional: your street address is relayed to the U.S. Census Bureau Geocoder and is never logged or stored by us.
+                  </p>
+                  {addressStatus === 'error' && addressError && (
+                    <p className="rl__narrow-err" role="alert">
+                      {addressError}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -466,7 +493,7 @@ export default function RepLookup({ stateNames, legislatures, campaign, scope }:
               {result.matchedAddress
                 ? 'State legislators write state AI laws. These are the lawmakers representing your matched street address.'
                 : stateGroups.some((g) => g.upperMatched.length > 0 || g.lowerMatched.length > 0)
-                  ? splitAny
+                  ? splitAny && canGeocode
                     ? 'State legislators write state AI laws. Add your street address above to pinpoint your exact districts.'
                     : 'State legislators write state AI laws. Contact your state lawmakers directly below.'
                   : 'State legislators write state AI laws. Here are your districts; look up who represents each one on your legislature’s official site.'}

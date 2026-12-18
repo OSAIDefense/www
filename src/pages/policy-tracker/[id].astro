@@ -294,7 +294,7 @@ const ld = {
                   ))}
                 </p>
               )}
-              <RepLookup client:visible stateNames={STATES} legislatures={legislatures} campaign={script} scope={contactScope} />
+              <RepLookup client:visible stateNames={STATES} legislatures={legislatures} campaign={script} scope={contactScope} formsEndpoint={site.formsEndpoint} />
               <h3 class="contact__h">Writing instead?</h3>
               <p class="muted">Many offices take messages through a contact form. Copy this into it, or into an email.</p>
               <EmailDraft client:visible subject={script.emailSubject} body={script.emailBody} id={`${entry.id}-email`} />

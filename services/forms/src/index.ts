@@ -1,4 +1,6 @@
 import { env } from "cloudflare:workers";
+import { handleGeocode } from "./geocode.ts";
+import { allowedOrigin, corsHeaders, json, readJsonObject, str } from "./http.ts";
 
 /**
  * OSAI Defense forms service.
@@ -13,6 +15,11 @@ import { env } from "cloudflare:workers";
  *
  * Adds someone who asked for updates when they created a forum account, after they've
  * confirmed their email there. Needs the shared FORUM_KEY.
+ *
+ * POST /geocode  (called by the website's split-ZIP representative lookup)
+ *
+ * Relays a street address + ZIP to the public U.S. Census Bureau Geocoder and returns
+ * only the matched address and district IDs. Nothing is logged or stored.
  */
 
 const KINDS = ["signup", "coalition", "story", "contact", "partner"] as const;
@@ -68,6 +75,7 @@ export default {
 		if (request.method === "GET" && url.pathname === "/") return json({ ok: true, service: "osaidefense-forms" }, 200, cors);
 
 		if (url.pathname === "/forum-signup") return forumSignup(request);
+		if (url.pathname === "/geocode" || url.pathname === "/geocode/") return handleGeocode(request, cors);
 
 		const match = url.pathname.match(/^\/submit\/([a-z]+)\/?$/);
 		if (!match) return json({ message: "Not found." }, 404, cors);
@@ -81,15 +89,15 @@ export default {
 		const { success } = await env.RATE_LIMITER.limit({ key: ip });
 		if (!success) return json({ message: "Too many submissions. Please wait a minute and try again." }, 429, cors);
 
-		const raw = await request.text();
-		if (raw.length > MAX_BODY) return json({ message: "That submission is too long." }, 413, cors);
-		let body: Record<string, unknown>;
-		try {
-			body = JSON.parse(raw);
-			if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
-		} catch {
-			return json({ message: "We could not read that submission." }, 400, cors);
+		const parsed = await readJsonObject(request, MAX_BODY);
+		if (!parsed.ok) {
+			return json(
+				{ message: parsed.status === 413 ? "That submission is too long." : "We could not read that submission." },
+				parsed.status,
+				cors,
+			);
 		}
+		const body = parsed.body;
 
 		// Honeypot: real people never fill this in. Pretend it worked so bots learn nothing.
 		if (str(body.website_url)) return json({ ok: true, message: THANKS[kind] }, 200, cors);
@@ -171,14 +179,15 @@ async function forumSignup(request: Request): Promise<Response> {
 	const key = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
 	if (!env.FORUM_KEY || !(await sameSecret(key, env.FORUM_KEY))) return json({ message: "Not authorized." }, 401, {});
 
-	const raw = await request.text();
-	if (raw.length > 2048) return json({ message: "That request is too long." }, 413, {});
-	let email = "";
-	try {
-		email = str((JSON.parse(raw) as { email?: unknown } | null)?.email).toLowerCase();
-	} catch {
-		return json({ message: "We could not read that request." }, 400, {});
+	const parsed = await readJsonObject(request, 2048);
+	if (!parsed.ok) {
+		return json(
+			{ message: parsed.status === 413 ? "That request is too long." : "We could not read that request." },
+			parsed.status,
+			{},
+		);
 	}
+	const email = str(parsed.body.email).toLowerCase();
 	if (email.length > 254 || !EMAIL.test(email)) return json({ message: "Please enter a valid email address." }, 400, {});
 
 	try {
@@ -249,30 +258,4 @@ async function verifyTurnstile(token: string, ip: string) {
 	} catch {
 		return false;
 	}
-}
-
-function allowedOrigin(origin: string) {
-	return (env.ALLOWED_ORIGINS as readonly string[]).includes(origin);
-}
-
-function corsHeaders(origin: string | null): Record<string, string> {
-	const h: Record<string, string> = {
-		"access-control-allow-methods": "POST, OPTIONS",
-		"access-control-allow-headers": "content-type",
-		"access-control-max-age": "86400",
-		vary: "origin",
-	};
-	if (origin && allowedOrigin(origin)) h["access-control-allow-origin"] = origin;
-	return h;
-}
-
-function json(data: unknown, status: number, headers: Record<string, string>) {
-	return new Response(JSON.stringify(data), {
-		status,
-		headers: { ...headers, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-	});
-}
-
-function str(v: unknown): string {
-	return typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
 }
