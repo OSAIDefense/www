@@ -63,8 +63,8 @@
         "points": [
           {
             "basis": "text",
-            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities can use the NAIRR. The entities are universities, nonprofits, federal agencies, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or other categories NSF and OSTP approve.",
-            "cite": "5604(a)(1), (2)",
+            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities, and employees of federal agencies and federally funded research centers with a demonstrable mission need, can use the NAIRR. The entities are universities, nonprofits, federal agencies, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or other categories NSF and OSTP make eligible.",
+            "cite": "5604(a)(1)(A), (B); 5604(a)(2)",
             "quote": "that has received funding from an Executive agency"
           },
           {
@@ -101,8 +101,8 @@
         "points": [
           {
             "basis": "reading",
-            "text": "A small company building on open models qualifies only if it has already received federal funding. Others could compete against funded peers that get free or subsidized compute.",
-            "cite": "5604(a)(2)(B)(v)"
+            "text": "A small company building on open models qualifies only if it has already received federal funding, or NSF and OSTP make its category eligible. Others could compete against funded peers that get free or subsidized compute.",
+            "cite": "5604(a)(2)(B)(v), (vi)"
           }
         ]
       }
@@ -111,22 +111,17 @@
     "protects": [
       {
         "basis": "text",
-        "text": "The NAIRR must offer an open source software environment and an AI open data commons for community sharing of data, code and models.",
-        "cite": "5603(b)(1)(C); 5603(b)(2)(D)"
+        "text": "Subject to the availability of appropriations, the NAIRR must offer an open source software environment and an AI open data commons for community sharing of data, code and models. Access to the NAIRR is limited to eligible users.",
+        "cite": "5603(b)(1)(C); 5603(b)(2)(D); 5604(a)"
       },
       {
         "basis": "text",
-        "text": "The NAIRR must build a catalog of open AI testbeds and help researchers reach testbeds to measure, benchmark and test their work.",
-        "cite": "5603(b)(4)"
-      },
-      {
-        "basis": "text",
-        "text": "The fee schedule must include a free tier of access.",
-        "cite": "5604(e)(2)"
+        "text": "If a fee schedule is set, it must include a free tier of access for eligible users, based on appropriated funds and anticipated costs and demand.",
+        "cite": "5604(a); 5604(e)(2)"
       },
       {
         "basis": "reading",
-        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
+        "text": "Outside the NAIRR's own terms of use, nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
         "cite": "5603; 5604"
       }
     ],
@@ -141,7 +136,7 @@
         "basis": "reading"
       },
       {
-        "text": "Every listed resource depends on Congress providing the money.",
+        "text": "Every listed resource is subject to the availability of appropriations.",
         "cite": "5603(b)"
       }
     ],

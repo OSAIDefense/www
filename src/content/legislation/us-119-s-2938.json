@@ -66,7 +66,7 @@
         "points": [
           {
             "basis": "text",
-            "text": "The bill covers anyone who designs, codes, produces, owns or substantially modifies an AI system trained with more than 10²⁶ operations, for use in interstate or foreign commerce. Taking steps to start such a training run is enough.",
+            "text": "The bill covers anyone who designs, codes, produces, owns or substantially modifies an AI system trained with more than 10²⁶ operations, for use in interstate or foreign commerce. Taking steps to start such a training run counts.",
             "cite": "3(1)(A); 3(7)",
             "quote": "including by taking steps to initiate a training run"
           },
@@ -77,9 +77,9 @@
           },
           {
             "basis": "text",
-            "text": "Every covered developer must take part in the Department of Energy's evaluation program and, on request, hand over the code, training data, model weights, the interface engine or other implementation, and detailed information on training and architecture.",
-            "cite": "4(a)",
-            "quote": "model weights or other adjustable parameters"
+            "text": "Every covered developer must take part in the Department of Energy's evaluation program and, on request, give the Secretary the materials and information necessary to carry out the program. These may include the code, training data, model weights, the interface engine or other implementation, and detailed information on training and architecture.",
+            "cite": "4(a)(1), (2)",
+            "quote": "materials and information necessary to carry out the program"
           },
           {
             "basis": "text",
@@ -100,9 +100,9 @@
           },
           {
             "basis": "text",
-            "text": "Within 360 days, the Secretary must recommend permanent federal oversight, including licensing requirements and proposals for automated, continuous monitoring of AI hardware use, computing inputs and cloud deployments. The program must also develop options, including potential nationalization, for managing the development of artificial superintelligence.",
+            "text": "Within 360 days, the Secretary must recommend permanent federal oversight, including licensing requirements and proposals for automated, continuous monitoring of AI hardware use, computing inputs and cloud deployments. The program must also develop proposed options for oversight, including potential nationalization, for preventing or managing the development of artificial superintelligence 'if artificial superintelligence seems likely to arise'.",
             "cite": "5(c)(2)(B), (C); 5(b)(8)",
-            "quote": "automated and continuous monitoring of AI hardware usage"
+            "quote": "if artificial superintelligence seems likely to arise"
           }
         ]
       },
@@ -139,7 +139,12 @@
     "protects": [
       {
         "basis": "text",
-        "text": "The 10²⁶ threshold can change only if the Secretary writes a rule and Congress passes a joint resolution approving it, so the line cannot be lowered to reach smaller open models without a vote of Congress.",
+        "text": "The Secretary cannot change the definition by rule alone; a new definition takes effect only after a joint resolution approving it is enacted.",
+        "cite": "3(1)(B)"
+      },
+      {
+        "basis": "reading",
+        "text": "So the 10²⁶ line could not be lowered to reach smaller open models without a vote of Congress.",
         "cite": "3(1)(B)"
       },
       {

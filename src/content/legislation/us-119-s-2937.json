@@ -80,8 +80,8 @@
           },
           {
             "basis": "text",
-            "text": "If a developer names no intended use, the intended use is inferred from the targeted market and manner of distribution.",
-            "cite": "102(b)(2)",
+            "text": "A use the developer intended does not count as a substantial modification or misuse, which is what would make a deployer liable as a developer. If a developer names no intended use, the intended use is inferred from the targeted market and manner of distribution.",
+            "cite": "102(a), (b)",
             "quote": "intended use shall be inferred by the targeted market and manner of distribution"
           },
           {
@@ -91,14 +91,25 @@
           },
           {
             "basis": "text",
-            "text": "Language in a contract or in terms and conditions that waives rights, picks a forum or procedure, or unreasonably limits liability under this Act or state law is unenforceable.",
-            "cite": "201(a), (b)",
-            "quote": "unreasonably limits liability under this Act or applicable State law"
+            "text": "A developer may not include language in a contract with a deployer, and a developer or deployer may not include language in terms and conditions, that waives any right, rules out any forum or procedure, or unreasonably limits liability under this Act or state law. Such language is unenforceable. The U.S. Attorney General, state attorneys general and individuals can sue over a violation for an injunction and other relief, and the U.S. Attorney General can also seek civil penalties.",
+            "cite": "201(a), (b); 301",
+            "quote": "may not include language in terms and conditions"
           },
           {
             "basis": "reading",
-            "text": "Open-source licenses usually say the software comes 'as is' with no liability. Those clauses could be unenforceable for claims under this Act, so a license would not protect the publisher.",
-            "cite": "201(b)"
+            "text": "Open-source licenses usually say the software comes 'as is' with no liability. Such a clause may not protect the publisher against claims under this Act, and including it in a license could itself be a violation of section 201 that can be sued over.",
+            "cite": "201(b); 301"
+          },
+          {
+            "basis": "text",
+            "text": "The Act overrides state law only where the two conflict, and states may enact or enforce stronger protections. State claims remain alongside claims under this Act.",
+            "cite": "304(a), (b)",
+            "quote": "stronger than such protections under this Act"
+          },
+          {
+            "basis": "reading",
+            "text": "A developer could face suits under this Act and under state law at once, including under stronger state rules, which adds to its exposure.",
+            "cite": "304"
           },
           {
             "basis": "text",
@@ -164,12 +175,12 @@
         "text": "If publishing open weights carries strict liability that a license cannot limit, fewer free models may be released. People and small businesses could be left with paid, closed options."
       }
     ],
-    "notTouched": "The bill creates no licensing, registration or approval step for releasing a model, except the agent rule for foreign developers. Its burden is liability in court after harm.",
+    "notTouched": "Apart from the agent rule for foreign developers (401, 402) and the ban on liability-limiting language (201), the bill creates no licensing, registration or approval step for releasing a model. Its main burden is liability in court after harm.",
     "protects": [
       {
         "basis": "reading",
-        "text": "Nothing in the bill directly bans downloading, fine-tuning or sharing open models. The risk it creates is the cost of being sued.",
-        "cite": "101; 102"
+        "text": "Apart from the foreign agent rule (402) and the ban on liability-limiting language (201), the bill does not ban downloading, fine-tuning or sharing open models.",
+        "cite": "201; 402"
       }
     ],
     "limits": [
@@ -188,10 +199,6 @@
       {
         "text": "A deployer that licenses an AI system is not liable just for owning or using it. A court must dismiss the deployer if the developer is a party, within reach and able to pay, and the deployer is not otherwise liable.",
         "cite": "102(c); 302(b)"
-      },
-      {
-        "text": "The Act replaces state law only where they conflict. States may pass stronger protections, so state claims would remain too.",
-        "cite": "304"
       }
     ],
     "verifiedAt": "2026-12-17"

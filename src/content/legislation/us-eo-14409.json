@@ -107,8 +107,18 @@
     ],
     "limits": [
       {
-        "text": "The criminal enforcement priority targets people who use AI to break into or damage computers without authorization, or to further other crimes. It does not target people who build or share models.",
+        "text": "The criminal enforcement priority targets anyone who uses AI to illegally access or damage a computer without authorization, or who uses AI while engaged in such illegal access to further any other crime.",
         "cite": "4"
+      },
+      {
+        "text": "Section 4 names people who misuse AI. It does not name people who build or share models.",
+        "cite": "4",
+        "basis": "reading"
+      },
+      {
+        "text": "The no-licensing clause in 3(c) covers only 'this section' (section 3), and the order says nothing in it impairs the authority granted by law to any agency.",
+        "cite": "3(c); 5(a)(i)",
+        "basis": "text"
       }
     ],
     "verifiedAt": "2026-12-17"

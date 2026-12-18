@@ -217,8 +217,8 @@ export async function llmsFullTxt() {
         .join('\n\n');
     }),
 
-    '## Where bills could hurt open models',
-    'Our analysis of how each bill or law could affect open-source and open-weight AI. This is not a formal position: positions appear only in the bill reviews above. [From the text] points cite the section they come from; [Our reading] is our interpretation; [Prediction] is our forecast.',
+    '## How bills could affect open models',
+    'Our analysis of where each bill or law could hurt open-source and open-weight AI, and where it protects them. This is not a formal position: positions appear only in the bill reviews above. [From the text] points cite the section they come from; [Our reading] is our interpretation; [Prediction] is our forecast.',
     ...withEffects.map((l) => [`### ${billName(l)}`, `Page: ${u(`/policy-tracker/${l.id}/`)}`, effectsText(l.data.openModelEffects!)].join('\n\n')),
 
     '## Campaigns',

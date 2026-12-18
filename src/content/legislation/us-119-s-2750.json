@@ -57,13 +57,13 @@
         "points": [
           {
             "basis": "text",
-            "text": "To apply for a waiver, an applicant must confirm that it has, or will set up within 180 days of its agreement, a business incorporated or based in the United States from which its AI products or methods are deployed.",
+            "text": "To apply for a waiver, an applicant must confirm that it has, or plans to set up within 180 days of its agreement, a business incorporated or based in the United States from which its AI products or methods are deployed.",
             "cite": "702(c)(1)(A)(ii)",
             "quote": "a business that is incorporated or has a principal place of business in the United States"
           },
           {
             "basis": "reading",
-            "text": "Individual developers and volunteer open-source projects with no business behind them may not be able to apply for relief at all.",
+            "text": "Individual developers and volunteer open-source projects with no business behind them would have to form one, within 180 days of an agreement, to take part.",
             "cite": "702(c)(1)(A)(ii)"
           },
           {
@@ -101,7 +101,7 @@
           },
           {
             "basis": "reading",
-            "text": "A business building on an open model would not share in a waiver held by the model's developer, and the developer would not share in the business's waiver. Each would need its own, unless the Director's own waiver route applies.",
+            "text": "A business building on an open model may not share in a waiver held by the model's developer, and the developer may not share in the business's waiver. Each may need its own, unless the Director's own waiver route applies.",
             "cite": "702(k)(2); 702(f)"
           }
         ]
@@ -126,18 +126,18 @@
       },
       {
         "basis": "text",
-        "text": "The Director can apply for a waiver on his or her own. Once one is granted and published, any person may apply to use it, which could let small open-source teams benefit without running the full process.",
-        "cite": "702(c)(3); 702(f)"
+        "text": "The Director can submit a waiver application on his or her own. If it is granted, the Director publishes notice of it in the Federal Register, and any person may apply to use the waiver, but only by meeting the written agreement requirements of 702(e).",
+        "cite": "702(c)(3); 702(f)(1), (2)"
+      },
+      {
+        "basis": "reading",
+        "text": "That route could let small open-source teams benefit from a waiver without preparing a full application of their own.",
+        "cite": "702(f)"
       },
       {
         "basis": "text",
         "text": "Each year the Director must tell Congress which rules should be changed or repealed because the program showed people can operate safely without them. Congress gets a fast-track vote on those changes.",
         "cite": "703(b); 703(c)"
-      },
-      {
-        "basis": "text",
-        "text": "The bill does not require a waiver holder to publicly disclose trade secrets or confidential business information.",
-        "cite": "702(p)(1)"
       }
     ],
     "limits": [

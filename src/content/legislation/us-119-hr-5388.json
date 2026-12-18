@@ -111,7 +111,7 @@
         "points": [
           {
             "basis": "text",
-            "text": "A state rule survives the pause only if its main purpose is to remove barriers to AI and it puts no design, documentation, civil liability or similar requirement on AI, unless federal law imposes it or a general law treats AI the same as comparable non-AI systems.",
+            "text": "A state AI rule without criminal penalties survives the pause only if its main purpose is to remove barriers to AI and it puts no design, documentation, civil liability or similar requirement on AI, unless federal law imposes it or a general law treats AI the same as comparable non-AI systems.",
             "cite": "6(a)(2)(A)",
             "quote": "is imposed in the same manner on models and systems"
           },
@@ -123,17 +123,17 @@
         ]
       }
     ],
-    "notTouched": "The bill puts no duties on people who build, host, download or use AI models. Its main effect is to pause state AI rules, many of which put duties on open-model developers today.",
+    "notTouched": "The bill puts no duties on people who build, host, download or use AI models. Its main effect is to pause state AI rules, some of which put duties on developers today, such as California SB 53, New York's RAISE Act and Illinois SB 315.",
     "protects": [
       {
         "basis": "text",
-        "text": "For 5 years, states and localities may not enforce laws or regulations that limit, restrict or otherwise regulate AI models, AI systems or automated decision systems in interstate commerce.",
-        "cite": "6(a)(1)"
+        "text": "For 5 years, states and localities may not enforce laws or regulations that limit, restrict or otherwise regulate AI models, AI systems or automated decision systems in interstate commerce, except the carve-outs in 6(a)(2), (b) and (c).",
+        "cite": "6(a)(1), (2); 6(b), (c)"
       },
       {
         "basis": "reading",
-        "text": "The pause covers state rules on AI models in general, so it would stop state frontier-model and open-weight rules from being enforced against people who build, share, fine-tune or run open models.",
-        "cite": "6(a)(1)"
+        "text": "The pause covers state rules on AI models in general, so it could stop state frontier-model and open-weight rules from being enforced against people who build, share, fine-tune or run open models. Rules backed by criminal penalties would survive.",
+        "cite": "6(a)(1); 6(a)(2)(B)"
       },
       {
         "basis": "text",

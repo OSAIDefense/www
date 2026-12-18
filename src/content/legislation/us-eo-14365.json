@@ -92,19 +92,14 @@
     ],
     "costs": [
       {
-        "text": "States with AI laws the order calls onerous are to be cut off from remaining federal broadband (BEAD) non-deployment funds, and agencies may tie other grants to the same test. Residents of those states could see less federal money for broadband and related programs, with the gap left unfilled or paid from state budgets."
+        "text": "States with AI laws the order calls onerous could lose some remaining federal broadband (BEAD) funds, the non-deployment funds, 'to the maximum extent allowed by Federal law' (5(a)). Agencies are to determine whether they may condition other discretionary grants on states not enacting, or agreeing not to enforce, such laws (5(b)). Residents of those states could see less federal money for broadband and related programs, with the gap left unfilled or paid from state budgets."
       }
     ],
     "notTouched": "An executive order directs federal agencies. This one puts no duties on people who build, host, download or use AI models, and says it creates no rights anyone can enforce in court (9(c)).",
     "protects": [
       {
-        "basis": "text",
-        "text": "Commerce must list state AI laws that require models to alter truthful outputs, or that may compel AI developers or deployers to disclose or report information in a way that would violate the Constitution. The Attorney General's task force is to challenge laws that conflict with the order's policy.",
-        "cite": "3; 4"
-      },
-      {
         "basis": "reading",
-        "text": "The order does not mention open models, but many state frontier-model laws put disclosure and reporting duties on developers who publish weights. Challenges to those laws could remove those duties for open-model developers.",
+        "text": "Commerce must list state AI laws that require models to alter truthful outputs, or that may compel AI developers or deployers to disclose or report information in a way that would violate the Constitution, and the Attorney General's task force is to challenge state AI laws that conflict with the order's policy. The order does not mention open models, but some state frontier-model laws, such as California SB 53, New York's RAISE Act and Illinois SB 315, put disclosure and reporting duties on frontier developers, including those who publish weights. If challenges to those laws succeed, those duties could be removed for open-model developers.",
         "cite": "3; 4"
       },
       {
@@ -119,7 +114,7 @@
         "cite": "4"
       },
       {
-        "text": "The order cannot itself strike down a state law. Only Congress or a court can, and the order must be carried out consistent with applicable law.",
+        "text": "The order itself cannot strike down a state law; that takes a court, a new law, or a valid agency rule. The order must be carried out consistent with applicable law.",
         "cite": "9(b)",
         "basis": "reading"
       }

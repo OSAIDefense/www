@@ -20,6 +20,11 @@ test('openModelEffects: a text point needs a cite, a reading point does not', ()
   assert.equal(ok([{ basis: 'reading', text: 'It could chill releases.' }]), true);
   assert.equal(ok([{ basis: 'guess', text: 'x' }]), false);
   assert.equal(ok([]), false);
+  // Protections and limits from the text must cite their section; readings need not.
+  const g = [{ who: 'developers', points: [{ basis: 'reading', text: 'x' }] }];
+  assert.equal(openModelEffects.safeParse({ ...base, groups: g, protects: [{ text: 'No ban.' }] }).success, false);
+  assert.equal(openModelEffects.safeParse({ ...base, groups: g, protects: [{ text: 'No ban.', cite: 'Sec. 4' }] }).success, true);
+  assert.equal(openModelEffects.safeParse({ ...base, groups: g, limits: [{ text: 'Unclear.', basis: 'reading' }] }).success, true);
   // No harms at all is allowed only with a note saying so.
   assert.equal(openModelEffects.safeParse({ ...base, groups: [] }).success, false);
   assert.equal(openModelEffects.safeParse({ ...base, groups: [], notTouched: 'We found nothing in this text that burdens open models.' }).success, true);

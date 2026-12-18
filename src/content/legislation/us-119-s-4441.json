@@ -63,8 +63,8 @@
         "points": [
           {
             "basis": "text",
-            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities can use the NAIRR. The entities are universities, nonprofits, federal agencies, Congress and the courts, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or entities NSF and OSTP approve.",
-            "cite": "5604(a)(1), (2)",
+            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities, and employees of federal agencies, Congress, legislative and judicial branch agencies and federally funded research centers with a demonstrable mission need, can use the NAIRR. The entities are universities, nonprofits, federal agencies, Congress and the courts, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or entities NSF and OSTP approve.",
+            "cite": "5604(a)(1)(A), (B); 5604(a)(2)",
             "quote": "that has received funding from an Executive agency"
           },
           {
@@ -110,12 +110,12 @@
       },
       {
         "basis": "text",
-        "text": "The fee schedule must include a free tier of access.",
-        "cite": "5604(d)(1)(B)"
+        "text": "If a fee schedule is set, it must include a free tier of access for eligible users, based on available funds and anticipated costs and demand.",
+        "cite": "5604(a); 5604(d)(1)(B)"
       },
       {
         "basis": "reading",
-        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
+        "text": "Outside the NAIRR's own terms of use, nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
         "cite": "5603; 5604"
       }
     ],

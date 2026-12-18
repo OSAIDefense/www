@@ -141,6 +141,13 @@
       }
     ],
     "notTouched": "This is mostly a law about using automated tools to make decisions about people in schooling, jobs, housing, lending, insurance, health care and government services. It has little direct effect on publishing a general-purpose model that is not designed, documented or marketed for those decisions. Consumers get rights under it, not duties.",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "The developer duties reach only tools designed, marketed, documented or contracted for consequential decisions such as hiring, lending or housing. Nothing in the law restricts downloading, running or sharing a general-purpose open model, and fine-tuning one brings duties only if the result becomes a covered tool for those decisions.",
+        "cite": "6-1-1701(8)(a); 6-1-1702(3)"
+      }
+    ],
     "limits": [
       {
         "text": "A person who develops and uses an ADMT only for research, or only for internal purposes without making it available to others for consequential decisions, is not a developer.",

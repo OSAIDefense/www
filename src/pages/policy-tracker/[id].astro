@@ -231,24 +231,6 @@ const ld = {
                   <span class="claim claim--argument">Our reading</span> {effects.notTouched}
                 </p>
               )}
-              {effects.protects && effects.protects.length > 0 && (
-                <section class="effects__group">
-                  <h3>Where it protects open models</h3>
-                  <ul role="list">
-                    {effects.protects.map((l) => (
-                      <li>
-                        {l.basis === 'reading' ? (
-                          <span class="claim claim--argument">Our reading</span>
-                        ) : (
-                          <span class="claim claim--fact">From the text</span>
-                        )}{' '}
-                        {l.text}
-                        {l.cite && <span class="effects__cite"> ({l.cite})</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
               {effects.limits && effects.limits.length > 0 && (
                 <section class="effects__group">
                   <h3>What limits these effects</h3>
@@ -268,6 +250,27 @@ const ld = {
                 </section>
               )}
               <p class="effects__note muted">Checked against the text named above on {formatDate(effects.verifiedAt)}. This is not legal advice.</p>
+            </article>
+          )
+        }
+
+        {
+          effects?.protects && effects.protects.length > 0 && (
+            <article class="block block--effects" aria-labelledby="protects-h">
+              <h2 id="protects-h">Where it protects open models</h2>
+              <ul role="list">
+                {effects.protects.map((l) => (
+                  <li>
+                    {l.basis === 'reading' ? (
+                      <span class="claim claim--argument">Our reading</span>
+                    ) : (
+                      <span class="claim claim--fact">From the text</span>
+                    )}{' '}
+                    {l.text}
+                    {l.cite && <span class="effects__cite"> ({l.cite})</span>}
+                  </li>
+                ))}
+              </ul>
             </article>
           )
         }

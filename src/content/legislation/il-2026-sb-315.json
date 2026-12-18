@@ -125,6 +125,13 @@
       }
     ],
     "notTouched": "Every written duty in the text is placed on frontier developers or large frontier developers. The only wider wording is the 'any person' penalty clause in Section 18(e).",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "The duties fall on frontier developers, those who trained a model with more than 10²⁶ operations. Nothing in the text restricts anyone else from downloading, running, fine-tuning or sharing open models. The open questions are the 'any person' penalty clause in Section 18(e) and whether a large fine-tune can make someone a frontier developer.",
+        "cite": "Sec. 5 ('Frontier developer', 'Frontier model'); Sec. 18(e)"
+      }
+    ],
     "limits": [
       {
         "text": "Regulating frontier models is an exclusive power of the State, which limits home rule units such as cities from adding their own rules.",

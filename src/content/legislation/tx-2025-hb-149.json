@@ -102,14 +102,22 @@
       }
     ],
     "notTouched": "The law has little effect on open models in general. Its bans turn on intent, and it sets no license, filing or reporting duty for publishing a model.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "In an Attorney General case under the law, a defendant cannot be found liable if another person uses the defendant's AI system in a way the law prohibits.",
+        "cite": "552.105(e)(1)"
+      },
+      {
+        "basis": "reading",
+        "text": "Outside the specific banned uses in Subchapter B, most of which require intent, nothing in the law restricts downloading, running, fine-tuning or sharing open models, and it sets no license, filing or reporting duty for publishing one.",
+        "cite": "552.051 to 552.057"
+      }
+    ],
     "limits": [
       {
         "text": "Most bans require intent: for example, a system that 'intentionally aims' to incite self-harm, crime or harm to others, or one built 'with the intent' to unlawfully discriminate. A disparate impact alone does not show intent to discriminate.",
         "cite": "552.052; 552.055; 552.056(b), (c); 552.057(1)"
-      },
-      {
-        "text": "A defendant cannot be found liable if another person uses the defendant's AI system in a way the law prohibits.",
-        "cite": "552.105(e)(1)"
       },
       {
         "text": "A person is presumed to have used reasonable care, and the Attorney General cannot seek a penalty for a system that has not been deployed.",

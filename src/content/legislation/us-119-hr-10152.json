@@ -96,7 +96,7 @@
         "points": [
           {
             "basis": "text",
-            "text": "Commerce must identify methods to monitor the adoption and use of qualified open models and foreign adversary models.",
+            "text": "Commerce may take any of the section 2 actions, as appropriate, including identifying methods to monitor the adoption and use of qualified open models and foreign adversary models.",
             "cite": "2(6)",
             "quote": "to monitor the adoption and use of qualified open models and foreign adversary models"
           },
@@ -112,23 +112,18 @@
     "protects": [
       {
         "basis": "text",
-        "text": "The bill says it does not authorize Commerce to ban, restrict or otherwise make unavailable any open model, including models from covered nations.",
-        "cite": "4"
+        "text": "The bill says it does not authorize Commerce to ban, restrict or otherwise make unavailable any open model. 'Open model' is defined broadly for this rule: one whose weights are publicly released for download or distribution, or that is shared under an open license allowing use, changes and redistribution of its code and weights.",
+        "cite": "4; 5(6)"
       },
       {
         "basis": "text",
-        "text": "Commerce must support the adoption and use of American open models: name a single point of contact, find and address barriers, and make agreements with startups, agencies, states and foreign partners.",
+        "text": "To support the adoption and use of American open models, Commerce may take any of these actions, as appropriate, including naming a single point of contact, finding and addressing barriers, and making agreements with startups, agencies, states and foreign partners.",
         "cite": "2(1) to (5)"
       },
       {
-        "basis": "text",
-        "text": "The bill defines an open model broadly: one whose weights are publicly released for download, or that is shared under an open license allowing use, changes and redistribution of its code and weights.",
-        "cite": "5(6)"
-      },
-      {
         "basis": "reading",
-        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying any open model.",
-        "cite": "4"
+        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying any open model. Foreign adversary models are defined as open models, so the section 4 rule appears to cover them too.",
+        "cite": "4; 5(5), (6)"
       }
     ],
     "limits": [
