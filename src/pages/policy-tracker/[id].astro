@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
@@ -20,6 +20,7 @@ import RepLookup from '../../components/react/RepLookup';
 import { EmailDraft } from '../../components/react/ActionKit';
 import { legislatures } from '../../data/legislatures';
 import { site } from '../../site.config';
+import { namesBill, hasBillNumber, statusLine, EFFECT_GROUP_LABEL } from '../../lib/bill-status.mjs';
 
 export async function getStaticPaths() {
   const items = await getCollection('legislation');
@@ -49,16 +50,25 @@ const campaigns = (await getCollection('campaigns')).filter(
 // A campaign's script is used only when it is about this bill; otherwise the script asks where the lawmaker stands,
 // so a bill page never takes a position the team hasn't agreed on.
 // It must name this bill by number (or by title, if it has no number yet) and name no other bill.
-const hasNumber = !/pending/i.test(d.number);
-const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const BILL_NUMBER = /(?<![\w.])(?:H\.R\.|S\.|H\.B\.|S\.B\.|HB|SB|AB|SF|HF|LB)\s?\d+(?:[A-Z]?-\d+)?[A-Z]?\b/g;
-const compact = (t: string) => t.replace(/\s/g, '');
-const named = (t: string) => {
-  const own = hasNumber ? new RegExp(`(?<![\\w.])${esc(d.number)}(?!\\d)`).test(t) : new RegExp(`\\b${esc(d.title)}\\b(?! of \\d)`).test(t);
-  const others = [...t.matchAll(BILL_NUMBER)].some(([m]) => compact(m) !== compact(d.number));
-  return own && !others;
-};
+const hasNumber = hasBillNumber(d.number);
+const named = (t: string) => namesBill(t, d);
 const billCampaign = campaigns.find((c) => named(c.data.phoneScript + c.data.emailBody));
+// The status line in the analysis block, when no published analysis (with its position) is shown.
+const replacedBy = d.supersededBy ? await getEntry(d.supersededBy.id) : null;
+const status = statusLine({
+  type: d.type,
+  group,
+  status: d.status,
+  analysisShown: !!analysis,
+  campaign: billCampaign
+    ? { title: billCampaign.data.title, href: `/campaigns/${billCampaign.id}/`, approved: billCampaign.data.review?.status === 'approved' }
+    : null,
+  supersededBy:
+    d.supersededBy && replacedBy
+      ? { title: `${replacedBy.data.number}, ${replacedBy.data.title}`, href: `/policy-tracker/${replacedBy.id}/`, relation: d.supersededBy.relation }
+      : null,
+});
+const effects = d.openModelEffects;
 const billName = d.title === d.number ? d.number : hasNumber ? `${d.number}, the ${d.title.replace(/^the /i, '')}` : `the ${d.title.replace(/^the /i, '')}`;
 const script = billCampaign
   ? {
@@ -148,7 +158,7 @@ const ld = {
         </article>
 
         <article class="block">
-          <h2>What it could mean for open-source and open-weight AI</h2>
+          <h2>What the text says about open models</h2>
           <p><span class="claim claim--fact">From the text</span>{d.openAIRelevance}</p>
         </article>
 
@@ -165,12 +175,74 @@ const ld = {
                 ))}
               </>
             ) : (
-              <p class="muted">
-                Our analysis of this {isBill ? 'bill' : 'action'} is in preparation.
-              </p>
+              status && (
+                <p class="status-line">
+                  {status.before}
+                  {status.link && <a href={status.link.href}>{status.link.title}</a>}
+                  {status.after}
+                </p>
+              )
             )
           }
         </article>
+
+        {
+          effects && (
+            <article class="block block--effects" aria-labelledby="effects-h">
+              <h2 id="effects-h">Where it could hurt open models</h2>
+              <p class="muted effects__intro">
+                Our analysis of how this {d.type === 'bill' ? (group === 'passed' ? 'law' : 'bill') : 'action'} could affect open-source and open-weight AI. Points marked From the text come from
+                the section shown; Our reading is our interpretation. {effects.basedOn}
+              </p>
+              {effects.groups.map((g) => (
+                <section class="effects__group">
+                  <h3>{EFFECT_GROUP_LABEL[g.who]}</h3>
+                  <ul role="list">
+                    {g.points.map((pt) => (
+                      <li>
+                        {pt.basis === 'text' ? (
+                          <span class="claim claim--fact">From the text</span>
+                        ) : (
+                          <span class="claim claim--argument">Our reading</span>
+                        )}
+                        {pt.text}
+                        {pt.cite && <span class="effects__cite"> ({pt.cite})</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {effects.costs && effects.costs.length > 0 && (
+                <section class="effects__group">
+                  <h3>Costs for everyday people</h3>
+                  <ul role="list">
+                    {effects.costs.map((c) => (
+                      <li>
+                        <span class="claim claim--prediction">Prediction</span>
+                        {c.text}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {effects.notTouched && <p class="effects__note">{effects.notTouched}</p>}
+              {effects.limits && effects.limits.length > 0 && (
+                <section class="effects__group">
+                  <h3>What limits these effects</h3>
+                  <ul role="list">
+                    {effects.limits.map((l) => (
+                      <li>
+                        {l.text}
+                        {l.cite && <span class="effects__cite"> ({l.cite})</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              <p class="effects__note muted">Checked against the text on {formatDate(effects.verifiedAt)}. This is not legal advice.</p>
+            </article>
+          )
+        }
 
         {
           canContact && (
@@ -465,6 +537,28 @@ const ld = {
   }
   .block--analysis {
     border-top: 2px solid var(--navy-900);
+  }
+  .block--effects h3 {
+    margin: 1.25rem 0 0.4rem;
+    font-size: var(--step-1);
+  }
+  .block--effects ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    max-width: 44rem;
+  }
+  .block--effects li {
+    font: 400 1.05rem/1.65 var(--font-serif);
+    margin: 0.35rem 0;
+    overflow-wrap: anywhere;
+  }
+  .block--effects li .claim {
+    margin-right: 0.4rem;
+  }
+  .effects__cite {
+    font-family: var(--font-sans);
+    font-size: 0.85em;
+    color: var(--ink-2);
   }
   .block--contact {
     scroll-margin-top: 90px;

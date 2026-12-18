@@ -40,5 +40,111 @@
   "verifiedAt": "2026-12-11",
   "notes": "Assembly same-as A9449. Committee referrals per action list: 'referred to rules' (Senate) and 'referred to ways and means' (Assembly, on delivery). The page was read through a fetch tool that summarizes; key quoted definitions were returned verbatim. Enforcement details (agency office, penalties) were not confirmed from the official page.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "New York S8828 as introduced; signed as Chapter 96 of 2026, chaptered text not checked.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "cite": "1420(8), (9)",
+            "quote": "subsequent fine-tuning, reinforcement learning, or other material modifications the developer applies to a preceding foundation model"
+          },
+          {
+            "basis": "reading",
+            "text": "The text does not say whether a person who fine-tunes someone else's model must count the original training run. If it does, a small team that fine-tunes a large open model could be treated as a frontier developer. The text is unclear.",
+            "cite": "1420(9)(b)"
+          },
+          {
+            "basis": "reading",
+            "text": "'Deploy' means making a frontier model available to a third party for use, modification, copying or combination with other software. The definition never mentions weights, but publishing weights for anyone to download may count as deploying.",
+            "cite": "1420(5)(a)"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer (over $500 million in yearly revenue, counting affiliates) may not develop, deploy or operate a frontier model in New York, even in part, without a current disclosure statement on file and paying its share of the state's costs of running the law. The office can fine $1,000 for each day without a filing.",
+            "cite": "1420(10); 1428(1), (4), (5)(a)",
+            "quote": "without having a current disclosure statement filed with the office and paying the required share"
+          },
+          {
+            "basis": "text",
+            "text": "Every frontier developer must publish a transparency report before or when it deploys a new or substantially modified frontier model. It must report a critical safety incident to the state within 72 hours.",
+            "cite": "1421(3)(a); 1422(3)(a)",
+            "quote": "within seventy-two hours"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer must publish and follow a frontier AI framework, including how it secures unreleased model weights. Violations can bring civil penalties of up to $1 million for a first violation and up to $3 million for each later one.",
+            "cite": "1421(1)(g); 1427(1)",
+            "quote": "not to exceed three million dollars per subsequent violation"
+          },
+          {
+            "basis": "text",
+            "text": "The office may adopt rules and may consider more reporting or publication duties beyond those written in the law.",
+            "cite": "1429",
+            "quote": "may consider additional reporting or publication requirements"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The duties fall on developers. One penalty clause says 'any person' who 'develops, deploys, or operates a large frontier model' in part in New York without a filing can be fined, and 'large frontier model' is not defined. We read it as aimed at the developer. A court could read it more broadly.",
+            "cite": "1428(5)"
+          }
+        ]
+      },
+      {
+        "who": "platforms",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "'Deploy' includes making a model available to a third party, which is what a hosting site does. We read the 'any person' penalty clause as aimed at developers, but its wording could be argued to reach a site that hosts a large developer's model.",
+            "cite": "1420(5)(a); 1428(5)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Large developers pay filing costs and a share of the state's costs, plus the cost of frameworks and reports. They may build those costs into the prices of their AI products and services."
+      },
+      {
+        "text": "If large developers release fewer models openly, schools, small businesses and individuals could have fewer free and low-cost models to choose from."
+      }
+    ],
+    "notTouched": "Every written duty in the text is placed on frontier developers or large frontier developers. The only wider wording is the 'any person' penalty clause in 1428(5).",
+    "limits": [
+      {
+        "text": "The law does not apply to accredited New York colleges and universities doing academic research on AI models, or to the Empire AI consortium.",
+        "cite": "1426"
+      },
+      {
+        "text": "Risk from information a model outputs is not a catastrophic risk if the same information is publicly available in a similar form from a source other than a foundation model.",
+        "cite": "1420(3)(b)(i)"
+      },
+      {
+        "text": "Making a frontier model available to a third party mainly to develop or evaluate the model is not deploying.",
+        "cite": "1420(5)(b)"
+      },
+      {
+        "text": "The Attorney General's penalties name only large frontier developers, and the law creates no private right to sue.",
+        "cite": "1427(1), (2)"
+      },
+      {
+        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "cite": "1420(4)(a)"
+      },
+      {
+        "text": "A transparency report can be published as part of a model card or system card.",
+        "cite": "1421(3)(c)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

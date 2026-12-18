@@ -52,7 +52,7 @@
     "liability"
   ],
   "factualSummary": "Repeals and reenacts the SB24-205 provisions with new rules for 'automated decision-making technology' (ADMT) used to materially influence consequential decisions in education, employment, housing, lending, insurance, health care and government services. From January 1, 2027, developers must give deployers technical documentation; deployers must give consumers notice, a plain-language explanation after adverse outcomes, and rights to correct data and request human review. The Attorney General enforces under the Colorado Consumer Protection Act with a 60-day cure period before 2030, and the act creates no new private right of action.",
-  "openAIRelevance": "Not determined from the text; the official summary frames duties around developers and deployers of ADMT used in consequential decisions, not general-purpose model release.",
+  "openAIRelevance": "The text does not mention open-source or open-weight models. Duties attach to automated decision-making technology used to materially influence consequential decisions. A 'developer' includes a person who develops a component 'designed, marketed, intended, documented, advertised, configured, or contracted' to be used in a covered ADMT, or who intentionally and substantially modifies an ADMT so that it becomes covered. Technology that communicates with consumers in natural language is excluded only if it is not intended for consequential decisions and is subject to an acceptable use policy that prohibits that use.",
   "sources": [
     {
       "label": "Colorado General Assembly bill page",
@@ -62,5 +62,115 @@
   "verifiedAt": "2026-12-11",
   "notes": "Effective date of the act as a whole was not shown in the extracted page text. Party from each legislator's official page. Per a secondary source (not used for any field), enforcement of the Colorado law is subject to pending federal litigation; not verified.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "Colorado SB26-189 as passed (pre-signature print).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A person doing business in Colorado who develops a component that is designed, marketed, intended, documented, advertised, configured or contracted to be used as part of a covered automated decision-making technology (ADMT) counts as a developer.",
+            "cite": "6-1-1701(8)(a)(II)",
+            "quote": "develops a component that is designed, marketed, intended, documented, advertised, configured, or contracted to be used as part of a covered admt"
+          },
+          {
+            "basis": "reading",
+            "text": "A model card that lists hiring, lending or similar decisions as an intended or documented use could be enough to make an open model's publisher a component developer with duties under this law.",
+            "cite": "6-1-1701(8)(a)(II)"
+          },
+          {
+            "basis": "text",
+            "text": "A developer must give each deployer documentation: intended uses, known harmful uses, the categories of data used to train the system, known limits, and instructions for use and human review. It must also tell each deployer about material updates within a reasonable time.",
+            "cite": "6-1-1702(1), (2)(a)",
+            "quote": "a description of the categories of data, including personal data, used to train the covered admt"
+          },
+          {
+            "basis": "text",
+            "text": "Public release notes count as notice of updates only if the developer also gives direct notice of the release to each deployer.",
+            "cite": "6-1-1702(2)(b)",
+            "quote": "provides direct notice of the public release to each deployer"
+          },
+          {
+            "basis": "reading",
+            "text": "With open distribution, the publisher often does not know who its deployers are. Giving direct notice to each one may be hard or impossible.",
+            "cite": "6-1-1702(2)(b)"
+          },
+          {
+            "basis": "text",
+            "text": "Technology that talks with consumers in natural language is excluded only if both are true: it is not contracted, advertised, marketed, configured or intended for consequential decisions, and it is subject to an acceptable use policy that bars using its output in a consequential decision.",
+            "cite": "6-1-1701(2)(b)(III)",
+            "quote": "subject to an acceptable use policy that prohibits generated content to be used in a consequential"
+          },
+          {
+            "basis": "reading",
+            "text": "A license with no use restrictions, such as MIT or Apache 2.0, has no such policy. Whether the exclusion reaches a weights release, as opposed to a chatbot product, is unclear.",
+            "cite": "6-1-1701(2)(b)(III)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A person doing business in Colorado who intentionally and substantially modifies an ADMT so that it becomes a covered ADMT becomes a developer.",
+            "cite": "6-1-1701(8)(a)(III)",
+            "quote": "intentionally and substantially modifies an admt such that it becomes a covered admt"
+          },
+          {
+            "basis": "reading",
+            "text": "A business that fine-tunes an open model into a hiring, lending or tenant screening tool could become a developer, with documentation, notice and record keeping duties.",
+            "cite": "6-1-1701(8)(a)(III); 6-1-1702"
+          },
+          {
+            "basis": "text",
+            "text": "A business that uses a covered ADMT in these decisions must keep records for three years, notify consumers, explain an adverse decision within 30 days after making it, and, on request, offer data correction and human review. These duties apply the same way whether the tool is built on an open or a closed model.",
+            "cite": "6-1-1703 to 6-1-1705"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Notices, explanations, human review and records cost money for businesses that use these tools in hiring, lending and similar decisions. Those costs may show up in prices, whether the tool runs on an open or a closed model."
+      },
+      {
+        "text": "Developer paperwork for fine-tuned tools may lead small vendors to charge more, or to stop building these tools on free models."
+      }
+    ],
+    "notTouched": "This is mostly a law about using automated tools to make decisions about people in schooling, jobs, housing, lending, insurance, health care and government services. It has little direct effect on publishing a general-purpose model that is not designed, documented or marketed for those decisions. Consumers get rights under it, not duties.",
+    "limits": [
+      {
+        "text": "A person who develops and uses an ADMT only for research, or only for internal purposes without making it available to others for consequential decisions, is not a developer.",
+        "cite": "6-1-1701(8)(b)(I)"
+      },
+      {
+        "text": "A preceding developer that makes an ADMT commercially available is not a developer when an unaffiliated person modifies it in a way that changes its intended use. Whether weights given away for free are 'commercially available' is unclear.",
+        "cite": "6-1-1701(8)(b)(II)"
+      },
+      {
+        "text": "A component maker is not a developer if its component is built into a covered ADMT without its actual knowledge.",
+        "cite": "6-1-1701(8)(b)(III)"
+      },
+      {
+        "text": "The developer disclosure duties apply only where the ADMT was marketed, advertised, configured, contracted, sold or licensed to materially influence a consequential decision.",
+        "cite": "6-1-1702(3)"
+      },
+      {
+        "text": "In a discrimination case, a developer is liable only to the extent that the deployer used the tool in a way the developer intended, documented, marketed, advertised, configured or contracted for.",
+        "cite": "6-1-1707(5)(a), (b)"
+      },
+      {
+        "text": "Meaningful human review does not require disclosing source code, model weights or other trade secrets.",
+        "cite": "6-1-1701(15)(d)(II)"
+      },
+      {
+        "text": "Only the Attorney General enforces the disclosure and consumer-rights duties, and the law creates no new private right to sue. Until 2030 the Attorney General must give notice and 60 days to fix a violation when a fix is possible, except for knowing or repeated violations.",
+        "cite": "6-1-1706(1)(b), (3), (4)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

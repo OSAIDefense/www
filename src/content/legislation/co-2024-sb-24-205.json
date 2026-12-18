@@ -45,6 +45,10 @@
   ],
   "factualSummary": "As enacted, required developers and deployers of 'high-risk' AI systems, from February 1, 2026, to use reasonable care to protect consumers from algorithmic discrimination, with a rebuttable presumption of reasonable care for those who follow specified documentation, impact-assessment, notice and disclosure steps. It also required disclosure to consumers that they are interacting with an AI system, and provided an affirmative defense tied to recognized risk-management frameworks. The Attorney General enforces.",
   "openAIRelevance": "Not determined from the text; I read only the official bill summary, which frames duties around developers and deployers of high-risk systems used in consequential decisions rather than around model release.",
+  "supersededBy": {
+    "id": "co-2026-sb-26-189",
+    "relation": "repealed-and-reenacted"
+  },
   "sources": [
     {
       "label": "Colorado General Assembly bill page",

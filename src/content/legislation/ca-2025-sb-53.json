@@ -26,7 +26,7 @@
     "compute"
   ],
   "factualSummary": "Requires large frontier developers (those training models with more than 10²⁶ operations and with annual gross revenue over $500 million) to publish frontier AI frameworks and periodically send summaries of catastrophic-risk assessments to the California Office of Emergency Services. All frontier developers must publish transparency reports when deploying new frontier models and report critical safety incidents to CalOES, generally within 15 days. It adds whistleblower protections for covered employees, civil penalties of up to $1 million per violation enforced by the Attorney General, and a consortium to develop a framework for a public computing cluster ('CalCompute').",
-  "openAIRelevance": "Coverage is set by training compute (and revenue for the 'large' tier), not by release method. Official sources read do not address open-weight release specifically; whether the statute contains open-source-specific provisions was not determined from the text.",
+  "openAIRelevance": "Coverage is set by training compute (and revenue for the 'large' tier), not by release method. The text does not single out open-source or open-weight models; its one mention is that the Department of Technology must take into account input from 'the open-source community', among others, when recommending updates to the definitions. 'Deploy' means making a frontier model available to a third party 'for use, modification, copying, or combination with other software', and the framework duty covers securing 'unreleased model weights'.",
   "sources": [
     {
       "label": "Office of the Governor signing release",
@@ -44,5 +44,106 @@
   "verifiedAt": "2026-12-11",
   "notes": "leginfo.legislature.ca.gov blocked automated access, so the bill text, introduction date, committee referrals, coauthors and verbatim history could not be fetched; those fields are null/empty. Chapter number, thresholds, effective date and duties are taken from the Assembly committee's official background paper; title, signing date and author from the Governor's release. A Governor's Executive Order N-9-26 (2026-09-18) on follow-up recommendations is described in that paper but was not fetched.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "California Business and Professions Code 22757.10 to 22757.16, read from a public mirror; the official site blocks automated reading. Other parts of SB 53, such as the whistleblower and CalCompute sections, were not checked for this list.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "cite": "22757.11(h), (i)",
+            "quote": "subsequent fine-tuning, reinforcement learning, or other material modifications the developer applies to a preceding foundation model"
+          },
+          {
+            "basis": "reading",
+            "text": "The text does not say whether a person who fine-tunes someone else's model must count the original training run. If it does, a small team that fine-tunes a large open model could be treated as a frontier developer. The text is unclear.",
+            "cite": "22757.11(i)(2)"
+          },
+          {
+            "basis": "reading",
+            "text": "'Deploy' means making a frontier model available to a third party for use, modification, copying or combination with other software. The definition never mentions weights, but publishing weights for anyone to download may count as deploying.",
+            "cite": "22757.11(e)(1)"
+          },
+          {
+            "basis": "text",
+            "text": "Every frontier developer must publish a transparency report before or when it deploys a new or substantially modified frontier model. The report lists the model's intended uses and any general restrictions on its use.",
+            "cite": "22757.12(c)(1)",
+            "quote": "Before, or concurrently with, deploying a new frontier model or a substantially modified version of an existing frontier model"
+          },
+          {
+            "basis": "text",
+            "text": "Every frontier developer must report a critical safety incident to the state Office of Emergency Services within 15 days of discovering it. If the incident poses an imminent risk of death or serious injury, the developer must tell an appropriate authority within 24 hours.",
+            "cite": "22757.13(c)(1), (2)",
+            "quote": "within 15 days of discovering the critical safety incident"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer (over $500 million in yearly revenue, counting affiliates) must publish and follow a frontier AI framework and review it every year. The framework must explain how the developer reviews risk assessments and safeguards when deciding to deploy a model, and how it secures unreleased model weights.",
+            "cite": "22757.11(j); 22757.12(a)(4), (a)(7), (b)",
+            "quote": "secure unreleased model weights"
+          },
+          {
+            "basis": "reading",
+            "text": "Safeguards on a hosted service, such as filters, do not travel with downloaded weights. A large developer may find it harder to show adequate safeguards for an open release than for a closed one. That could push large developers to keep weights closed.",
+            "cite": "22757.12(a)(3), (a)(4)"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer that fails to publish a required document, fails to report an incident, or does not follow its own framework faces a civil penalty of up to $1 million per violation. Only the Attorney General can bring the case.",
+            "cite": "22757.15",
+            "quote": "does not exceed one million dollars ($1,000,000) per violation"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "A business that fine-tunes a large open model may need legal advice just to learn whether its own work makes it a frontier developer, because the text does not settle the question.",
+            "cite": "22757.11(h), (i)(2)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Frameworks, reports and legal review cost money. Large developers may build those costs into the prices of their AI products and services."
+      },
+      {
+        "text": "If large developers release fewer models openly, schools, small businesses and individuals could have fewer free and low-cost models to choose from."
+      }
+    ],
+    "notTouched": "The duties in these sections fall on frontier developers. They place no duties on people who download or run models, on sites that host them, or on people who use AI tools.",
+    "limits": [
+      {
+        "text": "Risk from information a model outputs is not a catastrophic risk if the same information is publicly available in a similar form from a source other than a foundation model.",
+        "cite": "22757.11(c)(2)(A)"
+      },
+      {
+        "text": "Making a frontier model available to a third party mainly to develop or evaluate the model is not deploying.",
+        "cite": "22757.11(e)(2)"
+      },
+      {
+        "text": "The penalty section names only large frontier developers.",
+        "cite": "22757.15(a)"
+      },
+      {
+        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "cite": "22757.11(d)(1)"
+      },
+      {
+        "text": "A transparency report can be published as part of a model card or system card.",
+        "cite": "22757.12(c)(3)"
+      },
+      {
+        "text": "When the Department of Technology recommends yearly updates to the definitions, it must take into account input from the open-source community, among others.",
+        "cite": "22757.14(b)(2)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

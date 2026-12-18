@@ -31,7 +31,7 @@
     "disclosure",
     "licensing"
   ],
-  "factualSummary": "Creates the Artificial Intelligence Safety Measures Act. Large frontier developers must create, publish and annually update frontier AI frameworks, publish transparency reports before deploying new or substantially modified frontier models, undergo annual independent third-party audits, file disclosure statements and pay fees. Frontier developers must report critical safety incidents to the Illinois Emergency Management Agency and Office of Homeland Security; the Act adds whistleblower protections and civil penalties up to $1,000,000 for a first violation, with no private right of action.",
+  "factualSummary": "Creates the Artificial Intelligence Safety Measures Act. Every frontier developer must publish a transparency report before or when deploying a new or substantially modified frontier model, and report critical safety incidents to the Illinois Emergency Management Agency and Office of Homeland Security. Large frontier developers must file disclosure statements and pay fees from January 1, 2027, and from January 1, 2028 must write, publish and follow frontier AI frameworks and undergo annual independent third-party audits. The Act adds whistleblower protections and civil penalties of up to $1,000,000 for a first violation and $3,000,000 for later ones, enforced only by the Attorney General, with no private right of action.",
   "openAIRelevance": "The enrolled text does not mention open-source or open-weight models. Coverage turns on compute (frontier model: trained with more than 10²⁶ operations, including fine-tuning and other material modifications) and revenue (large frontier developer: over $500,000,000 annual gross revenue with affiliates).",
   "sources": [
     {
@@ -46,5 +46,111 @@
   "verifiedAt": "2026-12-11",
   "notes": "Originally filed 2025-01-24 as a shell (technical change to the Predatory Loan Prevention Act); Senate Floor Amendments 1-4 (adopted 2026-05-21) replaced it with the AI Act. cosponsorCount counts the 31 Senate co-sponsors listed besides the chief sponsor; 61 House sponsors are also listed (action record names Rep. Emanuel 'Chris' Welch as Chief House Sponsor). Party affiliations are not shown on the ILGA page and were left null. Committees are from 'Assigned to Executive' actions in each chamber.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "Illinois SB 315 as enrolled (Public Act 104-0538).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "The law covers anyone who trains, or starts training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "cite": "Sec. 5 ('Frontier developer', 'Frontier model')",
+            "quote": "other material modifications the developer applies to a preceding foundation model"
+          },
+          {
+            "basis": "reading",
+            "text": "The text does not say whether a person who fine-tunes someone else's model must count the original training run. If it does, a small team that fine-tunes a large open model could be treated as a frontier developer. The text is unclear.",
+            "cite": "Sec. 5 ('Frontier model')"
+          },
+          {
+            "basis": "reading",
+            "text": "'Deploy' means making a frontier model available to a third party for use, modification, copying or combination with other software. The definition never mentions weights, but publishing weights for anyone to download may count as deploying.",
+            "cite": "Sec. 5 ('Deploy')"
+          },
+          {
+            "basis": "text",
+            "text": "From January 1, 2027, a large frontier developer (over $500 million in yearly revenue, counting affiliates) may not develop, deploy or operate a frontier model in Illinois, even in part, without a current disclosure statement on file and paying a fee. The statement is renewed every year. The fee is the developer's share of the state's cost of running the law, plus any past shortfall. The Agency can fine $1,000 for each day without a filing.",
+            "cite": "Sec. 18(a), (b), (d), (e)(1)",
+            "quote": "without having a current disclosure statement filed with the Agency and paying the required fee"
+          },
+          {
+            "basis": "text",
+            "text": "From January 1, 2028, a large frontier developer must publish and follow a frontier AI framework, including how it secures unreleased model weights. It must also pay an independent third party for a yearly audit and publish a summary and redacted copy of the audit report.",
+            "cite": "Sec. 10(a)(7), (d), (d)(4)",
+            "quote": "annually retain a third party to perform an independent audit"
+          },
+          {
+            "basis": "text",
+            "text": "Every frontier developer must publish a transparency report before or when it deploys a new or substantially modified frontier model. It must report a critical safety incident within 72 hours.",
+            "cite": "Sec. 10(c)(1); Sec. 15(c)",
+            "quote": "within 72 hours of the frontier developer learning facts sufficient"
+          },
+          {
+            "basis": "text",
+            "text": "A large frontier developer that misses a required document, skips the audit, fails to report an incident, or does not follow its own framework faces civil penalties of up to $1 million for a first violation and up to $3 million for each later one.",
+            "cite": "Sec. 25(a)",
+            "quote": "fails to have a third party perform an independent audit"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The duties fall on developers. One penalty clause says 'any person' who 'develops, deploys, or operates a large frontier model' in Illinois without a filing can be fined, and 'large frontier model' is not defined. We read it as aimed at the developer. A court could read it more broadly.",
+            "cite": "Sec. 18(e)"
+          }
+        ]
+      },
+      {
+        "who": "platforms",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "'Deploy' includes making a model available to a third party, which is what a hosting site does. We read the 'any person' penalty clause as aimed at developers, but its wording could be argued to reach a site that hosts a large developer's model.",
+            "cite": "Sec. 5 ('Deploy'); Sec. 18(e)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Yearly audits, fees and reports cost large developers money. They may build those costs into the prices of their AI products and services."
+      },
+      {
+        "text": "If large developers release fewer models openly, schools, small businesses and individuals could have fewer free and low-cost models to choose from."
+      }
+    ],
+    "notTouched": "Every written duty in the text is placed on frontier developers or large frontier developers. The only wider wording is the 'any person' penalty clause in Section 18(e).",
+    "limits": [
+      {
+        "text": "Regulating frontier models is an exclusive power of the State, which limits home rule units such as cities from adding their own rules.",
+        "cite": "Sec. 35"
+      },
+      {
+        "text": "Making a frontier model available to a third party mainly to research, develop or evaluate the model is not deploying.",
+        "cite": "Sec. 5 ('Deploy')"
+      },
+      {
+        "text": "Risk from information a model outputs is not a catastrophic risk if the same information is publicly available in a similar form from a source other than a foundation model.",
+        "cite": "Sec. 5 ('Catastrophic risk')"
+      },
+      {
+        "text": "The civil penalties name only large frontier developers, and the law creates no private right to sue.",
+        "cite": "Sec. 25(a), (d)"
+      },
+      {
+        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "cite": "Sec. 5 ('Critical safety incident')"
+      },
+      {
+        "text": "A transparency report can be published as part of a model card or system card, and a developer that declares it will follow a federal standard the Agency designates is treated as complying to the extent it meets that standard.",
+        "cite": "Sec. 10(c)(4); Sec. 17"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }
