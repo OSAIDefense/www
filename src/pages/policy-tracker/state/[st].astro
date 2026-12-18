@@ -8,6 +8,8 @@ import { TILE, legislatures } from '../../../data/legislatures';
 import { STATES, formatDate } from '../../../lib/legislation';
 import { getTrackerItems, latestVerified } from '../../../lib/tracker-data';
 import { stateCounts, mapStateNames } from '../../../lib/state-counts';
+import { loadStateFeed, feedDate } from '../../../lib/state-feed';
+import { STAGE, billKey } from '../../../lib/feed-bills.mjs';
 
 export function getStaticPaths() {
   return Object.keys(TILE).map((st) => ({ params: { st: st.toLowerCase() } }));
@@ -22,15 +24,22 @@ const counts = stateCounts(all);
 const verified = latestVerified(items);
 const laws = items.filter((i) => i.force === 'law').length;
 const active = items.filter((i) => i.group === 'active').length;
+const feed = await loadStateFeed();
+const feedCounts = feed ? Object.fromEntries(Object.entries(feed.states).map(([s, f]) => [s, { bills: f.bills, aiLaws: f.aiLaws }])) : null;
+const mine = feed ? (feed.states[st] ?? { bills: 0, aiLaws: 0, laws: [], recent: [] }) : null;
+const reviewedLede = items.length
+  ? `${items.length} item${items.length === 1 ? '' : 's'} reviewed by us: ${laws} enacted, ${active} active.`
+  : `We have not reviewed any ${name} legislation by hand yet.`;
+const feedLede = mine && mine.bills ? ` The legislative feed lists ${mine.bills} bill${mine.bills === 1 ? '' : 's'} here that mention AI.` : '';
+// Feed rows for bills we have reviewed link to our page instead of sitting under "not reviewed by us".
+const reviewedBy = new Map(items.map((i) => [billKey(i.number), `/policy-tracker/${i.id}/`]));
 ---
 
 <Base title={`${name} AI Legislation`} description={`AI legislation in ${name} affecting open-weight models, open-source software and AI competition.`}>
   <PageHero
     eyebrow="State tracker"
     title={`${name}`}
-    lede={items.length
-      ? `${items.length} tracked item${items.length === 1 ? '' : 's'}: ${laws} enacted, ${active} active.`
-      : `We are not yet tracking any ${name} legislation that bears on open models.`}
+    lede={reviewedLede + feedLede}
     tone="navy"
     crumbs={[
       { label: 'Policy Tracker', href: '/policy-tracker/' },
@@ -63,18 +72,93 @@ const active = items.filter((i) => i.group === 'active').length;
           ) : (
             <div class="notice">
               <p>
-                <strong>Nothing tracked in {name} yet.</strong> That does not mean nothing is happening. We add a bill only after verifying it against the
-                official legislative record. You can search pending bills directly on the{' '}
+                <strong>We haven't reviewed any {name} bills by hand yet.</strong>{' '}
+                {mine && mine.bills ? 'Below is what the legislative feed shows.' : 'That does not mean nothing is happening.'} We add a bill to our
+                tracker only after verifying it against the official legislative record. You can search pending bills directly on the{' '}
                 {leg ? <a href={leg.url} rel="noopener" target="_blank">{leg.name} website</a> : 'legislature’s website'}, or{' '}
                 <a href="/contact/">tell us about a bill</a> we should review.
               </p>
             </div>
           )
         }
+
+        {
+          mine && (
+            <section class="st-feed" aria-labelledby="feed-h">
+              <h2 id="feed-h">From the legislative feed</h2>
+              <p class="small muted">Not reviewed by us, except bills marked Reviewed by us.</p>
+              {mine.bills > 0 ? (
+                <>
+                  <p class="small muted">
+                    {mine.bills} bill{mine.bills === 1 ? '' : 's'} with action since {feedDate(feed!.since)} that mention AI, deepfakes, chatbots or
+                    automated decisions. Feed last updated {feedDate(feed!.generatedAt)}. Source: Open States, compiled from official legislature websites.
+                  </p>
+                  {mine.laws.length > 0 && (
+                    <>
+                      <h3>AI laws passed</h3>
+                      <p class="small muted">Bills that became law and whose title mentions AI, deepfakes or similar.</p>
+                      <ul class="st-feed__list" role="list">
+                        {mine.laws.map((b) => (
+                          <li>
+                            <span class="st-feed__num">{b.url ? <a href={b.url} rel="noopener" target="_blank">{b.number}</a> : b.number}</span>
+                            <span class="st-feed__title">
+                              {b.title}
+                              {reviewedBy.has(billKey(b.number)) && (
+                                <>
+                                  {' '}
+                                  <a class="st-feed__ours" href={reviewedBy.get(billKey(b.number))}>Reviewed by us</a>
+                                </>
+                              )}
+                            </span>
+                            {b.date && <span class="st-feed__meta">{feedDate(b.date)}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                      {mine.aiLaws > mine.laws.length && (
+                        <p class="small muted">The {mine.laws.length} most recent are shown; {mine.aiLaws - mine.laws.length} more are in the full list below.</p>
+                      )}
+                    </>
+                  )}
+                  <h3>Latest activity</h3>
+                  <ul class="st-feed__list" role="list">
+                    {mine.recent.map((b) => (
+                      <li>
+                        <span class="st-feed__num">{b.url ? <a href={b.url} rel="noopener" target="_blank">{b.number}</a> : b.number}</span>
+                        <span class="st-feed__title">
+                          {b.title}
+                          {reviewedBy.has(billKey(b.number)) && (
+                            <>
+                              {' '}
+                              <a class="st-feed__ours" href={reviewedBy.get(billKey(b.number))}>Reviewed by us</a>
+                            </>
+                          )}
+                        </span>
+                        <span class="st-feed__meta">
+                          {STAGE[b.stage]?.label ?? b.stage}
+                          {b.date && `, ${feedDate(b.date)}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="small muted">
+                    A bill still listed as in committee when a session ends usually dies. Check the official page for its current status.
+                  </p>
+                  <p>
+                    <a href={`/policy-tracker/all-legislation/?j=${st}`}>
+                      See all {mine.bills} {name} bill{mine.bills === 1 ? '' : 's'} in the feed
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <p class="small muted">The feed has no {name} bills with action since {feedDate(feed!.since)}. It can miss bills, so check the legislature's own site.</p>
+              )}
+            </section>
+          )
+        }
       </div>
       <aside class="st-side">
         <h2 class="h4">Other states</h2>
-        <StateMap client:visible counts={counts} names={mapStateNames} current={st} />
+        <StateMap client:visible counts={counts} feed={feedCounts} names={mapStateNames} current={st} />
       </aside>
     </div>
   </section>
@@ -93,6 +177,53 @@ const active = items.filter((i) => i.group === 'active').length;
     grid-template-columns: 1fr 22rem;
     gap: clamp(2rem, 1rem + 3vw, 4rem);
     align-items: start;
+  }
+  .st-feed {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .st-feed h2 {
+    font-size: var(--step-2);
+  }
+  .st-feed h3 {
+    margin: 1.5rem 0 0.4rem;
+    font-size: var(--step-1);
+  }
+  .st-feed__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .st-feed__list li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.15rem 0.9rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .st-feed__num {
+    font: 700 0.9rem/1.5 var(--font-sans);
+  }
+  .st-feed__title {
+    overflow-wrap: anywhere;
+  }
+  .st-feed__ours {
+    font: 600 0.8rem/1 var(--font-sans);
+    white-space: nowrap;
+  }
+  .st-feed__meta {
+    grid-column: 2;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+  @media (max-width: 520px) {
+    .st-feed__list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .st-feed__meta {
+      grid-column: 1;
+    }
   }
   .st-side h2 {
     font-size: 1.1rem;

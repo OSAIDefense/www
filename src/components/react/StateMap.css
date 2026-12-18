@@ -46,11 +46,35 @@
   right: 4px;
   font-size: 0.75rem;
   font-weight: 700;
-  opacity: 0.75;
 }
-@media (max-width: 480px) {
-  .smap__n {
+/* States we have reviewed by hand: an inner ring, so it never covers the letters. */
+.smap__tile.is-reviewed {
+  box-shadow: inset 0 0 0 3px var(--reviewed-ring);
+}
+.smap__tile.is-reviewed:hover {
+  box-shadow: inset 0 0 0 3px var(--reviewed-ring), var(--shadow-lg);
+}
+.smap__tile.is-reviewed:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--reviewed-ring), var(--focus);
+}
+@media (forced-colors: active) {
+  .smap__tile.is-reviewed {
+    outline: 2px dashed CanvasText;
+    outline-offset: -4px;
+  }
+}
+/* The map sits in a narrow sidebar on state pages and on phones: drop the counts when tiles are small. */
+.smap {
+  container-type: inline-size;
+  --reviewed-ring: #b07800;
+}
+@container (max-width: 640px) {
+  .smap__n,
+  .smap__legend-note {
     display: none;
+  }
+  .smap__tile.is-reviewed {
+    box-shadow: inset 0 0 0 2px var(--reviewed-ring);
   }
 }
 .smap__legend {
@@ -84,6 +108,13 @@
 .sw--none {
   background: var(--paper);
   border: 1px solid var(--rule);
+}
+.sw--reviewed {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--reviewed-ring);
+}
+.smap__legend-note {
+  flex-basis: 100%;
 }
 .smap__pick {
   display: flex;

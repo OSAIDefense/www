@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
 import './AllLegislation.css';
+import { STAGE, isBill } from '../../lib/feed-bills.mjs';
 
 interface FeedItem {
   id: string;
@@ -27,16 +28,6 @@ interface Feed {
   complete?: boolean;
 }
 
-const STAGE: Record<string, { label: string; tone: string; order: number }> = {
-  introduced: { label: 'Introduced', tone: 'blue', order: 1 },
-  'in-committee': { label: 'In committee', tone: 'blue', order: 2 },
-  reported: { label: 'Reported from committee', tone: 'blue', order: 3 },
-  'passed-one': { label: 'Passed one chamber', tone: 'blue', order: 4 },
-  'passed-both': { label: 'Passed both chambers', tone: 'blue', order: 5 },
-  enacted: { label: 'Enacted', tone: 'law', order: 6 },
-  vetoed: { label: 'Vetoed', tone: 'dead', order: 0 },
-  failed: { label: 'Failed', tone: 'dead', order: 0 },
-};
 
 const PAGE = 40;
 
@@ -90,7 +81,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
         (chamber === 'all' || i.chamber === chamber) &&
         (stage === 'all' ||
           (stage === 'active' ? !['enacted', 'vetoed', 'failed'].includes(i.stage) : stage === 'moving' ? STAGE[i.stage]?.order >= 3 && i.stage !== 'enacted' : i.stage === stage)) &&
-        (kind === 'all' || i.kind === kind) &&
+        (kind === 'all' || (kind === 'bill' ? isBill(i) : i.kind === kind)) &&
         (!n || `${i.title} ${i.number} ${i.sponsor ?? ''} ${stateNames[i.j] ?? ''}`.toLowerCase().includes(n)),
     );
     const key = (i: FeedItem) => (sort === 'introduced' ? i.introduced ?? '' : sort === 'progress' ? String(STAGE[i.stage]?.order ?? 0) + (i.latest.date ?? '') : i.latest.date ?? '');
@@ -101,8 +92,8 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
 
   const stats = useMemo(
     () => ({
-      total: all.filter((i) => i.kind === 'bill').length,
-      fed: all.filter((i) => i.j === 'federal' && i.kind === 'bill').length,
+      total: all.filter(isBill).length,
+      fed: all.filter((i) => i.j === 'federal' && isBill(i)).length,
       states: new Set(all.filter((i) => i.j !== 'federal').map((i) => i.j)).size,
       enacted: all.filter((i) => i.stage === 'enacted').length,
       moving: all.filter((i) => ['reported', 'passed-one', 'passed-both'].includes(i.stage)).length,
@@ -141,7 +132,7 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
           <dd>{stats.moving}</dd>
         </div>
         <div>
-          <dt>Enacted</dt>
+          <dt>Became law</dt>
           <dd>{stats.enacted}</dd>
         </div>
       </dl>
@@ -189,9 +180,9 @@ export default function AllLegislation({ stateNames, curated }: { stateNames: Re
           <option value="all">Any status</option>
           <option value="active">Still active</option>
           <option value="moving">Moving (past committee)</option>
-          <option value="enacted">Enacted</option>
+          <option value="enacted">Became law</option>
           <option value="vetoed">Vetoed</option>
-          <option value="failed">Failed</option>
+          <option value="failed">Did not pass</option>
         </select>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type">
           <option value="bill">Bills</option>

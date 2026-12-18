@@ -5,10 +5,13 @@ import CtaBand from '../../../components/CtaBand.astro';
 import StateMap from '../../../components/react/StateMap';
 import { getTrackerItems } from '../../../lib/tracker-data';
 import { stateCounts, mapStateNames } from '../../../lib/state-counts';
+import { loadStateFeed, feedDate } from '../../../lib/state-feed';
 
 const items = await getTrackerItems();
 const counts = stateCounts(items);
 const tracked = Object.keys(counts).length;
+const feed = await loadStateFeed();
+const feedCounts = feed ? Object.fromEntries(Object.entries(feed.states).map(([st, f]) => [st, { bills: f.bills, aiLaws: f.aiLaws }])) : null;
 ---
 
 <Base title="State AI Legislation" description="State-by-state tracking of AI legislation affecting open-weight models, open-source software and AI competition.">
@@ -18,13 +21,34 @@ const tracked = Object.keys(counts).length;
         <div>
           <p class="eyebrow">State by state</p>
           <h2>Pick a state.</h2>
-          <p class="lede">
-            Every state has a page: the AI bills we track there, their status, and a link to the legislature’s official site. We currently track
-            legislation in {tracked} state{tracked === 1 ? '' : 's'}, and we add states as bills are verified.
-          </p>
+          {
+            feed ? (
+              <>
+                <p class="lede">
+                  Every state has a page. The map shows bills from a legislative feed (Open States, compiled from official legislature websites) that
+                  mention artificial intelligence, machine learning, deepfakes, chatbots or automated decisions.
+                </p>
+                <p>
+                  A state is dark when a bill whose title mentions AI, deepfakes or similar became law. Many of these laws are about deepfakes, schools,
+                  health care or government use rather than open models. A ring marks the {tracked} state{tracked === 1 ? '' : 's'} where we have
+                  reviewed bills by hand; their pages show where those laws could hurt or protect open models.
+                </p>
+                <p class="small muted">
+                  Counts are bills with legislative action since {feedDate(feed.since)}, not resolutions. They include companion bills filed in both
+                  chambers and bills carried into a new session, so they don't measure how much a state is doing on AI. The feed was last updated{' '}
+                  {feedDate(feed.generatedAt)} and can miss bills, so check the legislature's own site.
+                </p>
+              </>
+            ) : (
+              <p class="lede">
+                Every state has a page: the AI bills we track there, their status, and a link to the legislature’s official site. We currently
+                track legislation in {tracked} state{tracked === 1 ? '' : 's'}, and we add states as bills are verified.
+              </p>
+            )
+          }
           <p class="small muted">Know of a bill we should be tracking? <a href="/contact/">Tell us</a>.</p>
         </div>
-        <StateMap client:visible counts={counts} names={mapStateNames} />
+        <StateMap client:visible counts={counts} feed={feedCounts} names={mapStateNames} />
       </div>
     </section>
   </TrackerPage>
