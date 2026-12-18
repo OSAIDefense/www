@@ -8,14 +8,18 @@ import { z } from 'astro/zod';
  * the bill (John, 12-17), so it is not gated by review. Every 'text'
  * point carries the section it comes from; 'reading' points are our
  * reading and use could or may. Costs are always shown as a prediction.
+ * `quote` is an exact phrase from the source, kept for checking against
+ * the saved official texts (~/osaidefense/law-guide/sources, outside the
+ * repo); it is not rendered.
  * ------------------------------------------------------------------ */
 const textPoint = z
   .object({ basis: z.literal('text'), text: z.string().min(1), cite: z.string().min(1), quote: z.string().min(1).nullish() })
   .strict();
 const readingPoint = z.object({ basis: z.literal('reading'), text: z.string().min(1), cite: z.string().min(1).nullish() }).strict();
 
-export const EFFECT_GROUPS = ['developers', 'companies', 'downloaders', 'platforms', 'users'];
+export const EFFECT_GROUPS = /** @type {const} */ (['developers', 'companies', 'downloaders', 'platforms', 'users']);
 
+/** @type {Record<(typeof EFFECT_GROUPS)[number], string>} */
 export const EFFECT_GROUP_LABEL = {
   developers: 'Model developers',
   companies: 'Companies building on open models',
@@ -38,8 +42,12 @@ export const openModelEffects = z
       )
       .min(1),
     costs: z.array(z.object({ text: z.string().min(1) }).strict()).nullish(),
+    /** Shown with the Our reading label. */
     notTouched: z.string().min(1).nullish(),
-    limits: z.array(z.object({ text: z.string().min(1), cite: z.string().min(1).nullish() }).strict()).nullish(),
+    /** basis 'reading' shows the Our reading label; otherwise the limit comes from the cited text. */
+    limits: z
+      .array(z.object({ text: z.string().min(1), cite: z.string().min(1).nullish(), basis: z.enum(['text', 'reading']).nullish() }).strict())
+      .nullish(),
     verifiedAt: z.string(),
   })
   .strict();

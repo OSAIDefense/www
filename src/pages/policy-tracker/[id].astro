@@ -65,7 +65,7 @@ const status = statusLine({
     : null,
   supersededBy:
     d.supersededBy && replacedBy
-      ? { title: `${replacedBy.data.number}, ${replacedBy.data.title}`, href: `/policy-tracker/${replacedBy.id}/`, relation: d.supersededBy.relation }
+      ? { title: replacedBy.data.number, href: `/policy-tracker/${replacedBy.id}/`, relation: d.supersededBy.relation }
       : null,
 });
 const effects = d.openModelEffects;
@@ -154,12 +154,12 @@ const ld = {
 
         <article class="block">
           <h2>In plain English</h2>
-          <p><span class="claim claim--fact">Fact</span>{d.factualSummary}</p>
+          <p><span class="claim claim--fact">Fact</span> {d.factualSummary}</p>
         </article>
 
         <article class="block">
           <h2>What the text says about open models</h2>
-          <p><span class="claim claim--fact">From the text</span>{d.openAIRelevance}</p>
+          <p><span class="claim claim--fact">From the text</span> {d.openAIRelevance}</p>
         </article>
 
         <article class="block block--analysis">
@@ -192,8 +192,9 @@ const ld = {
               <h2 id="effects-h">Where it could hurt open models</h2>
               <p class="muted effects__intro">
                 Our analysis of how this {d.type === 'bill' ? (group === 'passed' ? 'law' : 'bill') : 'action'} could affect open-source and open-weight AI. Points marked From the text come from
-                the section shown; Our reading is our interpretation. {effects.basedOn}
+                the section shown; Our reading is our interpretation.
               </p>
+              <p class="muted effects__intro">Based on: {effects.basedOn}</p>
               {effects.groups.map((g) => (
                 <section class="effects__group">
                   <h3>{EFFECT_GROUP_LABEL[g.who]}</h3>
@@ -204,7 +205,7 @@ const ld = {
                           <span class="claim claim--fact">From the text</span>
                         ) : (
                           <span class="claim claim--argument">Our reading</span>
-                        )}
+                        )}{' '}
                         {pt.text}
                         {pt.cite && <span class="effects__cite"> ({pt.cite})</span>}
                       </li>
@@ -218,20 +219,29 @@ const ld = {
                   <ul role="list">
                     {effects.costs.map((c) => (
                       <li>
-                        <span class="claim claim--prediction">Prediction</span>
+                        <span class="claim claim--prediction">Prediction</span>{' '}
                         {c.text}
                       </li>
                     ))}
                   </ul>
                 </section>
               )}
-              {effects.notTouched && <p class="effects__note">{effects.notTouched}</p>}
+              {effects.notTouched && (
+                <p class="effects__note">
+                  <span class="claim claim--argument">Our reading</span> {effects.notTouched}
+                </p>
+              )}
               {effects.limits && effects.limits.length > 0 && (
                 <section class="effects__group">
                   <h3>What limits these effects</h3>
                   <ul role="list">
                     {effects.limits.map((l) => (
                       <li>
+                        {l.basis === 'reading' && (
+                          <>
+                            <span class="claim claim--argument">Our reading</span>{' '}
+                          </>
+                        )}
                         {l.text}
                         {l.cite && <span class="effects__cite"> ({l.cite})</span>}
                       </li>
@@ -239,7 +249,7 @@ const ld = {
                   </ul>
                 </section>
               )}
-              <p class="effects__note muted">Checked against the text on {formatDate(effects.verifiedAt)}. This is not legal advice.</p>
+              <p class="effects__note muted">Checked against the text named above on {formatDate(effects.verifiedAt)}. This is not legal advice.</p>
             </article>
           )
         }

@@ -55,7 +55,7 @@
   "notes": "Text reviewed is the introduced version. BILLSTATUS last updated 2026-12-12.",
   "analysis": {
     "position": "oppose",
-    "summary": "We oppose H.R. 11301 as written.\n\nSecurity concerns about foreign AI models deserve a serious answer. This bill answers them by making people identify themselves before they download or upload certain open models. Sites that host a covered model would have to collect a name, country, affiliation and verified email and phone number before a download, and keep a record of who downloaded what. Individuals who upload a covered model would have to give a government ID.\n\nThe bill also reaches models built from a covered one by fine-tuning, distilling, merging or quantizing, whoever did the work, so an American developer's own version could be covered if it also meets the bill's size or designation test. Small community hosts would carry the same duties as large platforms.\n\nRules should target harmful conduct, protect the right to publish, study and build on open models, and not make anonymous research or small hosts casualties of a rule aimed at foreign governments.",
+    "summary": "We oppose H.R. 11301 as written.\n\nSecurity concerns about foreign AI models deserve a serious answer. This bill answers them by making people identify themselves before they download or upload certain open models. Sites that host a covered model would have to collect a name, country, affiliation and verified email and phone number before a download, and keep a record of who downloaded what. Individuals who upload a covered model would have to give a government ID.\n\nThe bill also reaches models built from a foreign-developed model by fine-tuning, distilling, merging or quantizing, whoever did the work. An American developer's own version could be covered if it meets the bill's size level, is designated by Commerce, or is declared for a covered use. AI agents from a covered source are covered with no size test at all. Small community hosts would carry the same duties as large platforms.\n\nRules should target harmful conduct, protect the right to publish, study and build on open models, and not make anonymous research or small hosts casualties of a rule aimed at foreign governments.",
     "review": {
       "status": "approved",
       "reviewedAt": "2026-12-17"
@@ -80,6 +80,11 @@
             "text": "A model 'derived from' a foundation model developed or provided by a foreign entity of concern can itself be covered. 'Derived from' includes fine-tuning, distilling, merging, quantizing or otherwise changing the weights. The definition does not depend on who does that work.",
             "cite": "2(f)(5)(A)(ii); 2(f)(8)",
             "quote": "fine-tuning, distilling, merging, quantizing, or otherwise modifying the weights"
+          },
+          {
+            "basis": "text",
+            "text": "AI agents and tools can be covered too. An AI agent developed or provided by a foreign entity of concern, or derived from such an entity's foundation model, is covered with no size, designation or declaration test; that test applies only to foundation models. A tool (software, a dataset or another component) is covered if it is designed or marketed to help a model or agent perform a covered use, or to remove a covered model's safety training.",
+            "cite": "2(f)(2), (5), (15)"
           },
           {
             "basis": "text",
@@ -164,11 +169,12 @@
         "cite": "2(f)(5)(B); 2(f)(7)"
       },
       {
-        "text": "Commerce can designate only models that also meet the foreign-origin or derived-from test.",
-        "cite": "2(c)(2); 2(f)(5)(A)"
+        "text": "As the definition is drafted, Commerce can designate only models that also meet the foreign-origin or derived-from test.",
+        "cite": "2(c)(2); 2(f)(5)(A)",
+        "basis": "reading"
       },
       {
-        "text": "The bill does not require registration for models that are not covered, and does not require review or approval of a model before upload. A host may not deny access to a user who complies.",
+        "text": "The bill does not require registration for models that are not covered, and does not require review or approval of a model before upload. The bill does not authorize denying access to a user who complies.",
         "cite": "2(e)"
       },
       {

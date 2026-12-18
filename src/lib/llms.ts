@@ -71,16 +71,16 @@ type Effects = NonNullable<Leg['data']['openModelEffects']>;
 function effectsText(e: Effects) {
   const cite = (c?: string | null) => (c ? ` (${c})` : '');
   return [
-    e.basedOn,
+    `Based on: ${e.basedOn}`,
     ...e.groups.map(
       (g) =>
-        `${EFFECT_GROUP_LABEL[g.who as keyof typeof EFFECT_GROUP_LABEL]}:\n${g.points
+        `${EFFECT_GROUP_LABEL[g.who]}:\n${g.points
           .map((p) => `- [${p.basis === 'text' ? 'From the text' : 'Our reading'}] ${p.text}${cite(p.cite)}`)
           .join('\n')}`,
     ),
     e.costs?.length ? `Costs for everyday people:\n${e.costs.map((c) => `- [Prediction] ${c.text}`).join('\n')}` : '',
-    e.notTouched ?? '',
-    e.limits?.length ? `What limits these effects:\n${e.limits.map((l) => `- ${l.text}${cite(l.cite)}`).join('\n')}` : '',
+    e.notTouched ? `[Our reading] ${e.notTouched}` : '',
+    e.limits?.length ? `What limits these effects:\n${e.limits.map((l) => `- ${l.basis === 'reading' ? '[Our reading] ' : ''}${l.text}${cite(l.cite)}`).join('\n')}` : '',
     `Checked against the text on ${formatDate(e.verifiedAt)}.`,
   ]
     .filter(Boolean)

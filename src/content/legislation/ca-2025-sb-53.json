@@ -26,7 +26,7 @@
     "compute"
   ],
   "factualSummary": "Requires large frontier developers (those training models with more than 10²⁶ operations and with annual gross revenue over $500 million) to publish frontier AI frameworks and periodically send summaries of catastrophic-risk assessments to the California Office of Emergency Services. All frontier developers must publish transparency reports when deploying new frontier models and report critical safety incidents to CalOES, generally within 15 days. It adds whistleblower protections for covered employees, civil penalties of up to $1 million per violation enforced by the Attorney General, and a consortium to develop a framework for a public computing cluster ('CalCompute').",
-  "openAIRelevance": "Coverage is set by training compute (and revenue for the 'large' tier), not by release method. The text does not single out open-source or open-weight models; its one mention is that the Department of Technology must take into account input from 'the open-source community', among others, when recommending updates to the definitions. 'Deploy' means making a frontier model available to a third party 'for use, modification, copying, or combination with other software', and the framework duty covers securing 'unreleased model weights'.",
+  "openAIRelevance": "Coverage is set by training compute (and revenue for the 'large' tier), not by release method. In Business and Professions Code 22757.10 to 22757.16, the text does not single out open-source or open-weight models; its one mention is that the Department of Technology must take into account input from 'the open-source community', among others, when recommending updates to the definitions. 'Deploy' means making a frontier model available to a third party 'for use, modification, copying, or combination with other software', and the framework duty covers securing 'unreleased model weights'.",
   "sources": [
     {
       "label": "Office of the Governor signing release",
@@ -46,14 +46,14 @@
   "analysis": null,
   "recommendedAction": null,
   "openModelEffects": {
-    "basedOn": "California Business and Professions Code 22757.10 to 22757.16, read from a public mirror; the official site blocks automated reading. Other parts of SB 53, such as the whistleblower and CalCompute sections, were not checked for this list.",
+    "basedOn": "California Business and Professions Code 22757.10 to 22757.16, from a public copy of the code. Other parts of SB 53, such as the whistleblower and CalCompute sections, were not checked for this list.",
     "groups": [
       {
         "who": "developers",
         "points": [
           {
             "basis": "text",
-            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the original training run and any later fine-tuning, reinforcement learning or other material changes the developer applies to a preceding foundation model.",
             "cite": "22757.11(h), (i)",
             "quote": "subsequent fine-tuning, reinforcement learning, or other material modifications the developer applies to a preceding foundation model"
           },
@@ -132,7 +132,7 @@
         "cite": "22757.15(a)"
       },
       {
-        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "text": "Under the category for model weights, theft of or unauthorized access to weights is a critical safety incident only if it results in death or bodily injury. A theft that leads to catastrophic harm could still count under another category.",
         "cite": "22757.11(d)(1)"
       },
       {

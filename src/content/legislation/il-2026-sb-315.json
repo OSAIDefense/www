@@ -31,7 +31,7 @@
     "disclosure",
     "licensing"
   ],
-  "factualSummary": "Creates the Artificial Intelligence Safety Measures Act. Every frontier developer must publish a transparency report before or when deploying a new or substantially modified frontier model, and report critical safety incidents to the Illinois Emergency Management Agency and Office of Homeland Security. Large frontier developers must file disclosure statements and pay fees from January 1, 2027, and from January 1, 2028 must write, publish and follow frontier AI frameworks and undergo annual independent third-party audits. The Act adds whistleblower protections and civil penalties of up to $1,000,000 for a first violation and $3,000,000 for later ones, enforced only by the Attorney General, with no private right of action.",
+  "factualSummary": "Creates the Artificial Intelligence Safety Measures Act. Every frontier developer must publish a transparency report before or when deploying a new or substantially modified frontier model, and report critical safety incidents to the Illinois Emergency Management Agency and Office of Homeland Security. Large frontier developers must file disclosure statements and pay fees from January 1, 2027, and from January 1, 2028 must write, publish and follow frontier AI frameworks and undergo annual independent third-party audits. The Act adds whistleblower protections and civil penalties of up to $1,000,000 for a first violation and $3,000,000 for later ones, brought only by the Attorney General; the Agency can also fine $1,000 a day for missing disclosure filings. There is no private right of action.",
   "openAIRelevance": "The enrolled text does not mention open-source or open-weight models. Coverage turns on compute (frontier model: trained with more than 10²⁶ operations, including fine-tuning and other material modifications) and revenue (large frontier developer: over $500,000,000 annual gross revenue with affiliates).",
   "sources": [
     {
@@ -55,7 +55,7 @@
         "points": [
           {
             "basis": "text",
-            "text": "The law covers anyone who trains, or starts training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "text": "The law covers anyone who trains, or starts training, a model with more than 10²⁶ operations of computing power. The count includes the original training run and any later fine-tuning, reinforcement learning or other material changes the developer applies to a preceding foundation model.",
             "cite": "Sec. 5 ('Frontier developer', 'Frontier model')",
             "quote": "other material modifications the developer applies to a preceding foundation model"
           },
@@ -139,11 +139,11 @@
         "cite": "Sec. 5 ('Catastrophic risk')"
       },
       {
-        "text": "The civil penalties name only large frontier developers, and the law creates no private right to sue.",
+        "text": "The Section 25 civil penalties name only large frontier developers, and the law creates no private right to sue.",
         "cite": "Sec. 25(a), (d)"
       },
       {
-        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "text": "Under the category for model weights, theft of or unauthorized access to weights is a critical safety incident only if it results in death or bodily injury. A theft that leads to catastrophic harm could still count under another category.",
         "cite": "Sec. 5 ('Critical safety incident')"
       },
       {

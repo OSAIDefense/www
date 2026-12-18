@@ -42,14 +42,14 @@
   "analysis": null,
   "recommendedAction": null,
   "openModelEffects": {
-    "basedOn": "New York S8828 as introduced; signed as Chapter 96 of 2026, chaptered text not checked.",
+    "basedOn": "New York S8828 as introduced. It was signed as Chapter 96 of 2026; we have not checked the final signed text, so details may differ.",
     "groups": [
       {
         "who": "developers",
         "points": [
           {
             "basis": "text",
-            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the developer's own later fine-tuning, reinforcement learning and other material changes.",
+            "text": "The law covers anyone who trained, or started training, a model with more than 10²⁶ operations of computing power. The count includes the original training run and any later fine-tuning, reinforcement learning or other material changes the developer applies to a preceding foundation model.",
             "cite": "1420(8), (9)",
             "quote": "subsequent fine-tuning, reinforcement learning, or other material modifications the developer applies to a preceding foundation model"
           },
@@ -133,11 +133,11 @@
         "cite": "1420(5)(b)"
       },
       {
-        "text": "The Attorney General's penalties name only large frontier developers, and the law creates no private right to sue.",
+        "text": "The Attorney General's penalties in 1427 name only large frontier developers, and the law creates no private right to sue.",
         "cite": "1427(1), (2)"
       },
       {
-        "text": "Theft of, or unauthorized access to, model weights is a critical safety incident only if it results in death or bodily injury.",
+        "text": "Under the category for model weights, theft of or unauthorized access to weights is a critical safety incident only if it results in death or bodily injury. A theft that leads to catastrophic harm could still count under another category.",
         "cite": "1420(4)(a)"
       },
       {

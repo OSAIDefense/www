@@ -64,7 +64,7 @@
   "analysis": null,
   "recommendedAction": null,
   "openModelEffects": {
-    "basedOn": "Colorado SB26-189 as passed (pre-signature print).",
+    "basedOn": "Colorado SB26-189 as passed by the legislature, before signature. We have not checked the final signed text, so details may differ.",
     "groups": [
       {
         "who": "developers",
@@ -148,7 +148,8 @@
       },
       {
         "text": "A preceding developer that makes an ADMT commercially available is not a developer when an unaffiliated person modifies it in a way that changes its intended use. Whether weights given away for free are 'commercially available' is unclear.",
-        "cite": "6-1-1701(8)(b)(II)"
+        "cite": "6-1-1701(8)(b)(II)",
+        "basis": "reading"
       },
       {
         "text": "A component maker is not a developer if its component is built into a covered ADMT without its actual knowledge.",

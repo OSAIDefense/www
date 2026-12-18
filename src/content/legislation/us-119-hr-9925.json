@@ -150,7 +150,8 @@
     "limits": [
       {
         "text": "States could not adopt or enforce new duties on AI developers for frontier risk disclosure, outside audits (including state demands for access to model weights) or incident reporting. Some state powers are kept, such as general laws, rules on deployers and users, child safety, and state purchasing. The ban covers any entity that builds, trains or owns a model, not only frontier developers. 'New' is not defined, so whether existing California, New York or Illinois laws would be displaced is unclear.",
-        "cite": "9(a), (b), (c), (d)"
+        "cite": "9(a), (b), (c), (d)",
+        "basis": "reading"
       },
       {
         "text": "Commerce can only raise the compute, revenue and spending thresholds, not lower them.",
