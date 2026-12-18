@@ -24,7 +24,7 @@ export const site = {
    * Set PUBLIC_FORMS_ENDPOINT at build time, e.g. the forms Worker in
    * services/forms. When unset, forms render disabled with a clear notice.
    */
-  formsEndpoint: import.meta.env.PUBLIC_FORMS_ENDPOINT as string | undefined,
+  formsEndpoint: (import.meta.env.PUBLIC_FORMS_ENDPOINT as string | undefined)?.trim().replace(/\/+$/, '') || undefined,
 
   /** Cloudflare Turnstile site key for the forms, if configured. */
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined,

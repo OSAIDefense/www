@@ -1,6 +1,6 @@
 /**
- * Pure CSV/YAML parsing, contact selection, Census Geocoder response parsing,
- * and district matching helpers for state legislator lookup.
+ * Pure CSV/YAML parsing, contact selection, and district matching helpers
+ * for state legislator lookup.
  *
  * Kept free of Node built-ins so both `scripts/build-officials.mjs` and the
  * client-side `RepLookup` component share one tested implementation.
@@ -11,16 +11,6 @@ export const OPENSTATES_JURISDICTIONS = [
   'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH',
   'OK', 'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
 ];
-
-const FIPS_TO_STATE = {
-  '01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA', '08': 'CO', '09': 'CT', '10': 'DE', '11': 'DC',
-  '12': 'FL', '13': 'GA', '15': 'HI', '16': 'ID', '17': 'IL', '18': 'IN', '19': 'IA', '20': 'KS', '21': 'KY',
-  '22': 'LA', '23': 'ME', '24': 'MD', '25': 'MA', '26': 'MI', '27': 'MN', '28': 'MS', '29': 'MO', '30': 'MT',
-  '31': 'NE', '32': 'NV', '33': 'NH', '34': 'NJ', '35': 'NM', '36': 'NY', '37': 'NC', '38': 'ND', '39': 'OH',
-  '40': 'OK', '41': 'OR', '42': 'PA', '44': 'RI', '45': 'SC', '46': 'SD', '47': 'TN', '48': 'TX', '49': 'UT',
-  '50': 'VT', '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI', '56': 'WY', '60': 'AS', '66': 'GU', '69': 'MP',
-  '72': 'PR', '78': 'VI',
-};
 
 const ORDINALS = {
   '1st': 'first', '2nd': 'second', '3rd': 'third', '4th': 'fourth', '5th': 'fifth',
@@ -355,47 +345,6 @@ export function matchStateDistrict(stateDir, chamber, censusDistrictLabel) {
     if (seats.length) return seats;
   }
   return [];
-}
-
-/**
- * Extract exact congressional and state legislative districts from a U.S. Census
- * Bureau Geocoder `geographies` response payload.
- */
-export function parseCensusGeographies(payload) {
-  const match = payload?.result?.addressMatches?.[0];
-  if (!match) return null;
-  const geos = match.geographies ?? {};
-  const keys = Object.keys(geos);
-
-  const cdKey = keys.find((k) => /Congressional Districts/i.test(k));
-  const upKey = keys.find((k) => /State Legislative Districts\s*-\s*Upper/i.test(k));
-  const loKey = keys.find((k) => /State Legislative Districts\s*-\s*Lower/i.test(k));
-
-  const cdRec = cdKey ? geos[cdKey]?.[0] : undefined;
-  const upRec = upKey ? geos[upKey]?.[0] : undefined;
-  const loRec = loKey ? geos[loKey]?.[0] : undefined;
-
-  const stateFips = geos.States?.[0]?.STATE ?? cdRec?.STATE ?? upRec?.STATE ?? loRec?.STATE ?? cdRec?.GEOID?.slice(0, 2);
-  const state = geos.States?.[0]?.STUSAB ?? (stateFips ? FIPS_TO_STATE[stateFips] : undefined);
-  if (!state) return null;
-
-  let cd = null;
-  if (cdRec?.GEOID && cdRec.GEOID.length >= 4) {
-    let dist = cdRec.GEOID.slice(2);
-    if (dist === '98' || dist === 'ZZ') dist = '00';
-    cd = `${state}${dist}`;
-  }
-
-  const upper = upRec?.NAME && !/not defined/i.test(upRec.NAME) ? cleanText(upRec.NAME) : null;
-  const lower = loRec?.NAME && !/not defined/i.test(loRec.NAME) ? cleanText(loRec.NAME) : null;
-
-  return {
-    matchedAddress: cleanText(match.matchedAddress),
-    state,
-    cd,
-    upper,
-    lower,
-  };
 }
 
 /** Format a human-readable role line for a state legislator card. */
