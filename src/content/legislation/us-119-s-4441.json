@@ -54,5 +54,83 @@
   "verifiedAt": "2026-12-11",
   "notes": "Companion to H.R. 2385. Only portions of the introduced text were reviewed. BILLSTATUS last updated 2026-09-08.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo). Section 2(a) adds sections 5601 to 5604 to the National Artificial Intelligence Initiative Act of 2020; cites below use those new numbers.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Only U.S.-based researchers, educators and students affiliated with certain U.S. entities, and employees of federal agencies, Congress, legislative and judicial branch agencies and federally funded research centers with a demonstrable mission need, can use the NAIRR. The entities are universities, nonprofits, federal agencies, Congress and the courts, federally funded research centers, small businesses that have received federal funding (such as SBIR or STTR awards), groups of these, or entities NSF and OSTP approve.",
+            "cite": "5604(a)(1)(A), (B); 5604(a)(2)",
+            "quote": "that has received funding from an Executive agency"
+          },
+          {
+            "basis": "reading",
+            "text": "Independent open-source developers, volunteer projects with no nonprofit behind them, and startups with no federal funding are not on the list. Unless NSF and OSTP approve them, they may be shut out of free compute that university and funded teams can use.",
+            "cite": "5604(a)(2)"
+          },
+          {
+            "basis": "text",
+            "text": "Access may carry fees. The fee schedule may charge cost-based fees to specified users, and how much the free tier covers depends on available funds and demand.",
+            "cite": "5604(d)(1)(B), (C)",
+            "quote": "may include cost-based charges for specified eligible users"
+          },
+          {
+            "basis": "reading",
+            "text": "Small open-source teams with no budget could get less out of the NAIRR than groups that can pay for use beyond the free tier.",
+            "cite": "5604(d)(1)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "A small company building on open models qualifies only if it has already received federal funding, or NSF and OSTP approve it. Others could compete against funded peers that get free or subsidized compute.",
+            "cite": "5604(a)(2)(A)(ii)(V), (B)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "The bill puts no duties on people who build, host, download or use AI models outside the NAIRR. Its rules apply only to those who choose to use NAIRR resources.",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The program office must set policies to encourage software built to run the NAIRR, and software built using NAIRR resources, to be open-source.",
+        "cite": "5604(c)"
+      },
+      {
+        "basis": "text",
+        "text": "NAIRR resources must include computing, data, software, models, testbeds and educational resources.",
+        "cite": "5603(1)"
+      },
+      {
+        "basis": "text",
+        "text": "If a fee schedule is set, it must include a free tier of access for eligible users, based on available funds and anticipated costs and demand.",
+        "cite": "5604(a); 5604(d)(1)(B)"
+      },
+      {
+        "basis": "reading",
+        "text": "Outside the NAIRR's own terms of use, nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models.",
+        "cite": "5603; 5604"
+      }
+    ],
+    "limits": [
+      {
+        "text": "The open-source policy names software and only encourages it. The text does not say whether model weights trained with NAIRR resources count as software.",
+        "cite": "5604(c)",
+        "basis": "reading"
+      },
+      {
+        "text": "The text lists models among NAIRR resources but does not require them to be open.",
+        "cite": "5603(1)",
+        "basis": "reading"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

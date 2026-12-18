@@ -35,7 +35,7 @@
     "liability",
     "preemption"
   ],
-  "factualSummary": "Creates a federal products-liability framework treating AI systems as 'covered products', with claims against developers for defective design, failure to warn, breach of express warranty and related theories. Deployers can be held liable in place of a developer that is not subject to the court's jurisdiction or is insolvent, and can otherwise seek dismissal when the developer is a party. The Act supersedes state law only where it conflicts and lets states enact stronger protections.",
+  "factualSummary": "Creates a federal products-liability framework treating AI systems as 'covered products', with claims against developers for defective design, failure to warn, breach of express warranty and related theories. Deployers can be held liable in place of a developer that is not subject to the court's jurisdiction or is insolvent, and can otherwise seek dismissal when the developer is a party. The Act supersedes state law only where it conflicts and lets states enact stronger protections. Developers are strictly liable for defective products even if they used all possible care and had no contract with the person harmed. Contract and terms-and-conditions language that waives rights or unreasonably limits liability is unenforceable. A foreign developer must name a U.S. agent or may not deploy in the United States. The Act applies to cases filed after it becomes law, even for earlier harm or conduct.",
   "openAIRelevance": "A 'developer' is anyone who designs, codes, produces, owns, or substantially modifies an AI system for their own use or for third-party use; the text contains no open-source exemption or compute threshold. Deployers who make 'substantial modifications' can take on developer-like exposure.",
   "sources": [
     {
@@ -54,5 +54,153 @@
   "verifiedAt": "2026-12-11",
   "notes": "Short title expansion in the text: 'Aligning Incentives for Leadership, Excellence, and Advancement in Development Act'. Cosponsors as of BILLSTATUS update 2026-11-17: Hawley, Welch, King, Blackburn, Kaine.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A 'developer' is anyone who designs, codes, produces, owns or substantially modifies an AI system, for their own personal or commercial use or for others. The text has no exemption for free or open-source releases and no size or compute threshold.",
+            "cite": "3(3); 3(6)",
+            "quote": "designs, codes, produces, owns, or substantially modifies"
+          },
+          {
+            "basis": "text",
+            "text": "A developer is strictly liable for harm from an AI system that was, when sold or distributed, defective and unreasonably dangerous when used or misused in a reasonably foreseeable way. This applies even if the developer used all possible care, and even if the person harmed never bought from or had a contract with the developer.",
+            "cite": "101(a)(4); 101(d)(1)",
+            "quote": "in a defective condition unreasonably dangerous when used or misused in a reasonably foreseeable manner"
+          },
+          {
+            "basis": "reading",
+            "text": "Publishing weights for anyone to download is likely 'distribution'. An open-weight publisher could be strictly liable for harm from a stranger's foreseeable misuse of a model it gave away free, with no sale or contract involved.",
+            "cite": "101(a)(4); 101(d)(1)(B)"
+          },
+          {
+            "basis": "text",
+            "text": "A use the developer intended does not count as a substantial modification or misuse, which is what would make a deployer liable as a developer. If a developer names no intended use, the intended use is inferred from the targeted market and manner of distribution.",
+            "cite": "102(a), (b)",
+            "quote": "intended use shall be inferred by the targeted market and manner of distribution"
+          },
+          {
+            "basis": "reading",
+            "text": "The shield for 'substantial modification' covers only changes the developer did not authorize or reasonably anticipate. Open licenses authorize changes, and fine-tuning open models is widely expected, so the original developer may stay liable for harm from other people's fine-tunes.",
+            "cite": "3(11)(A)(i); 101(d)(2)"
+          },
+          {
+            "basis": "text",
+            "text": "A developer may not include language in a contract with a deployer, and a developer or deployer may not include language in terms and conditions, that waives any right, rules out any forum or procedure, or unreasonably limits liability under this Act or state law. Such language is unenforceable. The U.S. Attorney General, state attorneys general and individuals can sue over a violation for an injunction and other relief, and the U.S. Attorney General can also seek civil penalties.",
+            "cite": "201(a), (b); 301",
+            "quote": "may not include language in terms and conditions"
+          },
+          {
+            "basis": "reading",
+            "text": "Open-source licenses usually say the software comes 'as is' with no liability. Such a clause may not protect the publisher against claims under this Act, and including it in a license could itself be a violation of section 201 that can be sued over.",
+            "cite": "201(b); 301"
+          },
+          {
+            "basis": "text",
+            "text": "The Act overrides state law only where the two conflict, and states may enact or enforce stronger protections. State claims remain alongside claims under this Act.",
+            "cite": "304(a), (b)",
+            "quote": "stronger than such protections under this Act"
+          },
+          {
+            "basis": "reading",
+            "text": "A developer could face suits under this Act and under state law at once, including under stronger state rules, which adds to its exposure.",
+            "cite": "304"
+          },
+          {
+            "basis": "text",
+            "text": "The Act applies to any case filed after it becomes law, even if the harm, or the conduct that caused it, happened before.",
+            "cite": "501",
+            "quote": "without regard to whether the harm that is the subject of the liability action"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "A 'deployer' is anyone who uses or operates an AI system for their own use or for others. If the developer is outside the court's reach, insolvent, or cannot otherwise be made to answer, the deployer may be held liable to the same extent the developer would be.",
+            "cite": "3(4); 302(a)",
+            "quote": "is insolvent, or cannot otherwise be made to answer for the harm"
+          },
+          {
+            "basis": "reading",
+            "text": "Many open models come from labs abroad, anonymous contributors or small volunteer groups. A business building on them could end up carrying the developer's full liability. That may push businesses toward closed vendors that can be sued and offer contract protection.",
+            "cite": "302(a), (b)"
+          }
+        ]
+      },
+      {
+        "who": "downloaders",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The definitions cover personal use. A person who runs a model at home is a deployer, and one who substantially changes it for personal use is a developer. Liability needs harm to someone else, but the text has no carve-out for personal or noncommercial use.",
+            "cite": "3(4)(A); 3(6)(A)"
+          },
+          {
+            "basis": "text",
+            "text": "A foreign developer must name a U.S. permanent resident as its agent before making an AI system available in the United States. A foreign developer that does not may not deploy any AI system here, and the Attorney General can go to court to stop it.",
+            "cite": "401; 402",
+            "quote": "may not deploy any covered product in the United States"
+          },
+          {
+            "basis": "reading",
+            "text": "'Foreign developer' is not defined. An open-weight lab abroad that never names an agent could be barred, and hosts may pull its models. People here could lose easy access to those models and to fine-tunes built on them.",
+            "cite": "401; 402"
+          }
+        ]
+      },
+      {
+        "who": "platforms",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "The text does not mention hosting sites. A service that runs models for others operates them 'for use by a third party' and so is a deployer. Whether a site that only stores weights for download is a deployer is unclear.",
+            "cite": "3(4)(B)"
+          }
+        ]
+      }
+    ],
+    "costs": [
+      {
+        "text": "Liability insurance, legal review and lawsuits cost money. Developers and deployers may build those costs into the price of AI products and services."
+      },
+      {
+        "text": "If publishing open weights carries strict liability that a license cannot limit, fewer free models may be released. People and small businesses could be left with paid, closed options."
+      }
+    ],
+    "notTouched": "Apart from the agent rule for foreign developers (401, 402) and the ban on liability-limiting language (201), the bill creates no licensing, registration or approval step for releasing a model. Its main burden is liability in court after harm.",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "Apart from the foreign agent rule (402) and the ban on liability-limiting language (201), the bill does not ban downloading, fine-tuning or sharing open models.",
+        "cite": "201; 402"
+      }
+    ],
+    "limits": [
+      {
+        "text": "A design claim usually needs proof that a reasonable alternative design would have reduced the risk, unless the design is manifestly unreasonable.",
+        "cite": "101(b)(1), (2)"
+      },
+      {
+        "text": "For a failure-to-warn claim, the developer must have known or reasonably foreseen the risk when the system left its control. There is no duty to warn about open and obvious risks, though risks are presumed not obvious to users under 18.",
+        "cite": "101(c)(3), (4)"
+      },
+      {
+        "text": "A developer is not strictly liable for harm caused solely by a substantial modification.",
+        "cite": "101(d)(2)"
+      },
+      {
+        "text": "A deployer that licenses an AI system is not liable just for owning or using it. A court must dismiss the deployer if the developer is a party, within reach and able to pay, and the deployer is not otherwise liable.",
+        "cite": "102(c); 302(b)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

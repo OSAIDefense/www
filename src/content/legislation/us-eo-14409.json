@@ -39,5 +39,88 @@
   "verifiedAt": "2026-12-11",
   "notes": "Executive action, not legislation. The 'open-weights' tag reflects the release/distribution language in sec. 3(c). Implementation status not checked.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The order as published in the Federal Register (91 FR 34565, June 5, 2026).",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Agencies must build a classified benchmarking process to assess AI models' advanced cyber capabilities and set the threshold for a 'covered frontier model'. The NSA Director makes the call, and assessments are shared with developers and researchers 'as appropriate'.",
+            "cite": "3(a)",
+            "quote": "classified benchmarking process"
+          },
+          {
+            "basis": "reading",
+            "text": "Because the benchmark is classified, open-model developers may not be able to tell in advance whether their model would be designated, or to check the result.",
+            "cite": "3(a)"
+          },
+          {
+            "basis": "text",
+            "text": "Agencies must design a voluntary framework in which developers give the government access to covered frontier models for up to 30 days before releasing them to other trusted partners, and work with the government to pick those partners.",
+            "cite": "3(b)(ii), (iii)",
+            "quote": "for a period of up to 30 days before they plan to release such models to other trusted partners"
+          },
+          {
+            "basis": "reading",
+            "text": "The framework assumes a staged release: government first, then chosen partners, then others. An open-weight release goes to everyone at once. If this becomes the expected practice, open releases could be seen as less responsible, or developers could face pressure to hold back weights.",
+            "cite": "3(b)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "CISA guidance must help agencies, state and local governments and critical infrastructure operators such as rural hospitals, community banks and local utilities get cybersecurity tools, including covered frontier models where appropriate.",
+            "cite": "2(c)(iii)",
+            "quote": "where appropriate, covered frontier models"
+          },
+          {
+            "basis": "reading",
+            "text": "If these programs favor covered frontier models that went through the government framework, businesses offering security tools built on open models could find it harder to compete for that work.",
+            "cite": "2(c)(iii); 3(b)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "An executive order directs federal agencies. This one puts no duties on people who build, host, download or use AI models, and says it creates no rights anyone can enforce in court (5(c)).",
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The order says its frontier-model section does not authorize any mandatory government license, preclearance or permit for developing, publishing, releasing or distributing new AI models, including frontier models.",
+        "cite": "3(c)"
+      },
+      {
+        "basis": "text",
+        "text": "The pre-release access framework is voluntary.",
+        "cite": "3(b)"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the order restricts downloading, fine-tuning, sharing or deploying open models.",
+        "cite": "3(c)"
+      }
+    ],
+    "limits": [
+      {
+        "text": "The criminal enforcement priority targets anyone who uses AI to illegally access or damage a computer without authorization, or who uses AI while engaged in such illegal access to further any other crime.",
+        "cite": "4"
+      },
+      {
+        "text": "Section 4 names people who misuse AI. It does not name people who build or share models.",
+        "cite": "4",
+        "basis": "reading"
+      },
+      {
+        "text": "The no-licensing clause in 3(c) covers only 'this section' (section 3), and the order says nothing in it impairs the authority granted by law to any agency.",
+        "cite": "3(c); 5(a)(i)",
+        "basis": "text"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

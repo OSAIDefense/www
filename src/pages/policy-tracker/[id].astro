@@ -255,6 +255,27 @@ const ld = {
         }
 
         {
+          effects?.protects && effects.protects.length > 0 && (
+            <article class="block block--effects" aria-labelledby="protects-h">
+              <h2 id="protects-h">Where it protects open models</h2>
+              <ul role="list">
+                {effects.protects.map((l) => (
+                  <li>
+                    {l.basis === 'reading' ? (
+                      <span class="claim claim--argument">Our reading</span>
+                    ) : (
+                      <span class="claim claim--fact">From the text</span>
+                    )}{' '}
+                    {l.text}
+                    {l.cite && <span class="effects__cite"> ({l.cite})</span>}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )
+        }
+
+        {
           canContact && (
             <section class="block block--contact" id="contact" aria-labelledby="contact-h">
               <h2 id="contact-h">Contact your lawmakers about {hasNumber ? d.number : `the ${d.title.replace(/^the /i, '')}`}</h2>

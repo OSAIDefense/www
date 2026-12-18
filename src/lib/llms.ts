@@ -80,6 +80,9 @@ function effectsText(e: Effects) {
     ),
     e.costs?.length ? `Costs for everyday people:\n${e.costs.map((c) => `- [Prediction] ${c.text}`).join('\n')}` : '',
     e.notTouched ? `[Our reading] ${e.notTouched}` : '',
+    e.protects?.length
+      ? `Where it protects open models:\n${e.protects.map((l) => `- [${l.basis === 'reading' ? 'Our reading' : 'From the text'}] ${l.text}${cite(l.cite)}`).join('\n')}`
+      : '',
     e.limits?.length ? `What limits these effects:\n${e.limits.map((l) => `- ${l.basis === 'reading' ? '[Our reading] ' : ''}${l.text}${cite(l.cite)}`).join('\n')}` : '',
     `Checked against the text on ${formatDate(e.verifiedAt)}.`,
   ]
@@ -214,8 +217,8 @@ export async function llmsFullTxt() {
         .join('\n\n');
     }),
 
-    '## Where bills could hurt open models',
-    'Our analysis of how each bill or law could affect open-source and open-weight AI. This is not a formal position: positions appear only in the bill reviews above. [From the text] points cite the section they come from; [Our reading] is our interpretation; [Prediction] is our forecast.',
+    '## How bills could affect open models',
+    'Our analysis of where each bill or law could hurt open-source and open-weight AI, and where it protects them. This is not a formal position: positions appear only in the bill reviews above. [From the text] points cite the section they come from; [Our reading] is our interpretation; [Prediction] is our forecast.',
     ...withEffects.map((l) => [`### ${billName(l)}`, `Page: ${u(`/policy-tracker/${l.id}/`)}`, effectsText(l.data.openModelEffects!)].join('\n\n')),
 
     '## Campaigns',

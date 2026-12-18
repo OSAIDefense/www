@@ -147,6 +147,23 @@
         "text": "If developers decide open releases are too risky under these rules, fewer models could be released openly, leaving schools, small businesses and individuals with fewer free and low-cost choices."
       }
     ],
+    "protects": [
+      {
+        "basis": "text",
+        "text": "Commerce may by regulation raise the compute, revenue and spending thresholds. The text gives it no power to lower them.",
+        "cite": "3(f)(1)"
+      },
+      {
+        "basis": "reading",
+        "text": "Nothing in the bill restricts downloading, fine-tuning or sharing open models trained with 10²⁶ operations or less, unless they are built from a frontier model named in an emergency order.",
+        "cite": "2(11), (12); 8(d)(3)"
+      },
+      {
+        "basis": "text",
+        "text": "Section 8 is the only way any federal official, including the President, may suspend or restrict a frontier developer's development, deployment or internal use of a frontier model on the ground of imminent catastrophic risk. An action taken outside it is unenforceable.",
+        "cite": "8(l)(1), (3)"
+      }
+    ],
     "limits": [
       {
         "text": "States could not adopt or enforce new duties on AI developers for frontier risk disclosure, outside audits (including state demands for access to model weights) or incident reporting. Some state powers are kept, such as general laws, rules on deployers and users, child safety, and state purchasing. The ban covers any entity that builds, trains or owns a model, not only frontier developers. 'New' is not defined, so whether existing California, New York or Illinois laws would be displaced is unclear.",
@@ -154,16 +171,8 @@
         "basis": "reading"
       },
       {
-        "text": "Commerce can only raise the compute, revenue and spending thresholds, not lower them.",
-        "cite": "3(f)(1)"
-      },
-      {
         "text": "A developer can ask for an expedited hearing within 10 days of a provisional order, and Commerce must show that adequate evidence supports the order. Provisional orders lapse within 45 days, and final orders after 90 days unless renewed.",
         "cite": "8(e)(3); 8(f)(2), (3); 8(j)"
-      },
-      {
-        "text": "Section 8 is the only way a federal official may restrict a frontier model on the ground of imminent catastrophic risk.",
-        "cite": "8(l)"
       },
       {
         "text": "Risk from model output that is publicly available in a similar form from another source is not a catastrophic risk, and making a model available to others mainly to develop or evaluate it is not deploying.",

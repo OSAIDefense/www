@@ -48,5 +48,112 @@
   "verifiedAt": "2026-12-11",
   "notes": "Full long short title in the text: 'Strengthening Artificial intelligence Normalization and Diffusion By Oversight and eXperimentation Act'. Topic tags are my classification. BILLSTATUS last updated 2026-09-08.",
   "analysis": null,
-  "recommendedAction": null
+  "recommendedAction": null,
+  "openModelEffects": {
+    "basedOn": "The bill as introduced (govinfo). Section 2 adds a new title VII (sections 701 to 703) to the National Science and Technology Policy, Organization, and Priorities Act of 1976; cites below use those new numbers.",
+    "groups": [
+      {
+        "who": "developers",
+        "points": [
+          {
+            "basis": "text",
+            "text": "To apply for a waiver, an applicant must confirm that it has, or plans to set up within 180 days of its agreement, a business incorporated or based in the United States from which its AI products or methods are deployed.",
+            "cite": "702(c)(1)(A)(ii)",
+            "quote": "a business that is incorporated or has a principal place of business in the United States"
+          },
+          {
+            "basis": "reading",
+            "text": "Individual developers and volunteer open-source projects with no business behind them would have to form one, within 180 days of an agreement, to take part.",
+            "cite": "702(c)(1)(A)(ii)"
+          },
+          {
+            "basis": "text",
+            "text": "The application must list each rule to be waived and why, weigh benefits against health, safety, economic and deception risks, explain how risks will be reduced, list every agency with a say, and describe any criminal convictions of the applicant or its senior managers or directors.",
+            "cite": "702(c)(1)(C), (D)",
+            "quote": "a description of any criminal conviction of the applicant"
+          },
+          {
+            "basis": "text",
+            "text": "A waiver holder must sign a written agreement with risk terms, report incidents that harm consumers within 72 hours, keep all program records open to inspection, post public notices to consumers, and file reports with the Director three times in the first 2-year term.",
+            "cite": "702(e); 702(k)(6); 702(l); 702(m); 702(n)(1)",
+            "quote": "not later than 72 hours after the incident occurs"
+          },
+          {
+            "basis": "reading",
+            "text": "This process favors applicants who can pay lawyers and compliance staff. A well-funded rival could get relief from a federal rule that still binds an open-source project that cannot afford to apply.",
+            "cite": "702(c); 702(e)"
+          },
+          {
+            "basis": "reading",
+            "text": "The program is built for offering AI 'on a limited basis' and 'temporarily', with risk terms the holder must keep to. Published weights cannot be recalled and the publisher cannot control how others use them, so an open-weight release may be hard to fit into a waiver.",
+            "cite": "702(a)(1); 702(e)(1)(B)"
+          }
+        ]
+      },
+      {
+        "who": "companies",
+        "points": [
+          {
+            "basis": "text",
+            "text": "Relief applies only to the person granted the waiver, only for the rules named in it, and only while that person follows its written agreement.",
+            "cite": "702(k)(2), (3)",
+            "quote": "shall not be subject to the criminal or civil enforcement of a covered provision"
+          },
+          {
+            "basis": "reading",
+            "text": "A business building on an open model may not share in a waiver held by the model's developer, and the developer may not share in the business's waiver. Each may need its own, unless the Director's own waiver route applies.",
+            "cite": "702(k)(2); 702(f)"
+          }
+        ]
+      },
+      {
+        "who": "users",
+        "points": [
+          {
+            "basis": "reading",
+            "text": "While a waiver is in effect, a federal rule that normally protects people who use an AI product may not be enforced against that product.",
+            "cite": "702(k)(2), (3)"
+          }
+        ]
+      }
+    ],
+    "notTouched": "The program is optional. The bill puts no new duties on anyone who does not apply, including people who build, host, download or use open models.",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "Nothing in the bill restricts downloading, fine-tuning, sharing or deploying open models. It only offers a way to ask for relief from existing federal rules.",
+        "cite": "702(a)(1)"
+      },
+      {
+        "basis": "text",
+        "text": "The Director can submit a waiver application on his or her own. If it is granted, the Director publishes notice of it in the Federal Register, and any person may apply to use the waiver, but only by meeting the written agreement requirements of 702(e).",
+        "cite": "702(c)(3); 702(f)(1), (2)"
+      },
+      {
+        "basis": "reading",
+        "text": "That route could let small open-source teams benefit from a waiver without preparing a full application of their own.",
+        "cite": "702(f)"
+      },
+      {
+        "basis": "text",
+        "text": "Each year the Director must tell Congress which rules should be changed or repealed because the program showed people can operate safely without them. Congress gets a fast-track vote on those changes.",
+        "cite": "703(b); 703(c)"
+      }
+    ],
+    "limits": [
+      {
+        "text": "The Director may help an applicant fill out the application, including by naming the rules and agencies likely to be involved.",
+        "cite": "702(c)(2)"
+      },
+      {
+        "text": "No existing right of a consumer to sue for actual damages or an equitable remedy can be waived. Consumers must be told the product is being tested and that the provider is not immune from civil liability.",
+        "cite": "702(k)(1); 702(l)"
+      },
+      {
+        "text": "A waiver lasts 2 years and can be renewed up to 4 more times. The program ends 12 years after it starts.",
+        "cite": "702(i); 702(q)"
+      }
+    ],
+    "verifiedAt": "2026-12-17"
+  }
 }

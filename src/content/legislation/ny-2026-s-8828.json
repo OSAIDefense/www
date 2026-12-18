@@ -119,6 +119,13 @@
       }
     ],
     "notTouched": "Every written duty in the text is placed on frontier developers or large frontier developers. The only wider wording is the 'any person' penalty clause in 1428(5).",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "The duties fall on frontier developers, those who trained a model with more than 10²⁶ operations. Nothing in the text restricts anyone else from downloading, running, fine-tuning or sharing open models. The open questions are the 'any person' penalty clause in 1428(5) and whether a large fine-tune can make someone a frontier developer.",
+        "cite": "1420(8), (9); 1428(5)"
+      }
+    ],
     "limits": [
       {
         "text": "The law does not apply to accredited New York colleges and universities doing academic research on AI models, or to the Empire AI consortium.",

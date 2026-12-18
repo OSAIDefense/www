@@ -118,6 +118,13 @@
       }
     ],
     "notTouched": "The duties in these sections fall on frontier developers. They place no duties on people who download or run models, on sites that host them, or on people who use AI tools.",
+    "protects": [
+      {
+        "basis": "reading",
+        "text": "The duties in these sections fall only on frontier developers, those who trained a model with more than 10²⁶ operations. Nothing in them restricts anyone else from downloading, running, fine-tuning or sharing open models, though whether a large fine-tune can make someone a frontier developer is unclear.",
+        "cite": "22757.11(h), (i); 22757.12; 22757.13"
+      }
+    ],
     "limits": [
       {
         "text": "Risk from information a model outputs is not a catastrophic risk if the same information is publicly available in a similar form from a source other than a foundation model.",

@@ -163,6 +163,18 @@
         "text": "If hosts drop covered models rather than comply, people could lose free and low-cost access to those models and to fine-tunes built from them."
       }
     ],
+    "protects": [
+      {
+        "basis": "text",
+        "text": "The bill does not require registration to access any model, AI agent or tool that is not a covered model, and does not require a host or Commerce to review or approve a model before it is uploaded.",
+        "cite": "2(e)(2), (3)"
+      },
+      {
+        "basis": "reading",
+        "text": "Only models, agents and tools linked to a foreign entity of concern can be covered. For models that are not covered, nothing in the bill restricts downloading, fine-tuning, sharing or running them.",
+        "cite": "2(e)(2); 2(f)(5)"
+      }
+    ],
     "limits": [
       {
         "text": "A derived foundation model is covered only if it also meets the Commerce parameter level, is designated by Commerce, or its uploader declares it was trained, tuned or marketed for offensive cyber operations or chemical, biological, radiological or nuclear weapons.",
@@ -174,8 +186,8 @@
         "basis": "reading"
       },
       {
-        "text": "The bill does not require registration for models that are not covered, and does not require review or approval of a model before upload. The bill does not authorize denying access to a user who complies.",
-        "cite": "2(e)"
+        "text": "The bill does not authorize denying access to a user who complies.",
+        "cite": "2(e)(1)"
       },
       {
         "text": "Hosts may use registration data only to comply, may not sell it, and may not use it for ads, profiling or training AI models. They must delete it within 2 years after the user's account was last accessed.",

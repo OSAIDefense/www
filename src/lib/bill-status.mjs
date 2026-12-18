@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
  * Where a bill or law could hurt open models.
  *
  * Listing these harms is the organization's mission, not a position on
- * the bill (John, 12-17), so it is not gated by review. Every 'text'
+ * the bill, so it is not gated by review. Every 'text'
  * point carries the section it comes from; 'reading' points are our
  * reading and use could or may. Costs are always shown as a prediction.
  * `quote` is an exact phrase from the source, kept for checking against
@@ -16,6 +16,12 @@ const textPoint = z
   .object({ basis: z.literal('text'), text: z.string().min(1), cite: z.string().min(1), quote: z.string().min(1).nullish() })
   .strict();
 const readingPoint = z.object({ basis: z.literal('reading'), text: z.string().min(1), cite: z.string().min(1).nullish() }).strict();
+
+/** basis 'reading' shows the Our reading label; otherwise the item comes from the text and must cite its section. */
+const note = z
+  .object({ text: z.string().min(1), cite: z.string().min(1).nullish(), basis: z.enum(['text', 'reading']).nullish() })
+  .strict()
+  .refine((n) => n.basis === 'reading' || !!n.cite, { message: 'An item from the text needs its section in cite.' });
 
 export const EFFECT_GROUPS = /** @type {const} */ (['developers', 'companies', 'downloaders', 'platforms', 'users']);
 
@@ -40,17 +46,19 @@ export const openModelEffects = z
           })
           .strict(),
       )
-      .min(1),
+      .default([]),
     costs: z.array(z.object({ text: z.string().min(1) }).strict()).nullish(),
     /** Shown with the Our reading label. */
     notTouched: z.string().min(1).nullish(),
-    /** basis 'reading' shows the Our reading label; otherwise the limit comes from the cited text. */
-    limits: z
-      .array(z.object({ text: z.string().min(1), cite: z.string().min(1).nullish(), basis: z.enum(['text', 'reading']).nullish() }).strict())
-      .nullish(),
+    /** Where the text protects the freedom to use, download, fine-tune, share or deploy open models. */
+    protects: z.array(note).nullish(),
+    /** What narrows a burden. */
+    limits: z.array(note).nullish(),
     verifiedAt: z.string(),
   })
-  .strict();
+  .strict()
+  // A bill that does not hurt open models says so in notTouched instead of listing harms.
+  .refine((e) => e.groups.length > 0 || !!e.notTouched, { message: 'Give at least one group, or say in notTouched why there is none.' });
 
 /* ------------------------------------------------------------------ *
  * Does a campaign's text name this bill (and no other)?
