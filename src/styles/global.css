@@ -629,6 +629,10 @@ tr:last-child td {
   body {
     background: #fff;
   }
+  .reveal.is-pending {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- React forms ---------- */
@@ -717,6 +721,12 @@ tr:last-child td {
 }
 .chip input:focus-visible + span {
   box-shadow: var(--focus);
+}
+@media (forced-colors: active) {
+  .chip input:focus-visible + span {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .osai-form--dark label,
 .osai-form--dark .field-label {
