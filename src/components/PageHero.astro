@@ -20,7 +20,9 @@ const { eyebrow, title, lede, tone = 'ivory', crumbs } = Astro.props;
             </li>
             {crumbs.map((c) => (
               <li>
-                <a href={c.href}>{c.label}</a>
+                <a href={c.href} aria-current={c.href === Astro.url.pathname ? 'page' : undefined}>
+                  {c.label}
+                </a>
               </li>
             ))}
           </ol>
@@ -91,8 +93,9 @@ const { eyebrow, title, lede, tone = 'ivory', crumbs } = Astro.props;
     color: var(--blue-600);
     text-decoration: underline;
   }
+  /* Light enough to stay above 4.5:1 where the hero's blue glow sits behind the crumbs on phones. */
   .page-hero--navy .crumbs a,
   .page-hero--navy .crumbs li::before {
-    color: #7f8da8;
+    color: #aebad0;
   }
 </style>

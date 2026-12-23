@@ -30,7 +30,7 @@ export default function FilingsChart({ quarters }: { quarters: Q[] }) {
 
   return (
     <figure className="fchart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Quarterly federal lobbying filings mentioning artificial intelligence, ${quarters[0].year} to ${quarters.at(-1)!.year}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Quarterly federal lobbying filings mentioning artificial intelligence, ${quarters[0].year} to ${quarters.at(-1)!.year}`}>
         <defs>
           <pattern id="fc-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#1f5fff" strokeWidth="1.5" opacity="0.5" />
@@ -51,7 +51,7 @@ export default function FilingsChart({ quarters }: { quarters: Q[] }) {
           const r = Math.min(4, h);
           const d = `M${x},${y(0)} V${y(0) - h + r} Q${x},${y(0) - h} ${x + r},${y(0) - h} H${x + bw - r} Q${x + bw},${y(0) - h} ${x + bw},${y(0) - h + r} V${y(0)} Z`;
           return (
-            <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${q.year} ${q.period}: ${q.filings.toLocaleString()} filings${q.partial ? ' (quarter in progress)' : ''}`}>
+            <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} role="img" aria-label={`${q.year} ${q.period}: ${q.filings.toLocaleString()} filings${q.partial ? ' (quarter in progress)' : ''}`}>
               <rect x={cx - band / 2} y={m.t} width={band} height={ih} fill="transparent" />
               <path d={d} fill={q.partial ? 'url(#fc-hatch)' : hover === i ? '#1749cc' : '#1f5fff'} stroke={q.partial ? '#1f5fff' : 'none'} strokeWidth={q.partial ? 1.5 : 0} />
               {(i === lastComplete || q.partial) && (

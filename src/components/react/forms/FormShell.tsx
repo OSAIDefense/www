@@ -55,6 +55,7 @@ export default function FormShell({
   const [token, setToken] = useState('');
   const tsRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);
+  const doneRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
   const live = Boolean(endpoint);
 
@@ -91,6 +92,12 @@ export default function FormShell({
     return () => clearInterval(t);
   }, [live, turnstileSiteKey, tone]);
 
+  // The form (and the button that had focus) is replaced by the thank-you message, so move
+  // focus there. Keyboard and screen reader users land on the confirmation, not the page top.
+  useEffect(() => {
+    if (state === 'done') doneRef.current?.focus();
+  }, [state]);
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -125,7 +132,7 @@ export default function FormShell({
 
   if (state === 'done') {
     return (
-      <div className={`form-done form-done--${tone}`} role="status">
+      <div ref={doneRef} tabIndex={-1} className={`form-done form-done--${tone}`} role="status">
         <strong>Thank you.</strong> {message}
         {next}
       </div>

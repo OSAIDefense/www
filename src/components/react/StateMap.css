@@ -62,6 +62,10 @@
     outline: 2px dashed CanvasText;
     outline-offset: -4px;
   }
+  .smap__tile.is-reviewed:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 /* The map sits in a narrow sidebar on state pages and on phones: drop the counts when tiles are small. */
 .smap {

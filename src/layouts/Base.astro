@@ -92,17 +92,23 @@ const ld = [orgLd, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 
     <script>
       // Reveal-on-scroll, and lightweight click tracking for [data-track] elements.
+      // Blocks start visible; only the ones still below the fold are hidden to fade in
+      // later, so the text is there for anyone whose browser never runs this script.
       const io = new IntersectionObserver(
         (entries) =>
           entries.forEach((e) => {
             if (e.isIntersecting) {
-              e.target.classList.add('is-visible');
+              e.target.classList.remove('is-pending');
               io.unobserve(e.target);
             }
           }),
         { rootMargin: '0px 0px -8% 0px' },
       );
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      document.querySelectorAll('.reveal').forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
+        el.classList.add('is-pending');
+        io.observe(el);
+      });
 
       document.addEventListener('click', (e) => {
         const el = (e.target as HTMLElement).closest<HTMLElement>('[data-track]');

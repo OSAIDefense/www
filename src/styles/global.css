@@ -136,8 +136,12 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* The ring is a box-shadow so it follows rounded corners. Forced-colors modes (Windows
+   High Contrast) drop box-shadows, so a transparent outline stays underneath: it is
+   invisible normally and is painted in a system colour there. */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus);
   border-radius: 4px;
 }
@@ -556,7 +560,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--blue);
   box-shadow: 0 0 0 3px var(--blue-100);
 }
@@ -604,15 +608,15 @@ tr:last-child td {
 }
 
 /* ---------- Motion ---------- */
+/* A .reveal block is visible by default. The script in Base.astro adds .is-pending only to
+   blocks still below the fold, so nothing is hidden if scripts are off or fail to load. */
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
-    opacity: 0;
-    transform: translateY(14px);
     transition: opacity 0.7s ease, transform 0.7s ease;
   }
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
+  .reveal.is-pending {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
@@ -624,6 +628,10 @@ tr:last-child td {
   }
   body {
     background: #fff;
+  }
+  .reveal.is-pending {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -713,6 +721,12 @@ tr:last-child td {
 }
 .chip input:focus-visible + span {
   box-shadow: var(--focus);
+}
+@media (forced-colors: active) {
+  .chip input:focus-visible + span {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .osai-form--dark label,
 .osai-form--dark .field-label {
