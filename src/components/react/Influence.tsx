@@ -117,7 +117,7 @@ export default function Influence({ prelaunch }: { prelaunch: boolean }) {
                   Largest clients, {lda.latest.year} {lda.latest.period}
                 </h3>
                 <p className="small muted">Ranked by total reported income or expenses on filings that mention AI.</p>
-                <div className="table-wrap inf__tbl">
+                <div className="table-wrap inf__tbl" role="region" aria-label={`Largest clients, ${lda.latest.year} ${lda.latest.period}`} tabIndex={0}>
                   <table>
                     <thead>
                       <tr>

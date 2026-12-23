@@ -134,7 +134,8 @@ export default function EcosystemVisual() {
           })}
         </g>
       </svg>
-      <figcaption className="eco__caption" aria-live="polite">
+      {/* Announce the caption only once the visitor picks a side; the automatic cycle stays quiet. */}
+      <figcaption className="eco__caption" aria-live={auto ? 'off' : 'polite'}>
         {closed ? (
           <>
             <strong>Closed:</strong> every business, school and developer depends on a few gatekeepers for access, price and permission.

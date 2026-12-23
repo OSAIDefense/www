@@ -132,7 +132,7 @@ const ld = {
       <div class="bill__main">
         {
           isBill && (
-            <div class="progress" aria-label={`Progress: ${STATUS_LABEL[d.status]}`}>
+            <div class="progress" role="group" aria-label={`Progress: ${STATUS_LABEL[d.status]}`}>
               <ol role="list">
                 {STATUS_STEPS.map((s, i) => (
                   <li

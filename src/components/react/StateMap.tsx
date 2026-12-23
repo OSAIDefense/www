@@ -55,10 +55,11 @@ export default function StateMap({ counts, feed = null, names, current }: Props)
               <a
                 href={`/policy-tracker/state/${st.toLowerCase()}/`}
                 className={`smap__tile smap__tile--${level(st)} ${feed && counts[st] ? 'is-reviewed' : ''} ${current === st ? 'is-current' : ''}`}
-                aria-label={label(st)}
                 aria-current={current === st ? 'page' : undefined}
               >
                 <span className="smap__st">{st}</span>
+                {/* The link's name starts with the letters on the tile, so "click AK" works for voice control. */}
+                <span className="visually-hidden">, {label(st)}</span>
                 {n > 0 && (
                   <span className="smap__n" aria-hidden="true">
                     {n}
