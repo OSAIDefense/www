@@ -31,4 +31,5 @@ jobs:
           fi
       - run: npm test
       - run: npx astro check
-      - run: npm run build
+      - name: Build the site and press briefing PDF
+        run: npm run build:pages

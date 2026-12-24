@@ -3,6 +3,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import briefingPrint from '../styles/briefing-print.css?inline';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages', (p) => !p.data.draft);
@@ -20,6 +21,7 @@ const { Content } = await render(page);
 ---
 
 <Base title={title} description={description ?? undefined}>
+  {page.id === 'anthropic-briefing' && <style is:inline media="print" set:html={briefingPrint} />}
   <PageHero title={title} lede={description ?? undefined} />
   <div class="section section--paper">
     <div class="container container--narrow prose">

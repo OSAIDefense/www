@@ -1,9 +1,12 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Logo from '../../components/Logo.astro';
 import { policyPrinciples } from '../../data/principles';
 import { site } from '../../site.config';
+
+const briefing = await getEntry('pages', 'anthropic-briefing');
 ---
 
 <Base title="Press Kit" description="OSAI Defense press kit: boilerplate, logos, positions and media contact.">
@@ -16,6 +19,15 @@ import { site } from '../../site.config';
   <section class="section section--tight">
     <div class="container pk">
       <div class="pk__main">
+        {briefing && !briefing.data.draft && (
+          <section>
+            <h2>Briefing for journalists</h2>
+            <h3><a href="/anthropic-briefing/">{briefing.data.title}</a></h3>
+            {briefing.data.description && <p>{briefing.data.description}</p>}
+            <a class="link-arrow" href="/anthropic-briefing.pdf" download>Download the PDF</a>
+          </section>
+        )}
+
         <section>
           <h2>Boilerplate</h2>
           <div class="copy">

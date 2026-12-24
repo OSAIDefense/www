@@ -22,6 +22,7 @@ These groups are independent of OSAI Defense. A link here isn't an endorsement o
 - **[LAION](https://laion.ai)** is a nonprofit that makes machine learning datasets, tools and models available to the public.
 - **[Nous Research](https://nousresearch.com)** trains open models and builds open-source AI tools.
 - **[OpenWALDO](https://openwaldo.org)**, founded by our advisor Gregory Kurtzer, lets anyone review and improve the code and data used to train open models.
+- **[OSAI Labs](https://osailabs.org)** grew out of the OSAI Defense community. Its members pool computing power to train open-weight models with open-source tools.
 
 ## Running AI yourself
 

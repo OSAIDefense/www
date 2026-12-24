@@ -38,6 +38,10 @@ Edit the shared slogans under **Pages → Taglines** or in [taglines.json](src/c
 
 **To add a page,** put a Markdown file in `src/content/pages`. The file name is the address: `faq.md` becomes osaidefense.org/faq/. Copy `_example.md` to start.
 
+**Press briefing.** Edit [anthropic-briefing.md](src/content/pages/anthropic-briefing.md) once for both the web page and the PDF. Each Pages build prints the rendered page to [anthropic-briefing.pdf](https://osaidefense.org/anthropic-briefing.pdf) and publishes both together. The press kit links to both versions. Setting `draft: true` removes both versions and their links on the next deploy. Keep generated PDFs out of `public/` and Git.
+
+To preview the Pages build locally, run `npm run build:pages` and open `dist/anthropic-briefing.pdf`. This uses Chrome or Chromium on Linux. Set `CHROME_BIN` to another Chromium-based browser's executable path if needed. The browser's Print command uses the same [print stylesheet](src/styles/briefing-print.css).
+
 **Prefer files?** The same content is plain text in `src/content`: campaigns and articles are Markdown, page text is JSON. With write access, edit there and push to `main`; it publishes the same way.
 
 **Signing in.** People use a username and password, and don't need a GitHub account. An admin adds them in the editor under **Administration**, as an admin, editor or viewer, and can disable them at any time. Editors and admins can both save, which publishes. The sign-in service is in `services/editor-auth`.

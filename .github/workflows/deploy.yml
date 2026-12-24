@@ -70,7 +70,8 @@ jobs:
       # House style: one typed in the editor becomes a comma, as in site-content.ts.
       - name: No em dashes in articles, campaigns and pages
         run: perl -CSD -pi -e 's/\h*\x{2014}\h*/, /g' $(find src/content/research src/content/campaigns src/content/pages -name '*.md')
-      - run: npm run build
+      - name: Build the site and press briefing PDF
+        run: npm run build:pages
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
