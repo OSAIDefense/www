@@ -1,6 +1,6 @@
 ---
 title: Anthropic and the fight over open AI
-description: Eric S. Raymond, ODAI Defense’s founder, argues that fear of human extinction could help a handful of companies control who can publish AI models. How could reporters test that claim?
+description: Eric S. Raymond, OSAI Defense’s founder, argues that fear of human extinction could help a handful of companies control who can publish AI models. How could reporters test that claim?
 ---
 
 **OSAI Defense briefing for journalists** · December 22, 2026
