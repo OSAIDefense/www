@@ -29,6 +29,12 @@ Every 6 hours, `refresh-data.yml` downloads fresh official data and then starts 
 
 **To undo a change:** `git revert <commit>` and push.
 
+### How the press briefing PDF is published
+
+Edit [anthropic-briefing.md](src/content/pages/anthropic-briefing.md) for both versions. The [pull request check](.github/workflows/check.yml) and [deployment workflow](.github/workflows/deploy.yml) both run `npm run build:pages`. Astro builds the HTML first. Then [print-briefing.mjs](scripts/print-briefing.mjs) uses Playwright and headless Chrome to print the freshly built page with the [print stylesheet](src/styles/briefing-print.css). It reads the page and fonts from `dist/` so the PDF reflects the same revision as the HTML.
+
+The deployment workflow uploads `dist/` to GitHub Pages, publishing the [web page](https://osaidefense.org/anthropic-briefing/) and [PDF](https://osaidefense.org/anthropic-briefing.pdf) together. Each Pages build regenerates the PDF, so it stays out of Git. If printing fails, the last successful deployment stays live. Setting `draft: true` in the Markdown removes both versions and their press kit links on the next deploy.
+
 ## Where things are
 
 | To change | Look in |
@@ -45,6 +51,7 @@ Every 6 hours, `refresh-data.yml` downloads fresh official data and then starts 
 | Problem | First thing to check |
 | --- | --- |
 | A change isn't showing | The [Actions tab](https://github.com/OSAIDefense/www/actions). A failed build says which file is wrong. |
+| The briefing PDF looks wrong or fails to build | Run `npm run build:pages` locally and check `dist/anthropic-briefing.pdf`. Set `CHROME_BIN` to the browser executable if Chrome or Chromium is installed elsewhere. |
 | Official data is old | The last "Refresh official data" run. GitHub pauses scheduled runs after 60 days without repository activity. |
 | Forms fail | The `osaidefense-forms` Worker's logs in Cloudflare |
 | Nobody can sign in to the editor | Edit the files directly, then see `services/editor-auth/README.md` |
