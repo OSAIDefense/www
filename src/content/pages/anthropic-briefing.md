@@ -1,13 +1,13 @@
 ---
 title: Anthropic and the fight over open AI
-description: Eric S. Raymond argues that fear of human extinction could help a handful of companies control who can publish AI models. How could reporters test that claim?
+description: Eric S. Raymond, ODAI Defense’s founder, argues that fear of human extinction could help a handful of companies control who can publish AI models. How could reporters test that claim?
 ---
 
 **OSAI Defense briefing for journalists** · December 22, 2026
 
 Anthropic told investors that open models could [drive down its prices and cost it customers](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm#:~:text=Additionally%2C%20open-weight%20or%20open-source%20AI%20models). On December 15, it [urged lawmakers](https://www.anthropic.com/news/policy-principles-embedded-evaluators) to pass laws in 2027 requiring independent safety teams inside leading AI labs. Anthropic already has one. It says there are too few qualified teams to assess every major risk at every leading lab.
 
-**If a new competitor has to bring in a team and none is available, can it keep building?**
+** Driving uyp compliance costs is a classic monopolizxation tactic. If a new competitor has to bring in a team and none is available, can it keep building?**
 
 ## What Raymond means by the “Doomer cult”
 
@@ -26,6 +26,8 @@ Users can download an open-weight model and run it on their own computers. A pro
 “Anthropic has never advocated for a ban on open-weights models,” [CEO Dario Amodei wrote in July](https://www.anthropic.com/news/position-open-weights-models). He favors mandatory testing before release for sufficiently capable models, open and closed.
 
 Anthropic says outsiders need access to internal systems to assess risks such as losing control of a model. Its [December proposal](https://www.anthropic.com/news/policy-principles-embedded-evaluators) would cover labs above an AI revenue or spending threshold and models trained with more than 10²⁵ floating-point operations. Governments could seek a court order to restrict a model in the most serious cases. Evaluators would have no veto. Anthropic favors phasing in the rules as more teams qualify.
+
+In September, four subscribers [sued Anthropic and three rivals](https://storage.courtlistener.com/recap/gov.uscourts.cand.479357/gov.uscourts.cand.479357.1.0.pdf#page=25) under Section 1 of the Sherman Act. The plaintiffs in *Buist v. Anthropic* argued that [embedded evaluators could police an alleged agreement to slow AI development](https://storage.courtlistener.com/recap/gov.uscourts.cand.479357/gov.uscourts.cand.479357.1.0.pdf#page=13). They [expressly excluded lobbying for regulation](https://storage.courtlistener.com/recap/gov.uscourts.cand.479357/gov.uscourts.cand.479357.1.0.pdf#page=5) from their claim. [Anthropic replied](https://storage.courtlistener.com/recap/gov.uscourts.cand.479357/gov.uscourts.cand.479357.58.0.pdf#page=15) that Amodei’s proposal specified no agreed pace to enforce.
 
 [Raymond’s concern](https://x.com/esrtweet/status/2130038837699309655) is regulatory capture. A dominant company can help write a rule that costs its rivals more than they can afford. **Ask Anthropic and its evaluator, [METR](https://metr.org/about), for staff hours, computing costs and wait times.** Ask a comparable open-model developer what those commitments would do to its release date and budget.
 
