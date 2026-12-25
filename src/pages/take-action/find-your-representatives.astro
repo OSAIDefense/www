@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import RepLookup from '../../components/react/RepLookup';
 import { STATES } from '../../lib/legislation';
 import { legislatures } from '../../data/legislatures';
+import { site } from '../../site.config';
 ---
 
 <Base
@@ -13,12 +14,16 @@ import { legislatures } from '../../data/legislatures';
   <PageHero
     eyebrow="Find your representatives"
     title="Who speaks for you on AI?"
-    lede="Enter your ZIP code to find your U.S. representative, both senators and your state legislators. If your ZIP crosses district lines, you can narrow down by street address."
+    lede={
+      site.formsEndpoint
+        ? 'Enter your ZIP code to find your U.S. representative, both senators and your state legislators. If your ZIP crosses district lines, you can narrow down by street address.'
+        : 'Enter your ZIP code to find your U.S. representative, both senators and your state legislators.'
+    }
     crumbs={[{ label: 'Take Action', href: '/take-action/' }, { label: 'Find Your Representatives', href: '/take-action/find-your-representatives/' }]}
   />
   <section class="section section--tight">
     <div class="container lookup">
-      <RepLookup client:load stateNames={STATES} legislatures={legislatures} />
+      <RepLookup client:load stateNames={STATES} legislatures={legislatures} formsEndpoint={site.formsEndpoint} />
       <aside class="tips">
         <h2 class="h4">Tips for contacting lawmakers</h2>
         <ol>

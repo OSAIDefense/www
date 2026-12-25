@@ -14,6 +14,10 @@ The forum's server can add people who tick the updates box when they create an a
 
 When someone sends a contact, story, coalition or partner form, the service emails it to the team address in `ALERT_TO`. Replying answers that person directly. Sign-ups don't send an alert. The message is saved first, so a failed alert never loses it.
 
+## Address lookup relay
+
+`POST /geocode` with `{ "street": "...", "zip": "73132" }` relays split-ZIP address lookups from the representative finder to the public U.S. Census Bureau Geocoder (`ACS2025_Current` vintage) so the website can use standard `fetch()` without third-party JSONP scripts. Sending JSON in a `POST` body keeps street addresses out of request URLs and Cloudflare Worker logs, writes nothing to D1, and rate-limits lookups to 20 per visitor per minute.
+
 ## Commands
 
 Run these in this folder after `npm install`. They use your `cf` sign-in.

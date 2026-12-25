@@ -6,7 +6,6 @@ import {
   matchStateDistrict,
   normalizeDistrictKey,
   normalizeParty,
-  parseCensusGeographies,
   parseCsv,
   parseOfficesFromYaml,
   parseStateOfficialsCsv,
@@ -239,56 +238,5 @@ describe('parseOfficesFromYaml and office enrichment', () => {
     const [sen] = matchStateDistrict(dir, 'upper', 'State Senate District 40');
     assert.equal(sen.phone, '405-521-5543');
     assert.equal(sen.office, 'Room 516, 2300 N. Lincoln Blvd., Oklahoma City, OK 73105');
-  });
-});
-
-describe('parseCensusGeographies', () => {
-  it('extracts exact federal and state districts from a Census Geocoder response', () => {
-    const okPayload = {
-      result: {
-        addressMatches: [
-          {
-            matchedAddress: '6500 NORTHWEST EXPY, OKLAHOMA CITY, OK, 73132',
-            geographies: {
-              States: [{ STUSAB: 'OK', STATE: '40' }],
-              '120th Congressional Districts': [{ GEOID: '4005', STATE: '40', NAME: 'Congressional District 5' }],
-              '2026 State Legislative Districts - Upper': [{ GEOID: '40040', STATE: '40', NAME: 'State Senate District 40' }],
-              '2026 State Legislative Districts - Lower': [{ GEOID: '40100', STATE: '40', NAME: 'State House District 100' }],
-            },
-          },
-        ],
-      },
-    };
-    assert.deepEqual(parseCensusGeographies(okPayload), {
-      matchedAddress: '6500 NORTHWEST EXPY, OKLAHOMA CITY, OK, 73132',
-      state: 'OK',
-      cd: 'OK05',
-      upper: 'State Senate District 40',
-      lower: 'State House District 100',
-    });
-
-    const dcPayload = {
-      result: {
-        addressMatches: [
-          {
-            matchedAddress: '901 G ST NW, WASHINGTON, DC, 20001',
-            geographies: {
-              States: [{ STUSAB: 'DC', STATE: '11' }],
-              '120th Congressional Districts': [{ GEOID: '1198', STATE: '11', NAME: 'Delegate District (at Large)' }],
-              '2026 State Legislative Districts - Upper': [{ GEOID: '11002', STATE: '11', NAME: 'Ward 2' }],
-            },
-          },
-        ],
-      },
-    };
-    assert.deepEqual(parseCensusGeographies(dcPayload), {
-      matchedAddress: '901 G ST NW, WASHINGTON, DC, 20001',
-      state: 'DC',
-      cd: 'DC00',
-      upper: 'Ward 2',
-      lower: null,
-    });
-
-    assert.equal(parseCensusGeographies({ result: { addressMatches: [] } }), null);
   });
 });

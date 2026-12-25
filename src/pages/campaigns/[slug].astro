@@ -81,6 +81,7 @@ const url = new URL(`/campaigns/${c.id}/`, site.url).toString();
             client:visible
             stateNames={STATES}
             legislatures={legislatures}
+            formsEndpoint={site.formsEndpoint}
             campaign={{ title: d.title, phoneScript: d.phoneScript, emailSubject: d.emailSubject, emailBody: d.emailBody }}
           />
         </section>

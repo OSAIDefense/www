@@ -1,85 +1,70 @@
-import { parseCensusGeographies, type CensusAddressMatch } from '../../scripts/lib/state-officials.mjs';
-
-const GEOCODER_BASE = 'https://geocoding.geo.census.gov/geocoder/geographies';
-const TIMEOUT_MS = 12_000;
-
-let seq = 0;
-
-function jsonp(url: string): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const cbName = `__osaiCensusCb_${++seq}_${Date.now()}`;
-    const win = window as unknown as Record<string, unknown>;
-    const script = document.createElement('script');
-    let settled = false;
-
-    const cleanup = () => {
-      if (timer) clearTimeout(timer);
-      delete win[cbName];
-      script.remove();
-    };
-
-    const timer = window.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      reject(new Error('Census geocoder timed out'));
-    }, TIMEOUT_MS);
-
-    win[cbName] = (payload: unknown) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve(payload);
-    };
-
-    script.async = true;
-    script.onerror = () => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      reject(new Error('Census geocoder request failed'));
-    };
-    script.src = `${url}&format=jsonp&callback=${cbName}`;
-    document.head.appendChild(script);
-  });
+export interface CensusAddressMatch {
+  matchedAddress: string;
+  state: string;
+  cd: string | null;
+  upper: string | null;
+  lower: string | null;
 }
 
-async function queryAddress(street: string, zip: string): Promise<CensusAddressMatch | null> {
-  const qs = new URLSearchParams({
-    street,
-    zip,
-    benchmark: 'Public_AR_Current',
-    vintage: 'ACS2025_Current',
-  });
-  return parseCensusGeographies(await jsonp(`${GEOCODER_BASE}/address?${qs}`));
+export type GeocodeResult =
+  | { kind: 'match'; match: CensusAddressMatch }
+  | { kind: 'not_found' }
+  | { kind: 'error'; message: string };
+
+const TIMEOUT_MS = 14_000;
+const FALLBACK_ERROR = 'The Census address lookup didn’t respond right now. Please try again, or use the official tools below.';
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 }
 
-async function queryOneLine(address: string): Promise<CensusAddressMatch | null> {
-  const qs = new URLSearchParams({
-    address,
-    benchmark: 'Public_AR_Current',
-    vintage: 'ACS2025_Current',
-  });
-  return parseCensusGeographies(await jsonp(`${GEOCODER_BASE}/onelineaddress?${qs}`));
+function isAddressMatch(v: unknown): v is CensusAddressMatch {
+  return (
+    isRecord(v) &&
+    typeof v.matchedAddress === 'string' &&
+    v.matchedAddress.trim().length > 0 &&
+    typeof v.state === 'string' &&
+    v.state.trim().length > 0 &&
+    (v.cd === null || typeof v.cd === 'string') &&
+    (v.upper === null || typeof v.upper === 'string') &&
+    (v.lower === null || typeof v.lower === 'string')
+  );
 }
 
-/**
- * Resolve a street address + 5-digit ZIP code directly against the public
- * U.S. Census Bureau Geocoder (keyless, JSONP) to pinpoint exact congressional
- * and state legislative districts when a ZIP code splits across districts.
- */
-export async function geocodeStreetAddress(rawStreet: string, zip: string): Promise<CensusAddressMatch | null> {
+export async function geocodeStreetAddress(
+  rawStreet: string,
+  zip: string,
+  endpoint: string,
+): Promise<GeocodeResult> {
   const street = rawStreet.trim();
-  if (!street) return null;
+  const base = endpoint.trim().replace(/\/+$/, '');
+  if (!street || !base) return { kind: 'not_found' };
 
-  // If the user typed a full address with city/state (contains a comma), use onelineaddress directly.
-  if (street.includes(',')) {
-    const withZip = /\b\d{5}\b/.test(street) ? street : `${street} ${zip}`;
-    return queryOneLine(withZip);
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${base}/geocode`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ street, zip }),
+      signal: controller.signal,
+    });
+
+    const parsed: unknown = await res.json().catch(() => null);
+    const body = isRecord(parsed) ? parsed : {};
+    const serverMessage = typeof body.message === 'string' && body.message.trim() ? body.message : undefined;
+
+    if (!res.ok) {
+      const showServer = res.status === 400 || res.status === 413 || res.status === 429;
+      return { kind: 'error', message: showServer ? (serverMessage ?? FALLBACK_ERROR) : FALLBACK_ERROR };
+    }
+
+    if (body.match === null) return { kind: 'not_found' };
+    if (isAddressMatch(body.match)) return { kind: 'match', match: body.match };
+    return { kind: 'error', message: FALLBACK_ERROR };
+  } catch {
+    return { kind: 'error', message: FALLBACK_ERROR };
+  } finally {
+    globalThis.clearTimeout(timer);
   }
-
-  // Otherwise try structured `street + zip`, falling back to `onelineaddress` if needed.
-  const direct = await queryAddress(street, zip);
-  if (direct) return direct;
-  return queryOneLine(`${street}, ${zip}`);
 }
